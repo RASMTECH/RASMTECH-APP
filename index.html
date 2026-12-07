@@ -27835,10 +27835,9 @@ function startSubscriptionWatcher() {
                 );
 
 
-                printReceipt(
-                  receipt
-                );
-
+                // Receipt is generated and saved during login, but printing
+                // must only happen after an explicit user action. Browsers
+                // block automatic print popups during background login work.
 
                 await update(
 
