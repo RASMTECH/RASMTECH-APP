@@ -27766,104 +27766,51 @@ function startSubscriptionWatcher() {
 
 
             /* ==================================================
-               🧾 RECEIPT GENERATION
+               🧾 SUBSCRIPTION RECEIPT RECORD (NO PRINTING ON LOGIN)
+               Receipt data is saved silently. Printing is reserved for
+               an explicit user click in the receipt interface.
             ================================================== */
 
-            if (
-              !school.__receiptGenerated
-            ) {
-
+            if (!school.__receiptGenerated) {
               try {
+                const paymentAmount = Number(
+                  school.amountPaid ||
+                  school.subscriptionTermPrice ||
+                  school.amount ||
+                  0
+                );
 
-                const payment = {
-
-                  amount:
-                    school.amountPaid ||
-                    school.subscriptionTermPrice ||
-                    school.amount ||
-                    0,
-
-                  method:
-                    school.paymentMethod ||
-                    "M-Pesa",
-
-                  transactionId:
-                    school.lastTransactionId ||
-                    school.transactionId ||
-                    "N/A",
-
-                  startDate:
-                    school.subscriptionStartsAt ||
-                    Date.now(),
-
-                  expiryDate:
-                    school.subscriptionEndsAt ||
-                    Date.now()
-
+                const receipt = {
+                  receiptNumber: `RASM-${schoolId}-${Date.now()}`,
+                  schoolId: schoolId,
+                  schoolName: school.schoolName || school.name || "School",
+                  package: school.plan || school.subscriptionType || "RASM 360 Subscription",
+                  status: school.subscriptionStatus || "active",
+                  amount: paymentAmount,
+                  method: school.paymentMethod || "M-Pesa",
+                  transactionId: school.lastTransactionId || school.transactionId || "N/A",
+                  startDate: school.subscriptionStartsAt || Date.now(),
+                  expiryDate: school.subscriptionEndsAt || Date.now(),
+                  createdAt: Date.now(),
+                  type: "subscription"
                 };
 
-
-                const receipt =
-                  generateReceipt(
-
-                    {
-
-                      id:
-                        schoolId,
-
-                      name:
-                        school.schoolName ||
-                        "School",
-
-                      package:
-                        school.plan ||
-                        school.subscriptionType ||
-                        "RASM 360 Subscription",
-
-                      status:
-                        school.subscriptionStatus
-
-                    },
-
-                    payment
-
+                if (typeof window.saveReceiptToDB === "function") {
+                  await window.saveReceiptToDB(receipt);
+                } else {
+                  await set(
+                    ref(db, `receipts/${receipt.receiptNumber}`),
+                    receipt
                   );
-
-
-                await saveReceiptToDB(
-                  receipt
-                );
-
-
-                // Receipt is generated and saved during login, but printing
-                // must only happen after an explicit user action. Browsers
-                // block automatic print popups during background login work.
+                }
 
                 await update(
-
-                  ref(
-                    db,
-                    `schools/${schoolId}`
-                  ),
-
-                  {
-                    __receiptGenerated:
-                      true
-                  }
-
+                  ref(db, `schools/${schoolId}`),
+                  { __receiptGenerated: true }
                 );
-
+              } catch (err) {
+                console.warn("Subscription receipt record could not be saved:", err);
               }
-
-              catch (err) {
-
-                console.warn(
-                  "Receipt generation failed:",
-                  err
-                );
-
-              }
-
             }
 
           }
