@@ -8136,6 +8136,10 @@ background: radial-gradient(circle at center, #ffffff 0%, #f3f4f6 60%, #e5e7eb 1
     <button id="menuDashboard" onclick="show('dashboard')">
         🏠 Dashboard
     </button>
+
+    <button id="menuRasmBackupCenter" type="button" onclick="show('rasmBackupCenter')">
+        🛡️ JSON Backup &amp; Restore
+    </button>
 <!-- ============================= -->
     <!-- SCHOOL MANAGEMENT -->
     <!-- ============================= -->
@@ -8562,16 +8566,6 @@ background: radial-gradient(circle at center, #ffffff 0%, #f3f4f6 60%, #e5e7eb 1
       </div>
     </div>
 
-    <!-- TOTAL SUBJECTS -->
-    <div class="dashboard-card green-card">
-      <div class="card-icon">📚</div>
-
-      <div class="card-content">
-        <h3>Total Subjects</h3>
-        <p id="totalSubjects">9+</p>
-      </div>
-    </div>
-
     <!-- TOTAL TEACHERS -->
     <div class="dashboard-card purple-card">
       <div class="card-icon">👩🏫</div>
@@ -8601,51 +8595,12 @@ background: radial-gradient(circle at center, #ffffff 0%, #f3f4f6 60%, #e5e7eb 1
         <p id="totalStudents">0</p>
       </div>
     </div>
-<!-- LOWER PRIMARY -->
-<div class="dashboard-card" style="background:linear-gradient(135deg,#16a34a,#15803d);">
-  <div class="card-icon">🧒</div>
-
-  <div class="card-content">
-    <h3>Lower Primary (G1–G3)</h3>
-    <p id="lowerPrimaryCount">0</p><div class="rasm-level-hover-details" data-level="lower"></div>
-  </div>
-</div>
-
-<!-- UPPER PRIMARY -->
-<div class="dashboard-card" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);">
-  <div class="card-icon">🎒</div>
-
-  <div class="card-content">
-    <h3>Upper Primary (G4–G6)</h3>
-    <p id="upperPrimaryCount">0</p><div class="rasm-level-hover-details" data-level="upper"></div>
-  </div>
-</div>
-
-<!-- JUNIOR SECONDARY -->
-<div class="dashboard-card" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);">
-  <div class="card-icon">📘</div>
-
-  <div class="card-content">
-    <h3>Junior Secondary (G7–G9)</h3>
-    <p id="juniorSecondaryCount">0</p><div class="rasm-level-hover-details" data-level="junior"></div>
-  </div>
-</div>
-
-<!-- SENIOR SECONDARY -->
-<div class="dashboard-card" style="background:linear-gradient(135deg,#ea580c,#c2410c);">
-  <div class="card-icon">🎓</div>
-
-  <div class="card-content">
-    <h3>Senior Secondary (G10–G12)</h3>
-    <p id="seniorSecondaryCount">0</p><div class="rasm-level-hover-details" data-level="senior"></div>
-  </div>
-</div>
   </div>
 
 
 
-<!-- ================= STUDENTS PER GRADE ================= -->
-<div style="
+<!-- ================= STUDENTS PER GRADE: COLLAPSIBLE ================= -->
+<div id="rasmStudentsPerGradePanel" style="
   background:#0f172a;
   padding:20px;
   border-radius:12px;
@@ -8653,14 +8608,24 @@ background: radial-gradient(circle at center, #ffffff 0%, #f3f4f6 60%, #e5e7eb 1
   margin-top:35px;
   margin-bottom:30px;
 ">
-
-    <h3>📊 Students Per Grade</h3>
-
-    <div id="gradeStats"
-      style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px;">
-    </div>
-
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+    <h3 style="margin:0;">📊 Students Per Grade</h3>
+    <button type="button"
+      id="rasmGradeStatsToggle"
+      aria-expanded="false"
+      aria-controls="gradeStatsPanelContent"
+      onclick="rasmToggleGradeStats()"
+      style="border:0;border-radius:8px;padding:9px 14px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;">
+      Show ▼
+    </button>
   </div>
+
+  <div id="gradeStatsPanelContent" style="display:none;margin-top:16px;">
+    <div id="gradeStats"
+      style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">
+    </div>
+  </div>
+</div>
 
   <!-- ================= CHARTS ================= -->
   <div style="margin-top:10px;">
@@ -9202,6 +9167,13 @@ Answer: C</pre>
 </div>
 <!-- ================= STUDENTS ================= -->
 <div id="students" style="display:none;">
+<!-- RASM MODULE BACKUP: students -->
+<div class="rasm-module-backup" style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0;padding:9px 11px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px">
+ <strong style="font-size:12px;color:#1e40af">🛡️ 👨‍🎓 Students Data Protection</strong>
+ <button type="button" onclick="rasmBackupSchoolModule('students')" style="padding:8px 11px;background:#1d4ed8;color:#fff;border:0;border-radius:7px;font-weight:700;font-size:12px">⬇ Backup Students JSON</button>
+ <label style="padding:8px 11px;background:#dbeafe;color:#1e40af;border-radius:7px;font-weight:700;font-size:12px;cursor:pointer">⬆ Restore Students JSON <input type="file" accept=".json,application/json" onchange="rasmRestoreSchoolModule(event,'students')" style="display:none"></label>
+</div>
+
 
   <!-- ================= PAGE HEADER ================= -->
   <div style="
@@ -10547,6 +10519,13 @@ function toggleStudentRegistrationForm(){
 "></div>
     </div>
 <div id="teachers" style="display:none;">
+<!-- RASM MODULE BACKUP: teachers -->
+<div class="rasm-module-backup" style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0;padding:9px 11px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px">
+ <strong style="font-size:12px;color:#1e40af">🛡️ 👩‍🏫 Teachers Data Protection</strong>
+ <button type="button" onclick="rasmBackupSchoolModule('teachers')" style="padding:8px 11px;background:#1d4ed8;color:#fff;border:0;border-radius:7px;font-weight:700;font-size:12px">⬇ Backup Teachers JSON</button>
+ <label style="padding:8px 11px;background:#dbeafe;color:#1e40af;border-radius:7px;font-weight:700;font-size:12px;cursor:pointer">⬆ Restore Teachers JSON <input type="file" accept=".json,application/json" onchange="rasmRestoreSchoolModule(event,'teachers')" style="display:none"></label>
+</div>
+
 
   <!-- ================= HEADER ================= -->
   <div style="
@@ -10779,6 +10758,13 @@ function toggleStudentRegistrationForm(){
 
 <!-- ================= ATTENDANCE REGISTER ================= -->
 <div id="attendanceSection" class="table-container" style="display:none;">
+<!-- RASM MODULE BACKUP: attendance -->
+<div class="rasm-module-backup" style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0;padding:9px 11px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px">
+ <strong style="font-size:12px;color:#1e40af">🛡️ 🗓️ Attendance Data Protection</strong>
+ <button type="button" onclick="rasmBackupSchoolModule('attendance')" style="padding:8px 11px;background:#1d4ed8;color:#fff;border:0;border-radius:7px;font-weight:700;font-size:12px">⬇ Backup Attendance JSON</button>
+ <label style="padding:8px 11px;background:#dbeafe;color:#1e40af;border-radius:7px;font-weight:700;font-size:12px;cursor:pointer">⬆ Restore Attendance JSON <input type="file" accept=".json,application/json" onchange="rasmRestoreSchoolModule(event,'attendance')" style="display:none"></label>
+</div>
+
 
   <h2 class="section-header"
       style="
@@ -10885,6 +10871,32 @@ function toggleStudentRegistrationForm(){
 <!-- ================= ATTENDANCE SUMMARY ================= -->
 <div id="attendanceSummary" style="margin-top:15px; font-weight:bold;"></div>
 
+
+<!-- RASM 360 CENTRAL JSON BACKUP & RESTORE -->
+<div id="rasmBackupCenter" class="section" style="display:none;padding:18px;">
+ <div style="max-width:1100px;margin:auto;background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:18px;box-shadow:0 4px 14px rgba(15,23,42,.07)">
+  <h2 style="margin:0 0 8px;color:#0f172a">🛡️ JSON Backup &amp; Restore</h2>
+  <p style="margin:0 0 16px;color:#475569;font-size:13px">Create backups on this computer and restore them after data loss. Keep copies on a separate drive or cloud storage too.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px">
+   <button type="button" onclick="rasmDownloadRecordsBackup('fees')" style="padding:11px 14px;background:#2563eb;color:#fff;border:0;border-radius:8px;font-weight:700">⬇ Backup Fee Records</button>
+   <button type="button" onclick="rasmDownloadRecordsBackup('exams')" style="padding:11px 14px;background:#7c3aed;color:#fff;border:0;border-radius:8px;font-weight:700">⬇ Backup Exam Records</button>
+   <button type="button" onclick="rasmDownloadRecordsBackup('all')" style="padding:11px 14px;background:#0f766e;color:#fff;border:0;border-radius:8px;font-weight:700">⬇ Backup Both</button>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:9px;align-items:center;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px">
+   <label for="rasmBackupFrequency" style="font-weight:700">Automatic backup:</label>
+   <select id="rasmBackupFrequency" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;max-width:220px"><option value="off">Off</option><option value="daily">Daily reminder</option><option value="weekly">Weekly reminder</option></select>
+   <button type="button" onclick="rasmSaveBackupPreference()" style="padding:10px 13px;background:#334155;color:#fff;border:0;border-radius:8px;font-weight:700">Save Backup Schedule</button>
+   <label style="padding:10px 13px;background:#e2e8f0;border-radius:8px;font-weight:700;cursor:pointer">⬆ Restore JSON <input id="rasmBackupRestoreFile" type="file" accept=".json,application/json" onchange="rasmRestoreRecordsBackup(event)" style="display:none"></label>
+  </div>
+  <div id="rasmBackupStatus" style="margin-top:10px;font-size:12px;color:#475569">JSON download started. Store the file safely off this computer.</div>
+  <hr style="margin:18px 0;border:0;border-top:1px solid #e2e8f0">
+  <h3 style="margin:0 0 8px">🏫 School Management Module Backups</h3>
+  <p style="font-size:13px;color:#475569;margin:0 0 12px">Each module has its own JSON backup and restore point. Restoring one module does not intentionally replace the other modules.</p>
+  <div id="rasmModuleBackupCenter" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"></div>
+  <p style="font-size:12px;color:#64748b;margin:14px 0 0">Schedule options are reminders while the ERP is open; browsers do not silently save files when the page is closed. Download backups regularly and store an extra copy elsewhere.</p>
+ </div>
+</div>
+<!-- END CENTRAL JSON BACKUP & RESTORE -->
 <div id="fees" style="display:none;padding:20px;">
 
  <h3 style="
@@ -10901,6 +10913,18 @@ function toggleStudentRegistrationForm(){
 ">
     💰 FEES MANAGEMENT
 </h3>
+
+<!-- RASM 360: LIFETIME FEE CLEARANCE + JSON BACKUP -->
+<div id="rasmFinanceProtection" style="margin:18px 0;padding:18px;background:#fff;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 4px 14px rgba(15,23,42,.07)">
+  <h3 style="margin:0 0 8px;color:#0f172a">🎓 Lifetime Fee Clearance & Data Protection</h3>
+  <p style="margin:0 0 14px;color:#475569;font-size:13px">Track a learner's fee position across every recorded school year, and protect fee and examination records with downloadable JSON backups.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <input id="rasmLifetimeLearnerSearch" type="search" placeholder="Search learner name or admission number" style="flex:1;min-width:220px;max-width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px">
+    <button type="button" onclick="rasmRunLifetimeFeeCheck()" style="padding:11px 16px;background:#0f766e;color:#fff;border:0;border-radius:8px;font-weight:700">Check Lifetime Balance</button>
+  </div>
+  <div id="rasmLifetimeFeeResult" style="margin-top:12px"></div>
+  <p style="margin-top:14px;color:#64748b;font-size:12px">Use the central JSON Backup &amp; Restore section in the Main Menu to protect fee and examination records.</p>
+</div>
 
   <!-- ================= FORM ================= -->
   <div style="
@@ -13461,6 +13485,12 @@ margin-bottom:18px;
 
 <!-- ================= MARKS TABLE ================= -->
 
+<div id="rasmLoadedMarksBackupTools" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;padding:12px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:10px">
+ <strong style="color:#5b21b6">🛡️ Loaded Marks Protection</strong>
+ <button type="button" onclick="rasmDownloadRecordsBackup('exams')" style="padding:9px 12px;background:#6d28d9;color:#fff;border:0;border-radius:7px;font-weight:700">⬇ Backup Exam Records</button>
+ <label style="padding:9px 12px;background:#ede9fe;color:#4c1d95;border-radius:7px;font-weight:700;cursor:pointer">⬆ Restore Exam JSON <input type="file" accept=".json,application/json" onchange="rasmRestoreRecordsBackup(event,'exams')" style="display:none"></label>
+ <span style="font-size:11px;color:#5b21b6">Exam backups include saved marks for all learners.</span>
+</div>
 <div id="rasmLoadedMarksCoverageSummary" role="status" aria-live="polite" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#0f172a;">
   <div><span style="display:block;font-size:12px;color:#475569;font-weight:700;">Subjects with recorded marks</span><strong id="rasmLoadedRecordedSubjectCount" style="font-size:22px;">—</strong></div>
   <div><span style="display:block;font-size:12px;color:#475569;font-weight:700;">Subjects with missing learner marks</span><strong id="rasmLoadedPartialSubjectCount" style="font-size:22px;">—</strong></div>
@@ -14440,6 +14470,13 @@ border-collapse:collapse;
     background-repeat:no-repeat;
     background-attachment:fixed;
 ">
+<!-- RASM MODULE BACKUP: supportStaff -->
+<div class="rasm-module-backup" style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0;padding:9px 11px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px">
+ <strong style="font-size:12px;color:#1e40af">🛡️ 🧹 Support Staff Data Protection</strong>
+ <button type="button" onclick="rasmBackupSchoolModule('supportStaff')" style="padding:8px 11px;background:#1d4ed8;color:#fff;border:0;border-radius:7px;font-weight:700;font-size:12px">⬇ Backup Support Staff JSON</button>
+ <label style="padding:8px 11px;background:#dbeafe;color:#1e40af;border-radius:7px;font-weight:700;font-size:12px;cursor:pointer">⬆ Restore Support Staff JSON <input type="file" accept=".json,application/json" onchange="rasmRestoreSchoolModule(event,'supportStaff')" style="display:none"></label>
+</div>
+
 
 <!-- ================= HEADER ================= -->
 <div style="
@@ -14957,6 +14994,13 @@ margin-bottom:15px;
 @media(max-width:700px){#transport{padding:12px!important}#transport h2{font-size:22px!important}#transport .rt-pro-tools{grid-template-columns:1fr!important}}
 </style>
 <div id="transport" style="display:none;padding:20px;">
+<!-- RASM MODULE BACKUP: transport -->
+<div class="rasm-module-backup" style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0;padding:9px 11px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px">
+ <strong style="font-size:12px;color:#1e40af">🛡️ 🚌 Transport Data Protection</strong>
+ <button type="button" onclick="rasmBackupSchoolModule('transport')" style="padding:8px 11px;background:#1d4ed8;color:#fff;border:0;border-radius:7px;font-weight:700;font-size:12px">⬇ Backup Transport JSON</button>
+ <label style="padding:8px 11px;background:#dbeafe;color:#1e40af;border-radius:7px;font-weight:700;font-size:12px;cursor:pointer">⬆ Restore Transport JSON <input type="file" accept=".json,application/json" onchange="rasmRestoreSchoolModule(event,'transport')" style="display:none"></label>
+</div>
+
 
 <h2 style="
     display:inline-block;
@@ -15189,11 +15233,25 @@ margin-bottom:15px;
    🔥 ADVANCED HOSTEL MANAGEMENT SYSTEM
 ========================================================= -->
 
-<div id="hostel" class="section" style="display:none;padding:18px;"><div id="rasm360HostelRoot"></div></div>
+<div id="hostel" class="section" style="display:none;padding:18px;">
+<!-- RASM MODULE BACKUP: hostel -->
+<div class="rasm-module-backup" style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0;padding:9px 11px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px">
+ <strong style="font-size:12px;color:#1e40af">🛡️ 🏨 Hostel Data Protection</strong>
+ <button type="button" onclick="rasmBackupSchoolModule('hostel')" style="padding:8px 11px;background:#1d4ed8;color:#fff;border:0;border-radius:7px;font-weight:700;font-size:12px">⬇ Backup Hostel JSON</button>
+ <label style="padding:8px 11px;background:#dbeafe;color:#1e40af;border-radius:7px;font-weight:700;font-size:12px;cursor:pointer">⬆ Restore Hostel JSON <input type="file" accept=".json,application/json" onchange="rasmRestoreSchoolModule(event,'hostel')" style="display:none"></label>
+</div>
+<div id="rasm360HostelRoot"></div></div>
 
 
 <!-- ================= RASM 360 INVENTORY MANAGEMENT — COMPLETE REBUILD ================= -->
 <div id="inventory" class="section" style="display:none;padding:18px;">
+<!-- RASM MODULE BACKUP: inventory -->
+<div class="rasm-module-backup" style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0;padding:9px 11px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px">
+ <strong style="font-size:12px;color:#1e40af">🛡️ 📦 Inventory Data Protection</strong>
+ <button type="button" onclick="rasmBackupSchoolModule('inventory')" style="padding:8px 11px;background:#1d4ed8;color:#fff;border:0;border-radius:7px;font-weight:700;font-size:12px">⬇ Backup Inventory JSON</button>
+ <label style="padding:8px 11px;background:#dbeafe;color:#1e40af;border-radius:7px;font-weight:700;font-size:12px;cursor:pointer">⬆ Restore Inventory JSON <input type="file" accept=".json,application/json" onchange="rasmRestoreSchoolModule(event,'inventory')" style="display:none"></label>
+</div>
+
 <style id="rasm360InventoryRebuiltStyles">
 #inventory,#inventory *{box-sizing:border-box}#inventory{font-family:Arial,sans-serif;color:#0f172a;min-width:0}#inventory .is-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}#inventory .is-title{font-size:26px;font-weight:850;margin:0 0 5px}#inventory .is-muted{font-size:12px;color:#64748b;line-height:1.5}#inventory .is-nav{display:flex;gap:7px;flex-wrap:wrap;background:#0f172a;border-radius:12px;padding:10px;margin-bottom:14px}#inventory .is-tab{border:1px solid #334155;background:#1e293b;color:#e2e8f0;border-radius:8px;padding:10px 12px;font-size:12px;font-weight:750;cursor:pointer}#inventory .is-tab[aria-selected="true"]{background:#2563eb;color:#fff;border-color:#60a5fa}#inventory .is-panel{display:none}#inventory .is-panel.active{display:block}#inventory .is-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:15px;margin-bottom:13px;box-shadow:0 3px 12px #0f172a08;min-width:0}#inventory .is-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}#inventory .is-field{display:flex;flex-direction:column;gap:5px;min-width:0}#inventory .is-field label{font-size:12px;font-weight:750;color:#475569}#inventory .is-field input,#inventory .is-field select,#inventory .is-field textarea,#inventory .is-filter{width:100%;max-width:none;margin:0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0f172a;font:inherit;font-size:13px}#inventory .is-field textarea{min-height:80px;resize:vertical}#inventory .is-btn{border:0;border-radius:8px;padding:10px 13px;min-height:37px;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}#inventory .is-btn:disabled{opacity:.55;cursor:wait}#inventory .is-primary{background:#1d4ed8;color:#fff}#inventory .is-dark{background:#0f172a;color:#fff}#inventory .is-light{background:#e2e8f0;color:#0f172a}#inventory .is-green{background:#15803d;color:#fff}#inventory .is-orange{background:#b45309;color:#fff}#inventory .is-red{background:#b91c1c;color:#fff}#inventory .is-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}#inventory .is-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px}#inventory .is-stat{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:15px;box-shadow:0 3px 12px #0f172a08}#inventory .is-stat small{font-size:11px;color:#64748b;font-weight:750}#inventory .is-stat strong{display:block;font-size:23px;margin-top:8px;overflow-wrap:anywhere}#inventory .is-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}#inventory .is-toolbar .is-filter{flex:1;min-width:190px;max-width:380px}#inventory .is-table-wrap{width:100%;overflow:auto;border:1px solid #e2e8f0;border-radius:9px;background:#fff}#inventory .is-table{width:100%;min-width:760px;border-collapse:collapse;font-size:12px}#inventory .is-table th,#inventory .is-table td{padding:9px 10px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top;overflow-wrap:anywhere}#inventory .is-table th{background:#0f172a;color:#fff;white-space:nowrap;position:sticky;top:0}#inventory .is-table tr:nth-child(even) td{background:#f8fafc}#inventory .is-badge{display:inline-block;padding:4px 7px;border-radius:999px;font-size:10px;font-weight:800;background:#e2e8f0;color:#334155}#inventory .is-badge.good{background:#dcfce7;color:#166534}#inventory .is-badge.warn{background:#fef3c7;color:#92400e}#inventory .is-badge.bad{background:#fee2e2;color:#991b1b}#inventory .is-status{display:none;padding:10px 12px;border-radius:8px;margin-bottom:12px;font-size:13px}#inventory .is-help{padding:10px 12px;border:1px solid #bfdbfe;background:#eff6ff;color:#1e40af;border-radius:9px;font-size:12px;line-height:1.5;margin:10px 0}#inventory .is-empty{padding:22px;text-align:center;color:#64748b}#inventory .is-pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:10px;font-size:12px;color:#475569}#inventory .is-report-head{display:none}@media(max-width:650px){#inventory{padding:10px!important}#inventory .is-title{font-size:21px}#inventory .is-card{padding:11px}#inventory .is-tab{flex:1 1 42%}#inventory .is-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media print{body.is-printing *{visibility:hidden!important}body.is-printing #inventory #isReportOutput,body.is-printing #inventory #isReportOutput *{visibility:visible!important}body.is-printing #inventory #isReportOutput{position:absolute;left:0;top:0;width:100%;padding:0;border:0;box-shadow:none}body.is-printing #inventory #isReportOutput .is-report-head{display:block!important;text-align:center;margin-bottom:14px}body.is-printing #inventory #isReportOutput table{width:100%;min-width:0;font-size:9px}body.is-printing #inventory #isReportOutput th,body.is-printing #inventory #isReportOutput td{padding:4px;border:1px solid #333}body.is-printing #inventory .no-print{display:none!important}}
 </style>
@@ -15221,6 +15279,13 @@ margin-bottom:15px;
 
 <!-- ================= RASM 360 ICT MANAGEMENT — REBUILT MODULE ================= -->
 <div id="ict" class="section" style="display:none;padding:18px;">
+<!-- RASM MODULE BACKUP: ict -->
+<div class="rasm-module-backup" style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0;padding:9px 11px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px">
+ <strong style="font-size:12px;color:#1e40af">🛡️ 💻 ICT Data Protection</strong>
+ <button type="button" onclick="rasmBackupSchoolModule('ict')" style="padding:8px 11px;background:#1d4ed8;color:#fff;border:0;border-radius:7px;font-weight:700;font-size:12px">⬇ Backup ICT JSON</button>
+ <label style="padding:8px 11px;background:#dbeafe;color:#1e40af;border-radius:7px;font-weight:700;font-size:12px;cursor:pointer">⬆ Restore ICT JSON <input type="file" accept=".json,application/json" onchange="rasmRestoreSchoolModule(event,'ict')" style="display:none"></label>
+</div>
+
 <style id="rasm360ICTRebuiltStyles">
 #ict,#ict *{box-sizing:border-box}#ict{font-family:Arial,sans-serif;color:#0f172a;min-width:0}#ict .ict-new-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}#ict .ict-new-title{font-size:25px;font-weight:850;margin:0 0 5px}#ict .ict-new-muted{color:#64748b;font-size:12px;line-height:1.5}#ict .ict-new-nav{display:flex;flex-wrap:wrap;gap:7px;background:#0f172a;border-radius:12px;padding:10px;margin-bottom:14px}#ict .ict-new-tab{border:1px solid #334155;border-radius:8px;padding:10px 13px;background:#1e293b;color:white;font-weight:700;cursor:pointer}#ict .ict-new-tab[aria-selected="true"]{background:#16a34a;border-color:#16a34a}#ict .ict-new-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:15px;margin-bottom:13px;box-shadow:0 3px 12px #0f172a08;min-width:0}#ict .ict-new-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:14px}#ict .ict-new-stat{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px}#ict .ict-new-stat strong{display:block;font-size:25px;margin-top:8px}#ict .ict-new-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}#ict .ict-new-toolbar input,#ict .ict-new-toolbar select,#ict .ict-new-form input,#ict .ict-new-form select,#ict .ict-new-form textarea{width:100%;max-width:none;margin:0;padding:10px;border:1px solid #cbd5e1;border-radius:7px;background:#fff}#ict .ict-new-toolbar input{flex:1;min-width:190px}#ict .ict-new-btn{border:0;border-radius:8px;padding:10px 13px;font-weight:750;cursor:pointer;background:#2563eb;color:#fff}#ict .ict-new-btn.secondary{background:#e2e8f0;color:#0f172a}#ict .ict-new-btn.danger{background:#dc2626}#ict .ict-new-tablewrap{width:100%;overflow:auto;border:1px solid #e2e8f0;border-radius:9px}#ict .ict-new-table{width:100%;min-width:850px;border-collapse:collapse;background:#fff;font-size:13px}#ict .ict-new-table th,#ict .ict-new-table td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere}#ict .ict-new-table th{background:#f1f5f9;position:sticky;top:0;z-index:1}#ict .ict-new-actions{display:flex;gap:5px;flex-wrap:wrap}#ict .ict-new-actions button{padding:6px 8px;border-radius:6px;border:0;cursor:pointer;font-weight:700}#ict .ict-new-panel{display:none}#ict .ict-new-panel.active{display:block}#ict .ict-new-status{display:none;margin:0 0 12px;padding:10px 12px;border-radius:8px;font-size:13px}#ict .ict-new-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#ict .ict-new-field label{display:block;font-weight:700;font-size:12px;margin-bottom:5px}#ict .ict-new-field.full{grid-column:1/-1}#ict .ict-new-modal{display:none;position:fixed;inset:0;background:#0f172a99;z-index:100000;align-items:center;justify-content:center;padding:14px}#ict .ict-new-modal.open{display:flex}#ict .ict-new-modalbox{background:white;width:min(780px,100%);max-height:92vh;overflow:auto;border-radius:14px;padding:18px;box-shadow:0 20px 70px #0004}#ict .ict-new-modalhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:14px}#ict .ict-new-modalhead h3{margin:0}@media(max-width:650px){#ict .ict-new-form{grid-template-columns:1fr}#ict .ict-new-field.full{grid-column:auto}#ict .ict-new-title{font-size:21px}#ict .ict-new-tab{flex:1 1 42%;font-size:12px}}
 @media print{body.ict-new-printing *{visibility:hidden!important}body.ict-new-printing #ict,body.ict-new-printing #ict *{visibility:visible!important}body.ict-new-printing #ict{position:absolute;inset:0;width:100%;padding:0!important}body.ict-new-printing #ict .ict-new-nav,body.ict-new-printing #ict .ict-new-head button,body.ict-new-printing #ict .ict-new-toolbar,body.ict-new-printing #ict .ict-new-actions{display:none!important}body.ict-new-printing #ict .ict-new-table{min-width:0;font-size:10px}body.ict-new-printing #ict .ict-new-table th,body.ict-new-printing #ict .ict-new-table td{padding:5px}}
@@ -15250,6 +15315,13 @@ margin-bottom:15px;
 <!-- ================= END ICT MANAGEMENT REPLACEMENT ================= -->
 
 <div id="library" class="rasm-library-section" style="display:none;">
+<!-- RASM MODULE BACKUP: library -->
+<div class="rasm-module-backup" style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0;padding:9px 11px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px">
+ <strong style="font-size:12px;color:#1e40af">🛡️ 📚 Library Data Protection</strong>
+ <button type="button" onclick="rasmBackupSchoolModule('library')" style="padding:8px 11px;background:#1d4ed8;color:#fff;border:0;border-radius:7px;font-weight:700;font-size:12px">⬇ Backup Library JSON</button>
+ <label style="padding:8px 11px;background:#dbeafe;color:#1e40af;border-radius:7px;font-weight:700;font-size:12px;cursor:pointer">⬆ Restore Library JSON <input type="file" accept=".json,application/json" onchange="rasmRestoreSchoolModule(event,'library')" style="display:none"></label>
+</div>
+
 
   <style>
     .rasm-library-section{padding:24px;background:#f8fafc;min-height:100%;}
@@ -37611,6 +37683,15 @@ function loadStudents() {
 
     const bootCover = document.getElementById("rasmDashboardBootLoader");
     if (bootCover) bootCover.remove();
+
+    // Refresh dashboard staff totals immediately from live school records.
+    try {
+      if (typeof window.bindRasmDashboardLiveCounts === "function") {
+        window.bindRasmDashboardLiveCounts(activeSchoolId);
+      }
+    } catch (dashboardCountError) {
+      console.warn("Dashboard live count binding failed:", dashboardCountError);
+    }
 
     try {
       if (typeof window.refreshRasmLearningGradeOptions === "function") {
@@ -74311,7 +74392,7 @@ function updateDashboardFromStudents() {
 
     document.getElementById("totalStudents").innerText = 0;
     document.getElementById("totalClasses").innerText = 0;
-    document.getElementById("totalSubjects").innerText = 0;
+    safeSetText("totalSubjects", 0);
 
     const gradeStats =
       document.getElementById("gradeStats");
@@ -74378,8 +74459,7 @@ function updateDashboardFromStudents() {
     "Agriculture & Nutrition"
   ];
 
-  document.getElementById("totalSubjects").innerText =
-    SCHOOL_SUBJECTS.length;
+  safeSetText("totalSubjects", SCHOOL_SUBJECTS.length);
 const levelGender = {
     lower: { Male: 0, Female: 0, Total: 0 },
     upper: { Male: 0, Female: 0, Total: 0 },
@@ -74469,17 +74549,13 @@ else if (gradeNumber >= 10 && gradeNumber <= 12) {
     }
   });
 // ================= UPDATE SCHOOL LEVEL CARDS =================
-document.getElementById("lowerPrimaryCount").innerText =
-    lowerPrimary.toLocaleString();
+safeSetText("lowerPrimaryCount", lowerPrimary.toLocaleString());
 
-document.getElementById("upperPrimaryCount").innerText =
-    upperPrimary.toLocaleString();
+safeSetText("upperPrimaryCount", upperPrimary.toLocaleString());
 
-document.getElementById("juniorSecondaryCount").innerText =
-    juniorSecondary.toLocaleString();
+safeSetText("juniorSecondaryCount", juniorSecondary.toLocaleString());
 
-document.getElementById("seniorSecondaryCount").innerText =
-    seniorSecondary.toLocaleString();
+safeSetText("seniorSecondaryCount", seniorSecondary.toLocaleString());
 
   const levelHoverData = {
     lower: levelGender.lower, upper: levelGender.upper,
@@ -119662,6 +119738,8 @@ const ROLE_PERMISSIONS = {
 
   admin: [
     "dashboard",
+    // Central JSON backup and restore is restricted to school administrators.
+    "rasmBackupCenter",
     "students",
     "teachers",
     "attendanceSection",
@@ -119926,6 +120004,12 @@ window.checkAccess = function(section) {
     (window.currentUserRole || "").toLowerCase();
 
   if (!role) return false;
+
+  // Backup/restore contains financial, examination and whole-school records.
+  // Keep it administrator-only; do not grant it to ordinary staff/parents.
+  if (section === "rasmBackupCenter") {
+    return role === "admin" || role === "superadmin" || role === "super_admin";
+  }
 
   const allowed =
     ROLE_PERMISSIONS[role] || [];
@@ -156327,6 +156411,241 @@ const rasmSmDb = getDatabase(getApp());
     if (!button) return;
     launch(event);
   }, true);
+})();
+</script>
+
+
+<script>
+(function(){
+const $=id=>document.getElementById(id), sid=()=>String(window.schoolId||window.currentSchoolId||localStorage.getItem("schoolId")||"").trim();
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cash=n=>"KES "+(Number(n)||0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});
+const read=async p=>{const s=await fastGet(ref(db,`schools/${sid()}/${p}`));return s.exists()?s.val():{}};
+const dl=(o,n)=>{const u=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)};
+const roster=()=>Array.isArray(window.allStudents)?window.allStudents:(window.allLearners||[]);
+const id=x=>String(x?.id??x?.studentId??x?.learnerId??x?.key??"");
+const name=x=>String(x?.name??x?.studentName??x?.fullName??x?.learnerName??"Unnamed learner");
+window.rasmRunLifetimeFeeCheck=async()=>{
+ const q=String($("rasmLifetimeLearnerSearch")?.value||"").trim().toLowerCase(),out=$("rasmLifetimeFeeResult");
+ if(!q)return Swal.fire("Search learner","Enter learner name or admission number.","info");
+ try{
+ out.textContent="Checking every recorded school year…";
+ let found=roster().filter(x=>name(x).toLowerCase().includes(q)||id(x).toLowerCase()===q||String(x.admissionNumber||x.admissionNo||"").toLowerCase()===q);
+ if(!found.length){const st=await read("students");found=Object.entries(st).map(([k,v])=>({...v,id:k})).filter(x=>name(x).toLowerCase().includes(q)||id(x).toLowerCase()===q||String(x.admissionNumber||x.admissionNo||"").toLowerCase()===q)}
+ if(found.length!==1){out.innerHTML=found.length?"<p>Several learners match. Search using the full admission number.</p>":"<p>No matching learner found.</p>";return}
+ const l=found[0],key=id(l);if(!key)throw Error("Learner ID is missing.");
+ const all=await read("fees"),rows=[];let paidAll=0,balanceAll=0,expectedAll=0;
+ for(const year of Object.keys(all).sort((a,b)=>Number(a)-Number(b))){
+  const f=all[year]?.[key];if(!f)continue;let paid=0;
+  Object.values(f.fees||{}).forEach(a=>{if(Array.isArray(a))a.forEach(p=>paid+=Number(p?.amount)||0)});
+  paid=Number(f.totalPaid??paid)||0;const bal=Number(f.balance)||0,exp=paid+bal;
+  rows.push({year,grade:f.grade||l.grade||l.class||"—",paid,balance:bal,expected:exp});paidAll+=paid;balanceAll+=bal;expectedAll+=exp;
+ }
+ if(!rows.length){out.innerHTML="<p>No fee records found for this learner.</p>";return}
+ const data={learner:name(l),id:key,rows,paidAll,balanceAll,expectedAll,status:balanceAll>0?"OUTSTANDING":"CLEARED"};
+ out.innerHTML=`<section style="padding:14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc"><h3>${safe(data.learner)}</h3><p>Learner ID: ${safe(key)}</p><div style="display:flex;flex-wrap:wrap;gap:10px"><b>Expected: ${cash(expectedAll)}</b><b>Paid: ${cash(paidAll)}</b><b style="color:${balanceAll>0?'#b91c1c':'#15803d'}">Lifetime balance: ${cash(balanceAll)}</b></div><h3 style="color:${balanceAll>0?'#b91c1c':'#15803d'}">${data.status}</h3><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;min-width:500px"><tr><th>Year</th><th>Grade</th><th>Expected*</th><th>Paid</th><th>Balance</th></tr>${rows.map(r=>`<tr><td>${safe(r.year)}</td><td>${safe(r.grade)}</td><td>${cash(r.expected)}</td><td>${cash(r.paid)}</td><td>${cash(r.balance)}</td></tr>`).join("")}</table></div><small>*Expected is calculated as recorded paid plus the stored balance. This totals the balances saved for each year; confirm historical balances were not carried forward into later years to avoid double counting.</small><button onclick="rasmPrintLifetimeClearance()" style="display:block;margin-top:12px;padding:10px;background:#0f766e;color:white;border:0;border-radius:7px">Print Clearance Statement</button><textarea id="rasmClearanceData" style="display:none">${safe(JSON.stringify(data))}</textarea></section>`;
+ }catch(e){console.error(e);out.textContent="Fee check failed: "+e.message}
+};
+window.rasmPrintLifetimeClearance=()=>{const d=JSON.parse($("rasmClearanceData")?.value||"null");if(!d)return;const w=open("","_blank");if(!w)return Swal.fire("Pop-up blocked","Allow pop-ups to print.","info");w.document.write(`<h2 style="text-align:center">STUDENT LIFETIME FEE CLEARANCE</h2><h3>${safe(d.learner)}</h3><p>Learner ID: ${safe(d.id)}</p><p>Expected: ${cash(d.expectedAll)} | Paid: ${cash(d.paidAll)} | Balance: ${cash(d.balanceAll)}</p><h2>${d.status}</h2><table border="1" cellpadding="8" cellspacing="0" width="100%"><tr><th>Year</th><th>Grade</th><th>Expected</th><th>Paid</th><th>Balance</th></tr>${d.rows.map(r=>`<tr><td>${safe(r.year)}</td><td>${safe(r.grade)}</td><td>${cash(r.expected)}</td><td>${cash(r.paid)}</td><td>${cash(r.balance)}</td></tr>`).join("")}</table><p>Bursar: ____________________ Headteacher: ____________________</p><script>onload=()=>print()<\/script>`);w.document.close()};
+async function backup(scope){
+ if(!sid())throw Error("School ID missing. Sign in again.");
+ const b={app:"RASM 360",format:"rasm360-json-backup",version:1,schoolId:sid(),scope,createdAt:new Date().toISOString(),records:{}};
+ if(scope==="fees"||scope==="all")b.records.fees=await read("fees");
+ if(scope==="exams"||scope==="all"){const students=await read("students"),marks={};Object.entries(students).forEach(([k,v])=>{if(v?.marks&&Object.keys(v.marks).length)marks[k]=v.marks});b.records.examMarks=marks}
+ const n=scope==="fees"?Object.keys(b.records.fees).length:Object.keys(b.records.examMarks||{}).length;
+ if(!n)throw Error("No records found for this backup.");
+ dl(b,`RASM360_${scope.toUpperCase()}_BACKUP_${new Date().toISOString().slice(0,10)}.json`);
+ if($("rasmBackupStatus"))$("rasmBackupStatus").textContent="JSON download started. Store the file safely off this computer.";
+}
+window.rasmDownloadRecordsBackup=async scope=>{try{await backup(scope);Swal.fire("Backup created","Your JSON download has started. Keep an additional copy on a separate drive or cloud storage.","success")}catch(e){Swal.fire("Backup failed",e.message,"error")}};
+const modulePaths=()=>({
+ students:[`schools/${sid()}/students`], teachers:[`schools/${sid()}/teachers`], supportStaff:[`schools/${sid()}/supportStaff`],
+ ict:[`schools/${sid()}/ictManagement`], attendance:[`schools/${sid()}/attendance`],
+ library:[`library/${sid()}`,`libraryBorrowings/${sid()}`], transport:[`schools/${sid()}/transport`],
+ hostel:[`hostel/${sid()}`], inventory:[`schools/${sid()}/inventorySystem`]
+});
+window.rasmBackupSchoolModule=async module=>{try{const paths=modulePaths();if(!paths[module])throw Error("Unknown module backup type.");if(!sid())throw Error("School ID missing. Sign in again.");const records={};for(const path of paths[module]){const snap=await fastGet(ref(db,path));records[path]=snap&&snap.exists()?snap.val():{};}if(!Object.values(records).some(v=>v&&Object.keys(v).length))throw Error("No saved records were found for this module.");const payload={app:"RASM 360",format:"rasm360-json-backup",version:1,schoolId:sid(),scope:"module",module,createdAt:new Date().toISOString(),records};dl(payload,`RASM360_${module.toUpperCase()}_BACKUP_${new Date().toISOString().slice(0,10)}.json`);if($("rasmBackupStatus"))$("rasmBackupStatus").textContent=`${module} JSON download started. Store the file safely off this computer.`;Swal.fire("Backup created",`${module} records have been exported as JSON. Keep another copy on a separate drive or cloud storage.`,"success");}catch(e){Swal.fire("Backup failed",e.message,"error")}};
+window.rasmRestoreSchoolModule=async(ev,module)=>{const file=ev.target.files?.[0];if(!file)return;try{if(!sid())throw Error("School ID missing. Sign in again.");const b=JSON.parse(await file.text());if(b.format!=="rasm360-json-backup"||b.version!==1||b.schoolId!==sid()||b.scope!=="module"||b.module!==module||!b.records||typeof b.records!=="object"||Array.isArray(b.records))throw Error("This is not a valid backup for this school and module.");const allowed=modulePaths()[module]||[];const keys=Object.keys(b.records);if(!keys.length||keys.some(k=>!allowed.includes(k)))throw Error("Backup paths do not match the selected module.");if(keys.some(k=>!b.records[k]||typeof b.records[k]!=="object"||Array.isArray(b.records[k])))throw Error("The backup contains invalid module data. No records were changed.");const ok=await Swal.fire({icon:"warning",title:`Restore ${module} records?`,html:"The selected module's saved records will be replaced by this backup. Make a fresh backup first.",showCancelButton:true,confirmButtonText:"Restore module"});if(!ok.isConfirmed)return;const updates={};keys.forEach(path=>updates[path]=b.records[path]);await update(ref(db),updates);Swal.fire("Module restored",`${module} data has been restored. Reopen or refresh that module to reload its records.`,"success");}catch(e){Swal.fire("Restore failed",e.message,"error")}finally{ev.target.value=""}};
+window.rasmRenderModuleBackupCenter=()=>{const host=$("rasmModuleBackupCenter");if(!host||host.dataset.ready)return;host.dataset.ready="1";const items=[['students','👨‍🎓 Students'],['teachers','👩‍🏫 Teachers'],['supportStaff','🧹 Support Staff'],['ict','💻 ICT'],['attendance','🗓️ Attendance'],['library','📚 Library'],['transport','🚌 Transport'],['hostel','🏨 Hostel'],['inventory','📦 Inventory']];host.innerHTML=items.map(([key,label])=>`<div style="padding:12px;border:1px solid #e2e8f0;border-radius:10px;background:#fff"><b>${label}</b><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px"><button type="button" onclick="rasmBackupSchoolModule('${key}')" style="padding:8px 10px;background:#1d4ed8;color:white;border:0;border-radius:7px;font-weight:700">⬇ Backup</button><label style="padding:8px 10px;background:#e2e8f0;border-radius:7px;font-weight:700;cursor:pointer">⬆ Restore<input type="file" accept=".json,application/json" onchange="rasmRestoreSchoolModule(event,'${key}')" style="display:none"></label></div></div>`).join("")};
+
+window.rasmRestoreRecordsBackup=async (ev,onlyScope)=>{
+ const file=ev.target.files?.[0];if(!file)return;
+ try{
+ if(!sid())throw Error("School ID missing. Sign in again.");
+ const b=JSON.parse(await file.text());
+ if(b.format!=="rasm360-json-backup"||b.version!==1||b.schoolId!==sid()||!b.records||typeof b.records!=="object"||Array.isArray(b.records))throw Error("Invalid backup, unsupported version, or backup belongs to another school.");
+ if(!["fees","exams","all"].includes(b.scope))throw Error("This backup has an unsupported restore scope.");
+ if(onlyScope!==undefined&&onlyScope!=="exams"&&onlyScope!=="fees")throw Error("Invalid restore selection.");
+ if(onlyScope==="exams"&&b.scope==="fees")throw Error("This file does not contain exam marks.");
+ if(onlyScope==="fees"&&b.scope==="exams")throw Error("This file does not contain fee records.");
+ const updates={},root=`schools/${sid()}/`,validKey=k=>typeof k==="string"&&k.length>0&&!/[.#$\[\]\/]/.test(k);
+ if(b.records.fees&&b.scope!=="exams"&&onlyScope!=="exams"){
+  if(typeof b.records.fees!=="object"||Array.isArray(b.records.fees))throw Error("The fee backup structure is invalid.");
+  Object.entries(b.records.fees).forEach(([y,v])=>{
+   if(!/^\d{4}$/.test(y))throw Error("Invalid year: "+y);
+   if(!v||typeof v!=="object"||Array.isArray(v))throw Error("Invalid fee records for year "+y+". No records were changed.");
+   updates[root+"fees/"+y]=v;
+  });
+ }
+ if(b.records.examMarks&&b.scope!=="fees"&&(!onlyScope||onlyScope==="exams")){
+  if(typeof b.records.examMarks!=="object"||Array.isArray(b.records.examMarks))throw Error("The exam backup structure is invalid.");
+  Object.entries(b.records.examMarks).forEach(([k,v])=>{
+   if(!validKey(k)||!v||typeof v!=="object"||Array.isArray(v))throw Error("Invalid exam learner record: "+k+". No records were changed.");
+   updates[root+"students/"+k+"/marks"]=v;
+  });
+ }
+ if(!Object.keys(updates).length)throw Error("No supported records found in backup.");
+ const ok=await Swal.fire({icon:"warning",title:"Restore JSON backup?",html:"Matching year/learner records will be overwritten. Make a current backup first.",showCancelButton:true,confirmButtonText:"Restore"});
+ if(!ok.isConfirmed)return;
+ await update(ref(db),updates);
+ const status=$("rasmBackupStatus");if(status)status.textContent="Restore completed. Reload fee and exam registers.";
+ Swal.fire("Restored","JSON records have been restored. Reload the registers to refresh the screen.","success");
+ }catch(e){Swal.fire("Restore failed",e.message,"error")}finally{ev.target.value=""}
+};
+window.rasmSaveBackupPreference=()=>{const v=$("rasmBackupFrequency").value;localStorage.setItem("rasm360BackupFrequency_"+sid(),v);Swal.fire("Schedule saved",v==="off"?"Backup reminders are off.":`A ${v} reminder will appear when the school system is open. Download the JSON backup when prompted.`,"success")};
+function init(){window.rasmRenderModuleBackupCenter?.();const s=$("rasmBackupFrequency");if(!s||!sid())return;const pref=localStorage.getItem("rasm360BackupFrequency_"+sid())||"off";s.value=pref;if(pref==="off")return;const k="rasm360BackupReminderAt_"+sid(),last=Number(localStorage.getItem(k)||0),period=pref==="daily"?86400000:604800000;if(Date.now()-last>=period){localStorage.setItem(k,String(Date.now()));setTimeout(()=>Swal.fire({title:`${pref} backup reminder`,text:"Download the latest Fee and Exam JSON backups and store them safely.",showCancelButton:true,confirmButtonText:"Back up both"}).then(r=>{if(r.isConfirmed)window.rasmDownloadRecordsBackup("all")}),2500)}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(init,1200));else setTimeout(init,1200);
+})();
+</script>
+
+
+<script>
+/* =========================================================
+   RASM 360 — LIVE DASHBOARD TEACHER/STAFF COUNTS
+   Uses the same school-scoped live Firebase listeners as
+   the rest of the dashboard; does not wait for module tabs.
+   ========================================================= */
+(function () {
+  const count = value => {
+    if (!value || typeof value !== "object") return 0;
+    return Object.keys(value).filter(key =>
+      value[key] && typeof value[key] === "object"
+    ).length;
+  };
+
+  window.bindRasmDashboardLiveCounts = function (schoolId) {
+    const sid = String(
+      schoolId ||
+      window.schoolId ||
+      localStorage.getItem("schoolId") ||
+      sessionStorage.getItem("schoolId") ||
+      localStorage.getItem("currentSchoolId") ||
+      ""
+    ).trim();
+
+    if (!sid || typeof window.fastOnValue !== "function" ||
+        typeof window.schoolRef !== "function") return;
+
+    if (window.__rasmDashboardLiveCountsSchool === sid) return;
+
+    // Detach listeners from a previously authenticated school.
+    (window.__rasmDashboardLiveCountUnsubs || []).forEach(unsub => {
+      try { if (typeof unsub === "function") unsub(); } catch (_) {}
+    });
+    window.__rasmDashboardLiveCountUnsubs = [];
+    window.__rasmDashboardLiveCountsSchool = sid;
+
+    [
+      { path: "teachers", elementId: "totalTeachers" },
+      { path: "supportStaff", elementId: "totalSupportStaff" }
+    ].forEach(item => {
+      const el = document.getElementById(item.elementId);
+      if (el) el.textContent = "…";
+
+      try {
+        const unsub = window.fastOnValue(
+          window.schoolRef(item.path),
+          snapshot => {
+            const data = snapshot && snapshot.exists && snapshot.exists()
+              ? snapshot.val()
+              : null;
+            const target = document.getElementById(item.elementId);
+            if (target) target.textContent = count(data).toLocaleString();
+          },
+          error => {
+            console.error("RASM 360 dashboard count error:", item.path, error);
+            const target = document.getElementById(item.elementId);
+            if (target) target.textContent = "—";
+          }
+        );
+        if (typeof unsub === "function") {
+          window.__rasmDashboardLiveCountUnsubs.push(unsub);
+        }
+      } catch (error) {
+        console.error("RASM 360 could not bind dashboard count:", item.path, error);
+      }
+    });
+  };
+
+  // Initialize when school/session information is already available.
+  function start() {
+    if (window.__RASM_LOGIN_COMPLETE !== true) return;
+    window.bindRasmDashboardLiveCounts();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
+
+  // The login flow may establish schoolId after DOMContentLoaded.
+  // This short-lived retry stops as soon as both counts are bound.
+  let attempts = 0;
+  const retry = setInterval(() => {
+    attempts++;
+    if (window.__RASM_LOGIN_COMPLETE === true) {
+      window.bindRasmDashboardLiveCounts();
+    }
+    if (window.__rasmDashboardLiveCountsSchool || attempts >= 30) {
+      clearInterval(retry);
+    }
+  }, 1000);
+})();
+
+/* =========================================================
+   COLLAPSIBLE STUDENTS-PER-GRADE PANEL
+   Remembers the user's choice separately for each school.
+   ========================================================= */
+function rasmGradeStatsPreferenceKey() {
+  let school = "";
+  try {
+    school = String(window.schoolId || window.currentSchoolId ||
+      localStorage.getItem("schoolId") || localStorage.getItem("currentSchoolId") || "").trim();
+  } catch (_) {}
+  return "rasm360_students_per_grade_expanded_" + (school || "unassigned");
+}
+window.rasmToggleGradeStats = function (forceOpen) {
+  const content = document.getElementById("gradeStatsPanelContent");
+  const button = document.getElementById("rasmGradeStatsToggle");
+  if (!content || !button) return;
+
+  const isCurrentlyOpen = content.style.display !== "none";
+  const shouldOpen = typeof forceOpen === "boolean"
+    ? forceOpen
+    : !isCurrentlyOpen;
+
+  content.style.display = shouldOpen ? "block" : "none";
+  button.textContent = shouldOpen ? "Hide ▲" : "Show ▼";
+  button.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+
+  try {
+    localStorage.setItem(rasmGradeStatsPreferenceKey(), shouldOpen ? "1" : "0");
+  } catch (_) {}
+};
+
+(function restoreGradeStatsPanelState() {
+  function applySavedState() {
+    let saved = null;
+    try { saved = localStorage.getItem(rasmGradeStatsPreferenceKey()); } catch (_) {}
+    if (saved === "1") window.rasmToggleGradeStats(true);
+    else window.rasmToggleGradeStats(false);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applySavedState, { once: true });
+  } else {
+    applySavedState();
+  }
 })();
 </script>
 
