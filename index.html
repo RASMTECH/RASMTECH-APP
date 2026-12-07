@@ -26487,132 +26487,73 @@ async function getLiveRasmLearnerCount(
   schoolId,
   force = false
 ) {
+  if (!schoolId) return null;
 
-  if (!schoolId) {
-
-    return 0;
-
-  }
-
-
-  const cache =
-    window.rasm360SubscriptionCache;
-
-
-  const now =
-    Date.now();
-
+  const cache = window.rasm360SubscriptionCache;
+  const now = Date.now();
 
   if (
-
     !force &&
-
-    Number.isFinite(
-      Number(cache.learnerCount)
-    ) &&
-
-    now - Number(cache.lastLearnerFetch || 0)
-      < window.RASM360_SUBSCRIPTION_CONFIG.learnerRefreshMs
-
+    cache.learnerCount !== null &&
+    cache.learnerCount !== undefined &&
+    Number.isFinite(Number(cache.learnerCount)) &&
+    now - Number(cache.lastLearnerFetch || 0) <
+      window.RASM360_SUBSCRIPTION_CONFIG.learnerRefreshMs
   ) {
-
     return Number(cache.learnerCount);
-
   }
 
-
-  if (
-    subscriptionLearnerFetchInProgress
-  ) {
-
-    return Number(cache.learnerCount || 0);
-
+  if (subscriptionLearnerFetchInProgress) {
+    return cache.learnerCount === null || cache.learnerCount === undefined
+      ? null
+      : Number(cache.learnerCount);
   }
-
 
   subscriptionLearnerFetchInProgress = true;
 
+  const countRegisteredLearners = students =>
+    (Array.isArray(students) ? students : Object.values(students || {}))
+      .filter(student => {
+        if (!student || typeof student !== "object") return false;
+        const status = String(student.status || student.recordStatus || "").trim().toLowerCase();
+        return student.deleted !== true &&
+          student.isDeleted !== true &&
+          student.active !== false &&
+          !["deleted", "inactive", "archived"].includes(status);
+      }).length;
 
   try {
-
-    const cachedStudents = window.rasmGetLoadedStudentsForSchool?.(schoolId);
-    if (Array.isArray(cachedStudents)) {
-      const cachedCount = cachedStudents.filter(student =>
-        student && student.active === true && student.deleted !== true
-      ).length;
-      cache.learnerCount = cachedCount;
+    // Prefer the same complete, school-scoped roster used by the dashboard.
+    // Existing learner records without an explicit active:true flag still count;
+    // only records explicitly marked inactive/deleted are excluded.
+    const loadedStudents = window.rasmGetLoadedStudentsForSchool?.(schoolId);
+    if (Array.isArray(loadedStudents)) {
+      const count = countRegisteredLearners(loadedStudents);
+      cache.learnerCount = count;
       cache.lastLearnerFetch = Date.now();
-      return cachedCount;
+      return count;
     }
 
-    const studentsRef = schoolRef("students");
+    // Fallback to the authoritative school-scoped Firebase collection.
+    const studentsRef = ref(db, `schools/${schoolId}/students`);
     const snapshot = await fastGet(studentsRef);
+    const count = snapshot.exists()
+      ? countRegisteredLearners(snapshot.val())
+      : 0;
 
-
-    if (!snapshot.exists()) {
-
-      cache.learnerCount = 0;
-
-      cache.lastLearnerFetch = Date.now();
-
-      return 0;
-
-    }
-
-
-    const students =
-      snapshot.val() || {};
-
-
-    const count =
-      Object.values(students)
-        .filter(student =>
-
-          student &&
-
-          student.active === true &&
-
-          student.deleted !== true
-
-        )
-        .length;
-
-
-    cache.learnerCount =
-      count;
-
-    cache.lastLearnerFetch =
-      Date.now();
-
-
+    cache.learnerCount = count;
+    cache.lastLearnerFetch = Date.now();
     return count;
-
   } catch (error) {
-
-    console.warn(
-      "⚠️ Learner count refresh failed:",
-      error
-    );
-
-
-    /*
-     * Keep the previous verified count
-     * if Firebase temporarily fails.
-     */
-
-    return Number(
-      cache.learnerCount || 0
-    );
-
+    console.warn("⚠️ Learner count refresh failed:", error);
+    // Do not turn a failed read into a false zero.
+    return cache.learnerCount === null || cache.learnerCount === undefined
+      ? null
+      : Number(cache.learnerCount);
   } finally {
-
-    subscriptionLearnerFetchInProgress =
-      false;
-
+    subscriptionLearnerFetchInProgress = false;
   }
-
 }
-
 
 /* ================================================================
    💰 CALCULATE CURRENT LEARNER RATE
@@ -27027,16 +26968,25 @@ function updateRasmLearnerLimitStatus(
     window.rasm360SubscriptionCache;
 
 
-  const count =
-    Number(learnerCount) || 0;
+  const countIsVerified =
+    learnerCount !== null &&
+    learnerCount !== undefined &&
+    Number.isFinite(Number(learnerCount));
 
+  const count = countIsVerified
+    ? Number(learnerCount)
+    : null;
 
   const limit =
     getPaidLearnerLimit(school);
 
-
   cache.learnerLimit =
     limit;
+
+  // A failed or pending learner read must never be interpreted as zero.
+  if (!countIsVerified) {
+    return { exceeded: false, count: null, limit };
+  }
 
 
   /*
@@ -27320,6 +27270,8 @@ async function fetchSubscriptionData(
     cache.data =
       schoolData;
 
+    window.subscriptionData = schoolData;
+    window.__rasmLastVerifiedSchool = schoolData;
 
     cache.lastFetch =
       Date.now();
@@ -27983,292 +27935,130 @@ function renderSubscriptionPlan(
   school,
   planEl
 ) {
-
-  if (!planEl) {
-
-    return;
-
-  }
-
+  if (!planEl) return;
 
   if (!school) {
-
-    planEl.innerHTML = `
-
-      <strong>Plan:</strong>
-      Not Found
-
-    `;
-
+    planEl.textContent = "Subscription details are not available yet. Retrying…";
     return;
-
   }
 
+  const cache = window.rasm360SubscriptionCache || {};
+  const hasLearnerCount = cache.learnerCount !== null &&
+    cache.learnerCount !== undefined &&
+    Number.isFinite(Number(cache.learnerCount));
+  const learnerCount = hasLearnerCount ? Number(cache.learnerCount) : null;
 
-  const cache =
-    window.rasm360SubscriptionCache;
+  const examPackage = school.examManagementSubscription || school.examManagementPackage || {};
+  const plan = school.subscriptionType || school.planType || school.plan || "Not recorded";
+  const status = school.subscriptionStatus || "Not recorded";
+  const lifetime = isRasmLifetimeSubscription(school);
 
+  const examAmountCandidates = [
+    school.amountPaid,
+    school.subscriptionTermPrice,
+    school.amount,
+    examPackage.amountPaid,
+    examPackage.subscriptionTermPrice,
+    examPackage.termPrice,
+    examPackage.amount,
+    school.packageDetails?.examManagement?.amount
+  ];
+  const examAmountValue = examAmountCandidates.find(value =>
+    value !== undefined && value !== null && value !== "" && Number.isFinite(Number(value))
+  );
+  const examAmount = examAmountValue === undefined
+    ? "Not recorded"
+    : formatSubscriptionAmount(examAmountValue);
 
-  const plan =
-    school.plan ||
+  const learnerLimit = getPaidLearnerLimit(school);
+  const rate = learnerCount === null ? null : getLiveRasmLearnerRate(learnerCount);
+  const learnerCountLabel = learnerCount === null
+    ? "Loading…"
+    : learnerCount.toLocaleString("en-KE");
+  const learnerLimitLabel = learnerLimit > 0
+    ? `${learnerLimit.toLocaleString("en-KE")} learners`
+    : (lifetime ? "No limit (lifetime)" : "No learner limit recorded");
 
-    school.subscriptionType ||
+  const smPackage = school.schoolManagementSubscription || school.schoolManagementPackage || {};
+  const smStatus = school.schoolManagementSubscriptionStatus || smPackage.status || "";
+  const smType = school.schoolManagementSubscriptionType || smPackage.type || smPackage.subscriptionType || "";
+  const smActive = typeof window.hasRasmPackageAccess === "function"
+    ? window.hasRasmPackageAccess("schoolManagement", school)
+    : ["active", "paid", "subscribed"].includes(String(smStatus).trim().toLowerCase());
 
-    "Free Trial";
+  const smRate = learnerCount === null ? null : (learnerCount < 500 ? 30 : 25);
+  const smLimitCandidates = [
+    smPackage.paidLearnerCount,
+    smPackage.learnerLimit,
+    school.schoolManagementPaidLearnerCount,
+    school.schoolManagementLearnerLimit
+  ];
+  const smLimitValue = smLimitCandidates.find(value =>
+    value !== undefined && value !== null && value !== "" && Number(value) > 0
+  );
+  const smLearnerLimitLabel = smLimitValue !== undefined
+    ? `${Math.floor(Number(smLimitValue)).toLocaleString("en-KE")} learners`
+    : (String(smType).toLowerCase() === "lifetime" ? "No limit (lifetime)" : "No learner limit recorded");
 
+  const smAmountCandidates = [
+    smPackage.amountPaid,
+    smPackage.subscriptionTermPrice,
+    smPackage.termPrice,
+    smPackage.amount,
+    school.schoolManagementAmountPaid,
+    school.schoolManagementSubscriptionTermPrice,
+    school.packageDetails?.schoolManagement?.amount
+  ];
+  const smAmountValue = smAmountCandidates.find(value =>
+    value !== undefined && value !== null && value !== "" && Number.isFinite(Number(value))
+  );
+  const smAmountLabel = smAmountValue === undefined
+    ? "Not recorded"
+    : formatSubscriptionAmount(smAmountValue);
 
-  const status =
-    school.subscriptionStatus ||
+  const smPlanLabel = smType
+    ? String(smType).replace(/^./, c => c.toUpperCase())
+    : "Not recorded";
+  const smRawStatus = String(smStatus || "").trim();
+  const smStatusLabel = smActive
+    ? "Active"
+    : (smRawStatus ? smRawStatus.replace(/^./, c => c.toUpperCase()) : "Not recorded");
+  const smSubscriptionLabel = smActive
+    ? smAmountLabel
+    : (smRawStatus ? "Not active" : "Not recorded");
 
-    "unknown";
+  const limitExceeded = learnerCount !== null && learnerLimit > 0 && learnerCount > learnerLimit;
+  const safeLimitStyle = limitExceeded ? "color:#b91c1c;font-weight:700;" : "";
 
+  planEl.innerHTML = `
+    <div style="font-weight:800;color:#5eead4;margin-bottom:6px">Exams Management Subscription</div>
+    <strong>Plan:</strong> ${escapeSubscriptionHTML(plan)}<br>
+    <strong>Status:</strong> ${escapeSubscriptionHTML(status)}<br>
+    <strong>Subscription:</strong> ${escapeSubscriptionHTML(lifetime ? "Lifetime" : examAmount)}<br>
+    <strong>Registered Learners:</strong>
+    <span style="${safeLimitStyle}">${escapeSubscriptionHTML(learnerCountLabel)}</span><br>
+    <strong>Current Rate:</strong> ${escapeSubscriptionHTML(rate === null ? "Waiting for learner count" : formatSubscriptionAmount(rate))} per learner / term<br>
+    <strong>Learner Limit:</strong> ${escapeSubscriptionHTML(learnerLimitLabel)}
 
-  const amount =
-    school.amountPaid ||
-
-    school.subscriptionTermPrice ||
-
-    school.amount ||
-
-    0;
-
-
-  const learnerCount =
-    Number(
-      cache.learnerCount || 0
-    );
-
-
-  const learnerLimit =
-    getPaidLearnerLimit(
-      school
-    );
-
-
-  const rate =
-    getLiveRasmLearnerRate(
-      learnerCount
-    );
-
-
-  const lifetime =
-    isRasmLifetimeSubscription(
-      school
-    );
-
-
-  const safePlan =
-    escapeSubscriptionHTML(
-      plan
-    );
-
-
-  const safeStatus =
-    escapeSubscriptionHTML(
-      status
-    );
-
-
-  const safeAmount =
-    escapeSubscriptionHTML(
-
-      lifetime
-
-        ? "Lifetime"
-
-        : formatSubscriptionAmount(
-            amount
-          )
-
-    );
-
-
-  const safeLearnerCount =
-    escapeSubscriptionHTML(
-      learnerCount
-    );
-
-
-  const safeRate =
-    escapeSubscriptionHTML(
-      formatSubscriptionAmount(
-        rate
-      )
-    );
-
-
-  let learnerLimitText =
-    "No learner limit recorded";
-
-
-  if (
-    learnerLimit > 0
-  ) {
-
-    learnerLimitText =
-      `${learnerLimit.toLocaleString("en-KE")} learners`;
-
-  }
-
-
-  const safeLearnerLimit =
-    escapeSubscriptionHTML(
-      learnerLimitText
-    );
-
-  /*
-   * School Management is a separate package from Exam Management.
-   * Apply the same tiered learner pricing to Exam Management and
-   * display the separate School Management entitlement alongside it.
-   */
-  const smPackage =
-    school.schoolManagementSubscription ||
-    school.schoolManagementPackage ||
-    {};
-
-  const smStatus =
-    school.schoolManagementSubscriptionStatus ||
-    smPackage.status ||
-    "not subscribed";
-
-  const smType =
-    school.schoolManagementSubscriptionType ||
-    smPackage.type ||
-    smPackage.subscriptionType ||
-    "";
-
-  const smActive =
-    typeof window.hasRasmPackageAccess === "function"
-      ? window.hasRasmPackageAccess("schoolManagement", school)
-      : ["active", "paid", "subscribed"].includes(String(smStatus).toLowerCase());
-
-  const smRate = learnerCount < 500 ? 30 : 25;
-  const smLearnerLimit =
-    Number(
-      smPackage.paidLearnerCount ||
-      smPackage.learnerLimit ||
-      school.schoolManagementPaidLearnerCount ||
-      school.schoolManagementLearnerLimit ||
-      learnerCount
-    ) || learnerCount;
-
-  const smStoredAmount =
-    Number(
-      smPackage.amountPaid ||
-      smPackage.subscriptionTermPrice ||
-      smPackage.termPrice ||
-      smPackage.amount ||
-      school.schoolManagementAmountPaid ||
-      school.schoolManagementSubscriptionTermPrice ||
-      0
-    ) || 0;
-
-  const smAmount =
-    smStoredAmount ||
-    (String(smType).toLowerCase() === "annual"
-      ? Math.round(learnerCount * smRate * 3 * 0.85)
-      : String(smType).toLowerCase() === "lifetime"
-        ? Math.round(learnerCount * smRate * 3 * 0.85) * 5
-        : learnerCount * smRate);
-
-  const smPlanLabel =
-    smType
-      ? String(smType).replace(/^./, c => c.toUpperCase())
-      : "Term";
-
-  const smStatusLabel =
-    smActive ? "Active" : String(smStatus).replace(/^./, c => c.toUpperCase());
-
-  const smSummaryHtml = `
     <div style="margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.18)">
       <div style="font-weight:800;color:#5eead4;margin-bottom:6px">School Management Subscription</div>
       <strong>Plan:</strong> ${escapeSubscriptionHTML(smPlanLabel)}<br>
       <strong>Status:</strong> ${escapeSubscriptionHTML(smStatusLabel)}<br>
-      <strong>Subscription:</strong> ${smActive ? escapeSubscriptionHTML(formatSubscriptionAmount(smAmount)) : "Not active"}<br>
-      <strong>Registered Learners:</strong> ${escapeSubscriptionHTML(learnerCount)}<br>
-      <strong>Current Rate:</strong> ${escapeSubscriptionHTML(formatSubscriptionAmount(smRate))} per learner / term<br>
-      <strong>Learner Limit:</strong> ${escapeSubscriptionHTML(smLearnerLimit.toLocaleString("en-KE"))} learners
+      <strong>Subscription:</strong> ${escapeSubscriptionHTML(smSubscriptionLabel)}<br>
+      <strong>Registered Learners:</strong> ${escapeSubscriptionHTML(learnerCountLabel)}<br>
+      <strong>Current Rate:</strong> ${escapeSubscriptionHTML(smRate === null ? "Waiting for learner count" : formatSubscriptionAmount(smRate))} per learner / term<br>
+      <strong>Learner Limit:</strong> ${escapeSubscriptionHTML(smLearnerLimitLabel)}
     </div>
   `;
 
-
-  const limitExceeded =
-    learnerLimit > 0 &&
-    learnerCount > learnerLimit;
-
-
-  const safeLimitStyle =
-    limitExceeded
-      ? "color:#b91c1c;font-weight:700;"
-      : "";
-
-
-  planEl.innerHTML = `
-
-    <div style="font-weight:800;color:#5eead4;margin-bottom:6px">Exams Management Subscription</div>
-    <strong>Plan:</strong>
-    ${safePlan}
-    <br>
-
-    <strong>Status:</strong>
-    ${safeStatus}
-    <br>
-
-    <strong>Subscription:</strong>
-    ${safeAmount}
-    <br>
-
-    <strong>Registered Learners:</strong>
-    <span style="${safeLimitStyle}">
-      ${safeLearnerCount}
-    </span>
-    <br>
-
-    <strong>Current Rate:</strong>
-    ${safeRate}
-    per learner / term
-    <br>
-
-    <strong>Learner Limit:</strong>
-    ${safeLearnerLimit}
-
-    ${smSummaryHtml}
-
-  `;
-
-
-  /*
-   * Add a visible warning directly inside
-   * the subscription panel when necessary.
-   */
-
-  if (
-    limitExceeded
-  ) {
-
+  if (limitExceeded) {
     planEl.innerHTML += `
-
-      <div style="
-        margin-top:8px;
-        padding:8px;
-        border-radius:6px;
-        background:#fff3cd;
-        color:#856404;
-        font-weight:600;
-      ">
-
-        ⚠️ Learner limit exceeded.
-        New learner registration is blocked
-        until the subscription is updated.
-
+      <div style="margin-top:8px;padding:8px;border-radius:6px;background:#fff3cd;color:#856404;font-weight:600;">
+        ⚠️ Learner limit exceeded. New learner registration is blocked until the subscription is updated.
       </div>
-
     `;
-
   }
-
 }
-
 
 /* ================================================================
    🛡️ ESCAPE FIREBASE VALUES
@@ -28480,12 +28270,13 @@ async function updateSubscriptionUI(
   }
 
 
-  const cache =
+  let cache =
     window.rasm360SubscriptionCache;
 
 
   /*
-   * Detect school change.
+   * Detect school change. Rebind the local cache reference after resetting
+   * it; otherwise this function can keep reading the previous school's cache.
    */
 
   if (
@@ -28513,6 +28304,8 @@ async function updateSubscriptionUI(
 
     };
 
+    cache = window.rasm360SubscriptionCache;
+
   }
 
 
@@ -28525,23 +28318,29 @@ async function updateSubscriptionUI(
     renderSubscriptionCountdown(cachedSchool, countdownEl);
   }
 
-  // Fetch school subscription and learner count concurrently. The previous
-  // implementation awaited them sequentially and forced a full learner-tree
-  // download on every initial login, delaying this small status panel.
-  const [school, learnerCount] = await Promise.all([
-    fetchSubscriptionData(forceRefresh),
-    getLiveRasmLearnerCount(schoolId, forceRefresh && !Number.isFinite(cachedLearners))
-  ]);
+  // Fetch the small school subscription record first and render it as soon
+  // as it arrives. Learner counting continues independently and cannot delay
+  // the Plan, Status, amount or saved learner-limit fields.
+  const schoolPromise = fetchSubscriptionData(forceRefresh);
+  const learnerPromise = getLiveRasmLearnerCount(schoolId, forceRefresh);
 
-  // Ignore a late response if the user has switched school accounts.
+  const school = await schoolPromise;
   if (getCurrentSchoolId() !== schoolId) return;
 
   if (school) {
-    updateRasmLearnerLimitStatus(school, learnerCount);
+    renderSubscriptionPlan(school, planEl);
+    renderSubscriptionCountdown(school, countdownEl);
+  } else {
+    planEl.textContent = "Subscription details could not be verified. Retrying…";
   }
 
-  renderSubscriptionPlan(school, planEl);
-  renderSubscriptionCountdown(school, countdownEl);
+  const learnerCount = await learnerPromise;
+  if (getCurrentSchoolId() !== schoolId) return;
+
+  if (school && learnerCount !== null && learnerCount !== undefined) {
+    updateRasmLearnerLimitStatus(school, learnerCount);
+    renderSubscriptionPlan(school, planEl);
+  }
 
 }
 
@@ -30096,6 +29895,26 @@ window.login = async function () {
                 "SCHOOL_INACTIVE"
             );
 
+        }
+
+
+        // The login flow has already fetched and verified this school's
+        // record. Seed the sidebar cache now so the Plan is visible as soon
+        // as the dashboard opens, without waiting for learner statistics or
+        // another Firebase request. This is display data only; the existing
+        // subscription access checks below remain authoritative.
+        try {
+            const subscriptionCache = window.rasm360SubscriptionCache;
+            if (subscriptionCache && typeof subscriptionCache === "object") {
+                window.rasm360SubscriptionCache = {
+                    ...subscriptionCache,
+                    schoolId: String(schoolId),
+                    data: schoolData,
+                    lastFetch: Date.now()
+                };
+            }
+        } catch (cacheSeedError) {
+            console.warn("Subscription sidebar cache seed skipped:", cacheSeedError);
         }
 
 
