@@ -13415,7 +13415,7 @@ margin-bottom:18px;
 <div class="action-groups" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
 
     <!-- RESULTS ACTIONS -->
-    <div class="action-group">
+    <div class="action-group" id="resultsActionsPanel">
 
         <button class="action-master-btn results-master-btn">
             📤 Results Actions
@@ -13550,7 +13550,7 @@ margin-bottom:18px;
                     ">
                         <input
                             type="checkbox"
-                            id="selectAllStudents"
+                            id="selectAllMarksStudents"
                         >
                     </th>
 
@@ -13818,15 +13818,9 @@ margin-bottom:18px;
 
 <div id="generateSubjectRank" class="section" style="display:none; padding:20px;">
   <h2>📋 </h2>
-  <div id="reportOutput"></div>
+  <div id="subjectRankOutput"></div>
 </div>
 
-
-
-<div id="marksStatus" class="section" style="display:none; padding:20px;">
-  <h2>👁️ </h2>
-  <div id="marksStatusContent"></div>
-</div>
 
 
 <div id="performanceSection" class="section" style="display:none; padding:20px;">
@@ -14400,14 +14394,14 @@ Actions
 
 👥 Total Defaulters:
 <b>
-<span id="defCount"></span>
+<span id="defCountPrint"></span>
 </b>
 
 <br><br>
 
 💰 Total Outstanding:
 <b>
-KES <span id="defTotal"></span>
+KES <span id="defTotalPrint"></span>
 </b>
 
 </div>
@@ -15653,6 +15647,7 @@ margin-bottom:15px;
 
 <div id="adminUsersPanel"
      style="
+       display:none;
        margin-top:20px;
        background-image:url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f');
        background-size:cover;
@@ -17488,7 +17483,7 @@ Generate
 
 </div>
 
-<div id="withdrawalHistorySection">
+<div id="withdrawalHistorySection" style="display:none;">
   <h3>📊 My Withdrawals</h3>
   <div id="withdrawalHistory"></div>
 </div>
@@ -27977,6 +27972,7 @@ function renderSubscriptionPlan(
   const safeLimitStyle = limitExceeded ? "color:#b91c1c;font-weight:700;" : "";
 
   planEl.innerHTML = `
+    <div id="examSubscriptionInfo">
     <div style="font-weight:800;color:#5eead4;margin-bottom:6px">Exams Management Subscription</div>
     <strong>Plan:</strong> ${escapeSubscriptionHTML(plan)}<br>
     <strong>Status:</strong> ${escapeSubscriptionHTML(status)}<br>
@@ -27985,8 +27981,9 @@ function renderSubscriptionPlan(
     <span style="${safeLimitStyle}">${escapeSubscriptionHTML(learnerCountLabel)}</span><br>
     <strong>Current Rate:</strong> ${escapeSubscriptionHTML(rate === null ? "Waiting for learner count" : formatSubscriptionAmount(rate))} per learner / term<br>
     <strong>Learner Limit:</strong> ${escapeSubscriptionHTML(learnerLimitLabel)}
+    </div>
 
-    <div style="margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.18)">
+    <div id="schoolManagementSubscriptionInfo" style="margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.18)">
       <div style="font-weight:800;color:#5eead4;margin-bottom:6px">School Management Subscription</div>
       <strong>Plan:</strong> ${escapeSubscriptionHTML(smPlanLabel)}<br>
       <strong>Status:</strong> ${escapeSubscriptionHTML(smStatusLabel)}<br>
@@ -42393,19 +42390,16 @@ window.showDefaulters = async function () {
 
 
         if (countElement) {
-
-            countElement.textContent =
-                count.toLocaleString();
-
+            countElement.textContent = count.toLocaleString();
         }
-
+        const printCountElement = document.getElementById("defCountPrint");
+        if (printCountElement) printCountElement.textContent = count.toLocaleString();
 
         if (totalElement) {
-
-            totalElement.textContent =
-                totalOwed.toLocaleString();
-
+            totalElement.textContent = totalOwed.toLocaleString();
         }
+        const printTotalElement = document.getElementById("defTotalPrint");
+        if (printTotalElement) printTotalElement.textContent = totalOwed.toLocaleString();
 
 
         /* =====================================================
@@ -48330,6 +48324,8 @@ Printed on ${generated}
 
 
 
+
+
 </body>
 
 
@@ -52668,7 +52664,7 @@ function buildMarksHeader(gradeOverride = "", learnersOverride = null) {
     let html = `
 
         <th style="width:45px;">
-            <input type="checkbox" id="selectAllStudents">
+            <input type="checkbox" id="selectAllMarksStudents">
         </th>
 
         <th>No.</th>
@@ -54010,11 +54006,10 @@ document.getElementById("gradeSelect")
 document.addEventListener("change", function (e) {
 
   // When header checkbox is clicked
-  if (e.target.id === "selectAllStudents") {
-
-    const checkboxes = document.querySelectorAll(".learnerCheckbox");
-
-    checkboxes.forEach(cb => {
+  if (e.target.id === "selectAllMarksStudents") {
+    const table = e.target.closest(".marks-table");
+    if (!table) return;
+    table.querySelectorAll(".learnerCheckbox").forEach(cb => {
       cb.checked = e.target.checked;
     });
   }
@@ -54027,14 +54022,12 @@ document.addEventListener("change", function (e) {
 
   if (e.target.classList.contains("learnerCheckbox")) {
 
-    const all = document.querySelectorAll(".learnerCheckbox");
-    const checked = document.querySelectorAll(".learnerCheckbox:checked");
-
-    const selectAll = document.getElementById("selectAllStudents");
-
-    if (!selectAll) return;
-
-    selectAll.checked = all.length > 0 && all.length === checked.length;
+    const table = e.target.closest(".marks-table");
+    if (!table) return;
+    const all = table.querySelectorAll(".learnerCheckbox");
+    const checked = table.querySelectorAll(".learnerCheckbox:checked");
+    const selectAll = table.querySelector("#selectAllMarksStudents");
+    if (selectAll) selectAll.checked = all.length > 0 && all.length === checked.length;
   }
 
 });
@@ -54563,7 +54556,7 @@ async function deleteSelectedLearnersMarks() {
     if (!confirmation.isConfirmed) return;
 
     const selectAll =
-      document.getElementById("selectAllStudents");
+      document.getElementById("selectAllMarksStudents");
 
     const successful = [];
     const failures = [];
@@ -70625,7 +70618,7 @@ if (
 </style>
 
 
-<div id="reportOutput">
+<div class="merit-report-output">
 
 ${window.getSchoolPrintHeader("MERIT LIST REPORT")}
 
@@ -119499,83 +119492,30 @@ window.currentUserRole = null;
 // ROLE PERMISSIONS
 // =====================================================
 
+const LEGACY_ALL_ROLE_SECTIONS = [
+  "dashboard", "rasmBackupCenter", "students", "teachers", "attendanceSection",
+  "fees", "feeBalanceSection", "supportStaff", "transport", "hostel",
+  "teacherWalletSection", "ict", "withdrawRequestsSection", "adminUsersPanel",
+  "assignmentHelpSection", "inventory", "library", "registrationRequestsSection",
+  "usersSection", "recycleBinSection", "auditTrailSection", "examManagement",
+  "eLearningSection", "reportsSection", "settingsSection", "resultsSection",
+  "checkResultsSection", "recordMarksSection", "examResults", "subjectChampions",
+  "meritListSection", "subjectPerformance", "genderPerformance", "levelSummary",
+  "examAnalysisSection", "groupByPathways", "combineMarksByGrade",
+  "generateAssessmentReports", "subjectRankingReport", "generateBlankMerit",
+  "marksStatus", "subscriptionSection", "passwordModal"
+];
+// Compatibility only: legacy wrappers may still consult this object, but all
+// actual visibility and navigation decisions are made by the central controller.
 const ROLE_PERMISSIONS = {
-
-  admin: [
-    "dashboard",
-    // Central JSON backup and restore is restricted to school administrators.
-    "rasmBackupCenter",
-    "students",
-    "teachers",
-    "attendanceSection",
-    "fees",
-    "feeBalanceSection",
-    "supportStaff",
-    "transport",
-    "hostel",
-    "teacherWalletSection",
-    "ict",
-
-    "withdrawRequestsSection",
-    "adminUsersPanel",
-    "assignmentHelpSection",
-    "inventory",
-    "library",
-
-    // ✅ NEW: Registration approvals section
-    "registrationRequestsSection",
-
-    // FIXED NAME (match DOM section)
-    "usersSection",
-"recycleBinSection",
-    "auditTrailSection",
-
-    "examManagement",
-    "eLearningSection",
-    "reportsSection",
-    "settingsSection",
-    "resultsSection",
-    "checkResultsSection"
-  ],
-
-teacher: [
-    "dashboard",
-    "teacherWalletSection",
-    "students",
-    "attendanceSection",
-    "examManagement",
-    "resultsSection",
-    "checkResultsSection",
-    "assignmentHelpSection",
-    "eLearningSection",
-    "reportsSection"
-],
- parent: [
-    "eLearningSection",
-    "assignmentHelpSection",
-    "resultsSection",
-    "checkResultsSection",
-    "feeBalanceSection"
-],
-
-  // Dedicated operational accounts — each role is intentionally limited
-  // to its own working area.
-  accountant: [
-    "fees",
-    "feeBalanceSection"
-  ],
-
-  librarian: [
-    "library"
-  ],
-
-  store_keeper: [
-    "inventory"
-  ],
-
-  ict_teacher: [
-    "ict"
-  ]
+  admin: LEGACY_ALL_ROLE_SECTIONS,
+  teacher: LEGACY_ALL_ROLE_SECTIONS,
+  parent: LEGACY_ALL_ROLE_SECTIONS,
+  student: LEGACY_ALL_ROLE_SECTIONS,
+  accountant: LEGACY_ALL_ROLE_SECTIONS,
+  librarian: LEGACY_ALL_ROLE_SECTIONS,
+  store_keeper: LEGACY_ALL_ROLE_SECTIONS,
+  ict_teacher: LEGACY_ALL_ROLE_SECTIONS
 };
 
 // =====================================================
@@ -129318,36 +129258,57 @@ onclick="openPasswordModal();Swal.close();">
 // =====================================
 
 window.openSchoolManagementMenu = function () {
+    // Build this popup from the same per-role permissions used by the
+    // Exams & Assessment menu. Unchecked options are not added to the HTML.
+    const allowed = key => {
+      if (typeof window.rasmRoleCanAccess === 'function') return window.rasmRoleCanAccess(key) === true;
+      return ['admin','administrator','superadmin','super_admin'].includes(String(window.currentUserRole || '').toLowerCase());
+    };
+    const groups = [
+      { title: 'PEOPLE', items: [
+        ['students','👨‍🎓 Students','students'],
+        ['teachers','👩‍🏫 Teachers','teachers'],
+        ['supportStaff','🧹 Support Staff','supportStaff'],
+        ['attendance','🗓️ Attendance','attendanceSection']
+      ]},
+      { title: 'SCHOOL SERVICES', items: [
+        ['fees','💰 Fees','fees'],
+        ['feeBalance','💰 Fee Balance','feeBalanceSection'],
+        ['transport','🚌 Transport','transport'],
+        ['library','📚 Library','library']
+      ]},
+      { title: 'ASSETS & FACILITIES', items: [
+        ['ict','💻 ICT','ict'],
+        ['hostel','🏨 Hostel','hostel'],
+        ['inventory','📦 Inventory','inventory']
+      ]},
+      { title: 'FINANCE & STAFF TOOLS', items: [
+        ['teacherWallet','👛 Teacher Wallet','teacherWalletSection'],
+        ['withdrawals','💳 Withdrawal Requests','withdrawRequestsSection'],
+        ['paymentVoucher','🧾 Payment Voucher','paymentVoucher']
+      ]}
+    ];
+    const renderGroup = group => {
+      // Filter each School Management option individually. Do not render
+      // unchecked options at all (rather than relying on CSS to hide them).
+      const items = group.items.filter(([key]) => allowed(key));
+      if (!items.length) return '';
+      const buttons = items.map(([key,label,route]) => {
+        const action = key === 'paymentVoucher'
+          ? 'openPaymentVoucherGenerator();Swal.close();'
+          : `show('${route}');Swal.close();`;
+        return `<button class="swal2-confirm swal2-styled" style="margin:0;width:100%;" onclick="${action}">${label}</button>`;
+      }).join('');
+      return `<h3 style="font-size:13px;color:#64748b;margin:16px 0 8px;">${group.title}</h3><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">${buttons}</div>`;
+    };
+    const content = groups.map(renderGroup).join('');
+    if (!content) return false;
     Swal.fire({
-        title: "🏫 School Management",
-        width: 680,
-        showConfirmButton: false,
-        showCloseButton: true,
-        html: `
-          <div style="text-align:left;max-height:65vh;overflow:auto;padding:4px;">
-            <p style="margin:0 0 12px;color:#64748b;font-size:13px;">Choose what you want to manage. Each button opens that section directly.</p>
-            <h3 style="font-size:13px;color:#64748b;margin:8px 0;">PEOPLE</h3>
-            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
-              <button class="swal2-confirm swal2-styled" style="margin:0;width:100%;" onclick="show('students');Swal.close();">👨‍🎓 Students</button>
-              <button class="swal2-confirm swal2-styled" style="margin:0;width:100%;" onclick="show('teachers');Swal.close();">👩‍🏫 Teachers</button>
-              <button class="swal2-confirm swal2-styled" style="margin:0;width:100%;" onclick="show('supportStaff');Swal.close();">🧹 Support Staff</button>
-              <button class="swal2-confirm swal2-styled" style="margin:0;width:100%;" onclick="show('attendanceSection');Swal.close();">🗓️ Attendance</button>
-            </div>
-            <h3 style="font-size:13px;color:#64748b;margin:16px 0 8px;">SCHOOL SERVICES</h3>
-            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
-              <button class="swal2-confirm swal2-styled" style="margin:0;width:100%;" onclick="show('fees');Swal.close();">💰 Fees</button>
-              <button class="swal2-confirm swal2-styled" style="margin:0;width:100%;" onclick="show('transport');Swal.close();">🚌 Transport</button>
-              <button class="swal2-confirm swal2-styled" style="margin:0;width:100%;" onclick="show('library');Swal.close();">📚 Library</button>
-            </div>
-            <h3 style="font-size:13px;color:#64748b;margin:16px 0 8px;">ASSETS & FACILITIES</h3>
-            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
-              <button class="swal2-confirm swal2-styled" style="margin:0;width:100%;" onclick="show('ict');Swal.close();">💻 ICT</button>
-              <button class="swal2-confirm swal2-styled" style="margin:0;width:100%;" onclick="show('hostel');Swal.close();">🏨 Hostel</button>
-              <button class="swal2-confirm swal2-styled" style="margin:0;width:100%;" onclick="show('inventory');Swal.close();">📦 Inventory</button>
-              <button class="swal2-confirm swal2-styled" style="margin:0;width:100%;background:#166534;" onclick="openPaymentVoucherGenerator();">🧾 Payment Voucher</button>
-            </div>
-          </div>
-        `
+      title: '🏫 School Management',
+      width: 680,
+      showConfirmButton: false,
+      showCloseButton: true,
+      html: `<div style="text-align:left;max-height:65vh;overflow:auto;padding:4px;"><p style="margin:0 0 12px;color:#64748b;font-size:13px;">Choose what you want to manage. Only options assigned to your role are shown.</p>${content}</div>`
     });
 };
 
@@ -133688,6 +133649,507 @@ window.getGrade1To6ReportLevel = function(score, gradeValue) {
 window.getGrade1To6ReportLabel = function(level) {
     return {1:"BE(1)",2:"AE(2)",3:"ME(3)",4:"EE(4)"}[Number(level)] || "";
 };
+
+/* RASM 360 CENTRAL ROLE MENU ACCESS CONTROLLER */
+
+(function () {
+  'use strict';
+  if (window.__RASM360_CENTRAL_ROLE_MENU_ACCESS__) return;
+  window.__RASM360_CENTRAL_ROLE_MENU_ACCESS__ = true;
+
+  const ROLE_NAMES = {
+    teacher: 'Teacher', accountant: 'Accountant', librarian: 'Librarian',
+    ict_teacher: 'ICT Teacher', store_keeper: 'Store Keeper', parent: 'Parent',
+    student: 'Student'
+  };
+  const EXAM_KEYS = ['enterMarks','results','subjectChampions','meritList','subjectPerformance',
+    'genderPerformance','levelSummary','pathways','combineMarks','assessmentReports',
+    'learnerProgress','blankMerit','marksStatus','examAnalysis','reportsAnalysis','resultsActions'];
+  const CATALOG = [
+    {group:'General',items:[['dashboard','Dashboard']]},
+    {group:'School Management',items:[
+      ['students','Students Management'],['teachers','Teachers Management'],
+      ['supportStaff','Staff Management'],['attendance','Attendance'],
+      ['fees','Fees Management'],['feeBalance','Fee Balance'],['transport','Transport Management'],
+      ['library','Library Management'],['ict','ICT Management'],['hostel','Hostel Management'],
+      ['inventory','Inventory Management'],['teacherWallet','Teacher Wallet'],
+      ['withdrawals','Withdrawal Requests'],['paymentVoucher','Payment Voucher']
+    ]},
+    {group:'Exams Management',items:[
+      ['enterMarks','Enter Marks'],['results','Results'],['subjectChampions','Subject Champions'],
+      ['meritList','Generate Merit List'],['subjectPerformance','Subject Performance'],
+      ['genderPerformance','Gender Performance'],['levelSummary','Subject Level Summary'],
+      ['pathways','Learner Pathways'],['combineMarks','Combine Marks Per Grade'],
+      ['assessmentReports','Assessment Reports'],['learnerProgress','Track Learner Progress'],
+      ['blankMerit','Blank Merit Lists'],['marksStatus','Marks Recording Status'],['reportsAnalysis','Reports Analysis'],['resultsActions','Results Actions']
+    ]},
+    {group:'Learning & Reports',items:[
+      ['eLearning','E-Learning'],['assignments','Assignments / Assignment Help'],['reports','Print Reports']
+    ]},
+    {group:'User Management',items:[
+      ['schoolProfile','School Profile'],['createUsers','Create Users'],['manageUsers','Manage Users'],
+      ['auditTrail','Audit Trail'],['recycleBin','Recycle Bin']
+    ]},
+    {group:'Subscription Information',items:[
+      ['examSubscriptionInfo','Exams Management Subscription'],
+      ['schoolManagementSubscriptionInfo','School Management Subscription']
+    ]},
+    {group:'Administration',items:[
+      ['registrationRequests','Registration Requests'],['systemSettings','System Settings'],
+      ['backupRestore','JSON Backup & Restore'],['subscriptions','Manage Subscriptions']
+    ]}
+  ];
+  const ALL_KEYS = CATALOG.flatMap(g => g.items.map(x => x[0]));
+  const state = {schoolId:'', role:'', permissions:{}, loaded:false, loading:null, cache:{}, requestId:0};
+  // Preserve each element's pre-permission display style. Hiding with an
+  // !important declaration is necessary because this file has broad sidebar
+  // CSS rules that force buttons to display:flex !important.
+  const roleDisplaySnapshots = new WeakMap();
+  function setRoleElementVisible(element, visible) {
+    if (!element) return;
+    if (!visible) {
+      if (!roleDisplaySnapshots.has(element)) {
+        roleDisplaySnapshots.set(element, {
+          value: element.style.getPropertyValue('display'),
+          priority: element.style.getPropertyPriority('display')
+        });
+      }
+      element.style.setProperty('display', 'none', 'important');
+      element.dataset.rasmRolePermissionHidden = '1';
+      return;
+    }
+    if (roleDisplaySnapshots.has(element)) {
+      const original = roleDisplaySnapshots.get(element);
+      if (original.value) element.style.setProperty('display', original.value, original.priority);
+      else element.style.removeProperty('display');
+      roleDisplaySnapshots.delete(element);
+    }
+    delete element.dataset.rasmRolePermissionHidden;
+  }
+  const roleKey = value => String(value || '').toLowerCase().trim().replace(/[\s-]+/g,'_');
+  const isAdmin = () => ['admin','administrator','superadmin','super_admin'].includes(roleKey(window.currentUserRole));
+  const schoolId = () => String(window.schoolId || window.currentSchoolId || window.currentUser?.schoolId ||
+    localStorage.getItem('schoolId') || localStorage.getItem('currentSchoolId') || '').trim();
+  const rolePath = role => `schools/${schoolId()}/settings/roleMenuPermissions/${role}`;
+  const can = key => {
+    if (isAdmin()) return true;
+    // Preserve existing administrator-only safeguards for sensitive tools.
+    if (['backupRestore','recycleBin','systemSettings','subscriptions'].includes(key)) return false;
+    if (!state.loaded || !state.permissions) return false;
+    if (key === 'reportsAnalysis') return state.permissions.reportsAnalysis === true;
+    if (key === 'examManagement') return EXAM_KEYS.some(k => state.permissions[k] === true);
+    if (key === 'usersMenu') return ['schoolProfile','createUsers','manageUsers','auditTrail','recycleBin'].some(k=>state.permissions[k]===true);
+    if (key === 'schoolManagementMenu') return ['students','teachers','supportStaff','attendance','fees','feeBalance','transport','library','ict','hostel','inventory','teacherWallet','withdrawals','paymentVoucher'].some(k=>state.permissions[k]===true);
+    if (key === 'examsMenu') return EXAM_KEYS.some(k=>state.permissions[k]===true);
+    return state.permissions[key] === true;
+  };
+
+  const SECTION_KEY = {
+    dashboard:'dashboard', rasmBackupCenter:'backupRestore', students:'students', teachers:'teachers', menuRasmSubscriptions:'subscriptions',
+    supportStaff:'supportStaff', attendanceSection:'attendance', fees:'fees', feeBalanceSection:'feeBalance',
+    transport:'transport', library:'library', ict:'ict', hostel:'hostel', inventory:'inventory',
+    teacherWalletSection:'teacherWallet', withdrawRequestsSection:'withdrawals',
+    adminUsersPanel:'createUsers', usersSection:'manageUsers', auditTrailSection:'auditTrail',
+    recycleBinSection:'recycleBin', registrationRequestsSection:'registrationRequests',
+    examManagement:'examManagement', recordMarksSection:'enterMarks', examResults:'results',
+    resultsSection:'results', checkResultsSection:'results', subjectChampions:'subjectChampions',
+    meritListSection:'meritList', overallTopFiveSection:'meritList', generateBlankMerit:'blankMerit', generateSubjectRank:'learnerProgress', subjectPerformance:'subjectPerformance',
+    genderPerformance:'genderPerformance', levelSummary:'levelSummary', groupByPathways:'pathways',
+    combineMarksByGrade:'combineMarks', generateAssessmentReports:'assessmentReports',
+    subjectRankingReport:'learnerProgress', marksStatus:'marksStatus', examAnalysisSection:'reportsAnalysis', resultsActionsPanel:'resultsActions',
+    eLearningSection:'eLearning', assignmentHelpSection:'assignments', reportsSection:'reports',
+    settingsSection:'systemSettings', subscriptionSection:'subscriptions', examSubscriptionInfo:'examSubscriptionInfo', schoolManagementSubscriptionInfo:'schoolManagementSubscriptionInfo'
+  };
+  const keyForSection = section => SECTION_KEY[String(section || '')] || String(section || '');
+  window.rasmRoleCanAccess = can;
+  window.checkAccess = function(section) {
+    const key = keyForSection(section);
+    if (isAdmin()) return true;
+    if (key === 'examManagement') return can('examManagement');
+    return can(key);
+  };
+
+  async function readPermissions() {
+    const sid = schoolId();
+    const role = roleKey(window.currentUserRole);
+    if (!sid || !role) return {};
+    if (['admin','administrator','superadmin','super_admin'].includes(role)) return {};
+    const cacheKey = sid + '::' + role;
+    if (state.cache[cacheKey]) return state.cache[cacheKey];
+    const path = `schools/${sid}/settings/roleMenuPermissions/${role}`;
+    const databaseRef = window.ref && window.db ? window.ref(window.db, path) : null;
+    if (!databaseRef) throw new Error('Firebase database is not ready.');
+    let snap;
+    if (typeof window.fastGet === 'function') snap = await window.fastGet(databaseRef);
+    else if (typeof window.get === 'function') snap = await window.get(databaseRef);
+    else throw new Error('Firebase read service is not ready.');
+    const data = snap && snap.exists && snap.exists() ? (snap.val() || {}) : {};
+    const permissions = data.permissions && typeof data.permissions === 'object' ? data.permissions : {};
+    state.cache[cacheKey] = permissions;
+    return permissions;
+  }
+
+  function buttonPermission(button) {
+    const id = button.id || '';
+    const action = button.getAttribute('onclick') || '';
+    const route = action.match(/show\s*\(\s*['"]([^'"]+)['"]/i);
+    if (route) return keyForSection(route[1]);
+    const ids = {
+      menuDashboard:'dashboard',menuRasmBackupCenter:'backupRestore',menuSchoolManagement:'schoolManagementMenu',
+      menuRasmSubscriptions:'subscriptions',checkResultsBtn:'results',menuELearning:'eLearning',
+      menuUsers:'usersMenu',menuSchoolProfile:'schoolProfile',menuCreateUsers:'createUsers',
+      menuManageUsers:'manageUsers',menuAuditTrail:'auditTrail',menuRecycleBin:'recycleBin',
+      passwordBtn:'systemSettings',menuExams:'examsMenu',menuRecordMarks:'enterMarks',
+      menuResults:'results',menuSubjectChampions:'subjectChampions',menuMeritList:'meritList',
+      menuSubjectPerformance:'subjectPerformance',menuGenderPerformance:'genderPerformance',
+      menuLevelSummary:'levelSummary',menuPathways:'pathways',menuCombineMarks:'combineMarks',
+      menuAssessmentReports:'assessmentReports',menuLearnerProgress:'learnerProgress',
+      menuBlankMerit:'blankMerit',menuOverallTopFive:'meritList',menuMarksStatus:'marksStatus',menuExamAnalysis:'reportsAnalysis'
+    };
+    if (ids[id]) return ids[id];
+    if (/logout/i.test(action)) return '__always';
+    if (/printSelectedReport/i.test(action)) return 'reports';
+    if (/openPaymentVoucherGenerator/i.test(action)) return 'paymentVoucher';
+    if (/openSchoolProfileForm/i.test(action)) return 'schoolProfile';
+    if (/openAdminRecycleBin/i.test(action)) return 'recycleBin';
+    if (/openPasswordModal/i.test(action)) return 'systemSettings';
+    if (/handleExamAnalysisMenuClick|openRasmDynamicExamAnalysis/i.test(action)) return 'examAnalysis';
+    if (/generateOverallTopFive/i.test(action)) return 'meritList';
+    if (button.closest('#examsMenu')) return 'examsMenu';
+    return null;
+  }
+
+  function applyFineGrainedVisibility() {
+    // Every selectable permission controls visibility, not merely whether an
+    // attempted click is allowed. Keep this list explicit for independently
+    // displayed panels that are not ordinary sidebar destinations.
+    const pairs = [
+      ['resultsActionsPanel','resultsActions'],
+      ['examSubscriptionInfo','examSubscriptionInfo'],
+      ['schoolManagementSubscriptionInfo','schoolManagementSubscriptionInfo'],
+      ['examAnalysisSection','reportsAnalysis']
+    ];
+    pairs.forEach(([id,key]) => {
+      const el = document.getElementById(id);
+      if (el) setRoleElementVisible(el, can(key));
+    });
+
+    // Also hide any mapped main section whose permission is not checked.
+    // This covers sections generated after login as well as static sections.
+    document.querySelectorAll('.main > div[id], .main > section[id]').forEach(section => {
+      const sectionId = section.id;
+      const key = SECTION_KEY[sectionId];
+      if (!key) return;
+      setRoleElementVisible(section, can(key));
+    });
+  }
+
+  function applyVisibility() {
+    const role = roleKey(window.currentUserRole);
+    if (!role) return;
+    if (isAdmin()) {
+      // Restore group wrappers as well as their buttons. Hiding only the
+      // children leaves a group permanently collapsed after role switching.
+      document.querySelectorAll('.sidebar-scroll button').forEach(btn => { setRoleElementVisible(btn, true); });
+      ['schoolManagementMenu','usersMenu','examsMenu'].forEach(id => {
+        const group = document.getElementById(id);
+        if (group) setRoleElementVisible(group, true);
+      });
+      const reportSelect = document.getElementById('reportSelector');
+      if (reportSelect && reportSelect.closest('.menu-section')) setRoleElementVisible(reportSelect.closest('.menu-section'), true);
+      const adminSettings = document.getElementById('rasm360RoleAccessButton');
+      if (adminSettings) setRoleElementVisible(adminSettings, true);
+      applyFineGrainedVisibility();
+      return;
+    }
+    document.querySelectorAll('.sidebar-scroll button').forEach(btn => {
+      const key = buttonPermission(btn);
+      if (key === '__always') { setRoleElementVisible(btn, true); return; }
+      if (key) setRoleElementVisible(btn, can(key));
+    });
+    // Group launchers are visible only if at least one child permission is granted.
+    const setGroup = (id,key) => {
+      const el = document.getElementById(id);
+      if (el) setRoleElementVisible(el, can(key));
+    };
+    setGroup('schoolManagementMenu','schoolManagementMenu');
+    setGroup('usersMenu','usersMenu');
+    setGroup('examsMenu','examsMenu');
+    const reportSelect = document.getElementById('reportSelector');
+    if (reportSelect) {
+      const reportWrap = reportSelect.closest('.menu-section');
+      if (reportWrap) setRoleElementVisible(reportWrap, can('reports'));
+    }
+    const settingsBtn = document.getElementById('rasm360RoleAccessButton');
+    if (settingsBtn) setRoleElementVisible(settingsBtn, isAdmin());
+    applyFineGrainedVisibility();
+    // Never hide the entire main content on login; only the current section is
+    // opened by navigation after its permission has been checked.
+  }
+
+  window.applyRolePermissions = function() {
+    const requestId = ++state.requestId;
+    state.schoolId = schoolId();
+    state.role = roleKey(window.currentUserRole);
+    state.loaded = isAdmin();
+    state.permissions = {};
+    if (isAdmin()) {
+      applyVisibility();
+      return Promise.resolve(true);
+    }
+    applyVisibility(); // fail closed while Firebase permissions load
+    if (!state.role || !state.schoolId) return Promise.resolve(false);
+    state.loading = readPermissions().then(perms => {
+      // Ignore late responses from an earlier login, role, or school.
+      if (requestId !== state.requestId ||
+          state.role !== roleKey(window.currentUserRole) ||
+          state.schoolId !== schoolId()) return false;
+      state.permissions = perms || {};
+      state.loaded = true;
+      applyVisibility();
+      if (can('dashboard') && !window.currentSection) {
+        const dashboard = document.getElementById('dashboard');
+        if (dashboard) dashboard.style.display = 'block';
+      }
+      return true;
+    }).catch(error => {
+      if (requestId !== state.requestId) return false;
+      console.error('[RASM Role Access] Could not load role permissions:', error);
+      state.permissions = {};
+      state.loaded = true;
+      applyVisibility();
+      return false;
+    });
+    return state.loading;
+  };
+
+  // Protect direct show() calls, shortcuts and popup actions. No denial popup is
+  // shown; unavailable actions simply do not open.
+  const previousShow = window.show;
+  if (typeof previousShow === 'function') {
+    window.show = function(section) {
+      if (!window.checkAccess(section)) return false;
+      return previousShow.apply(this, arguments);
+    };
+  }
+  ['openSchoolManagementMenu','openUsersMenu','openExamsMenu'].forEach(name => {
+    const prior = window[name];
+    if (typeof prior !== 'function') return;
+    const groupKey = name === 'openSchoolManagementMenu' ? 'schoolManagementMenu' :
+      name === 'openUsersMenu' ? 'usersMenu' : 'examsMenu';
+    window[name] = function() { if (!can(groupKey)) return false; return prior.apply(this, arguments); };
+  });
+
+  // Guard standalone menu actions as well as show(section) navigation.
+  const guardedActions = {
+    openSchoolProfileForm:'schoolProfile', openPasswordModal:'systemSettings',
+    openPaymentVoucherGenerator:'paymentVoucher', printSelectedReport:'reports',
+    generateOverallTopFiveByGrade:'meritList', generateBlankMeritList:'blankMerit',
+    openRasmDynamicExamAnalysis:'reportsAnalysis', handleExamAnalysisMenuClick:'reportsAnalysis'
+  };
+  Object.entries(guardedActions).forEach(([name,key]) => {
+    const prior = window[name];
+    if (typeof prior !== 'function') return;
+    window[name] = function() { if (!can(key)) return false; return prior.apply(this, arguments); };
+  });
+  const priorRecycleOpen = window.openAdminRecycleBin;
+  if (typeof priorRecycleOpen === 'function') {
+    window.openAdminRecycleBin = function() {
+      if (!isAdmin()) return false;
+      return priorRecycleOpen.apply(this, arguments);
+    };
+  }
+  // Retire the old parent-only report/settings visibility overrides.
+  window.applyReportPermissions = applyVisibility;
+  window.applySettingsPermissions = applyVisibility;
+
+  function filterOpenPopup() {
+    const popup = document.querySelector('.swal2-popup');
+    if (!popup || isAdmin()) return;
+    popup.querySelectorAll('button[onclick]').forEach(btn => {
+      const key = buttonPermission(btn);
+      if (key === '__always') { setRoleElementVisible(btn, true); return; }
+      if (key) setRoleElementVisible(btn, can(key));
+    });
+  }
+  const subscriptionInfoObserver = new MutationObserver(() => {
+    applyFineGrainedVisibility();
+    applyVisibility();
+  });
+  const subscriptionInfoRoot = document.getElementById('subscriptionPlan');
+  if (subscriptionInfoRoot) subscriptionInfoObserver.observe(subscriptionInfoRoot,{childList:true,subtree:true});
+
+  // Watch dynamically generated report/analysis/result panels. This is a
+  // child-list-only observer, so changing display styles cannot cause a loop.
+  const dynamicPermissionObserver = new MutationObserver(() => {
+    if (!isAdmin() && state.loaded) {
+      applyVisibility();
+      applyFineGrainedVisibility();
+    }
+  });
+  if (document.body) dynamicPermissionObserver.observe(document.body,{childList:true,subtree:true});
+  const popupObserver = new MutationObserver(() => filterOpenPopup());
+  if (document.body) popupObserver.observe(document.body,{childList:true,subtree:true});
+
+  function escapeHtml(value) { return String(value == null ? '' : value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function ensureSettingsButton() {
+    const mainMenu = document.getElementById('mainMenu');
+    if (!mainMenu || document.getElementById('rasm360RoleAccessButton')) return;
+    const btn = document.createElement('button');
+    btn.id = 'rasm360RoleAccessButton';
+    btn.type = 'button';
+    btn.className = 'menu-btn';
+    btn.innerHTML = '🔐 Admin Role Access Settings';
+    btn.style.cssText = 'width:100%;text-align:left;margin:7px 0;padding:11px;border-radius:8px;background:#1e3a8a;color:#fff;font-weight:700;';
+    btn.addEventListener('click',openSettings);
+    const dashboard = document.getElementById('menuDashboard');
+    if (dashboard && dashboard.parentElement === mainMenu) dashboard.insertAdjacentElement('afterend',btn);
+    else mainMenu.prepend(btn);
+    btn.style.display = isAdmin() ? '' : 'none';
+  }
+
+  async function openSettings() {
+    if (!isAdmin()) return;
+    const roles = Object.keys(ROLE_NAMES);
+    const initialRole = 'teacher';
+    let current = {};
+    const sid = schoolId();
+    if (!sid) { if(window.Swal) Swal.fire('School Not Ready','Please sign in again so the school account can be identified.','warning'); return; }
+    const editorLoadState = {complete:false,error:false,role:''};
+    const html = `
+      <div id="rasmRoleAccessEditor" style="text-align:left;max-height:65vh;overflow:auto;padding:2px 4px;">
+        <p style="margin:0 0 10px;color:#64748b;font-size:13px;">Choose what each account role can see and open. Permissions are saved separately for this school.</p>
+        <label for="rasmRoleSelect" style="display:block;font-weight:700;margin:8px 0 5px;">Account role</label>
+        <select id="rasmRoleSelect" class="swal2-select" style="display:block;width:100%;max-width:none;margin:0 0 14px;">
+          ${roles.map(r=>`<option value="${r}">${ROLE_NAMES[r]}</option>`).join('')}
+        </select>
+        <div id="rasmRolePermissionGroups"></div>
+        <div style="position:sticky;bottom:0;background:#fff;border-top:1px solid #e2e8f0;padding:10px 2px 2px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <b>Selected sections: <span id="rasmRoleSelectedCount">0</span></b>
+          <button type="button" id="rasmRoleSelectNone" class="swal2-cancel swal2-styled" style="margin:0;">Clear All</button>
+        </div>
+      </div>`;
+    const resultPromise = Swal.fire({title:'🔐 Admin Role Access Settings',width:760,html,showCancelButton:true,confirmButtonText:'Save Permissions',cancelButtonText:'Close',confirmButtonColor:'#1d4ed8',focusConfirm:false,didOpen:async()=>{
+      const roleSelect=document.getElementById('rasmRoleSelect');
+      const groups=document.getElementById('rasmRolePermissionGroups');
+      const count=document.getElementById('rasmRoleSelectedCount');
+      const selectNone=document.getElementById('rasmRoleSelectNone');
+      let roleLoadToken=0;
+      let roleLoadComplete=false;
+      let roleLoadError=false;
+      function setSaveEnabled(enabled){
+        const confirmButton=Swal.getConfirmButton && Swal.getConfirmButton();
+        // Keep Save Permissions visibly active. preConfirm below still blocks
+        // saving until the selected role's existing settings have loaded.
+        if(confirmButton) {
+          confirmButton.disabled=false;
+          confirmButton.removeAttribute('disabled');
+          confirmButton.style.opacity='1';
+          confirmButton.style.cursor='pointer';
+        }
+      }
+      setSaveEnabled(true);
+      function render(role,permissions) {
+        current=permissions||{};
+        groups.innerHTML=CATALOG.map(group=>`<section style="margin:12px 0;"><h3 style="font-size:13px;color:#1d4ed8;margin:0 0 7px;padding-bottom:5px;border-bottom:1px solid #dbeafe;">${escapeHtml(group.group)}</h3><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;">${group.items.map(([key,label])=>`<label style="display:flex!important;gap:10px!important;align-items:center!important;padding:10px!important;border:1px solid #cbd5e1!important;border-radius:8px!important;font-size:14px!important;background:#ffffff!important;color:#0f172a!important;cursor:pointer!important;min-height:42px!important;box-sizing:border-box!important;"><input type="checkbox" data-role-permission="${key}" ${current[key]===true?'checked':''} ${['recycleBin','backupRestore','systemSettings','subscriptions'].includes(key)?'disabled':''} style="display:inline-block!important;visibility:visible!important;opacity:1!important;position:static!important;appearance:checkbox!important;-webkit-appearance:checkbox!important;width:19px!important;height:19px!important;min-width:19px!important;margin:0 2px 0 0!important;flex:0 0 19px!important;accent-color:#2563eb!important;cursor:pointer!important;"><span style="display:inline-block!important;visibility:visible!important;opacity:1!important;line-height:1.35!important;flex:1 1 auto!important;">${escapeHtml(label)}${['recycleBin','backupRestore','systemSettings','subscriptions'].includes(key)?' (Admin only)':''}</span></label>`).join('')}</div></section>`).join('');
+        groups.querySelectorAll('input[data-role-permission]').forEach(input=>input.addEventListener('change',updateCount));
+        updateCount();
+      }
+      function updateCount(){ count.textContent=groups.querySelectorAll('input[data-role-permission]:checked').length; }
+      async function loadRole(role){
+        const token=++roleLoadToken;
+        roleLoadComplete=false;
+        roleLoadError=false;
+        editorLoadState.complete=false;
+        editorLoadState.error=false;
+        editorLoadState.role=role;
+        setSaveEnabled(true);
+        // Show the list immediately, but do not allow saving defaults while
+        // the saved permissions are still being fetched.
+        render(role,{});
+        const list=groups.querySelectorAll('input[data-role-permission]');
+        let administratorChanged=false;
+        list.forEach(input=>input.addEventListener('change',()=>{administratorChanged=true;}));
+        try{
+          const path=`schools/${sid}/settings/roleMenuPermissions/${role}`;
+          if(!window.ref || !window.db) throw new Error('Firebase database is not ready.');
+          const r=window.ref(window.db,path);
+          const snap=typeof window.fastGet==='function'?await window.fastGet(r):
+            (typeof window.get==='function'?await window.get(r):null);
+          if(!snap) throw new Error('Firebase read service is not ready.');
+          // A previous role's slower response must never update this role's editor.
+          if(token!==roleLoadToken || roleSelect.value!==role) return;
+          const data=snap&&snap.exists&&snap.exists()?snap.val():{};
+          const saved=data&&data.permissions&&typeof data.permissions==='object'?data.permissions:{};
+          // Preserve any edits made while the read was in flight.
+          if(!administratorChanged){
+            list.forEach(input=>{input.checked=saved[input.dataset.rolePermission]===true;});
+            current=saved;
+            updateCount();
+          }
+          roleLoadComplete=true;
+          editorLoadState.complete=true;
+          editorLoadState.error=false;
+          editorLoadState.role=role;
+          setSaveEnabled(true);
+        }catch(error){
+          if(token!==roleLoadToken || roleSelect.value!==role) return;
+          roleLoadError=true;
+          editorLoadState.complete=false;
+          editorLoadState.error=true;
+          editorLoadState.role=role;
+          console.error('[RASM Role Access] Read failed:',error);
+          if(window.Swal) Swal.showValidationMessage('Saved permissions could not be loaded. Saving is disabled to prevent overwriting existing permissions. Change the role and try loading it again.');
+          setSaveEnabled(true);
+        }
+      }
+      roleSelect.addEventListener('change',()=>loadRole(roleSelect.value));
+      selectNone.addEventListener('click',()=>{groups.querySelectorAll('input[data-role-permission]').forEach(i=>{if(!i.disabled)i.checked=false;});updateCount();});
+      await loadRole(initialRole);
+    },preConfirm:async()=>{
+      const role=document.getElementById('rasmRoleSelect').value;
+      if(!editorLoadState.complete || editorLoadState.error || editorLoadState.role!==role){
+        Swal.showValidationMessage('Please wait for this role’s saved permissions to finish loading before saving.');
+        return false;
+      }
+      const permissions={};
+      document.querySelectorAll('#rasmRolePermissionGroups input[data-role-permission]').forEach(input=>{permissions[input.dataset.rolePermission]=input.checked===true;});
+      // These tools remain administrator-only regardless of checkbox state.
+      permissions.recycleBin=false;
+      permissions.backupRestore=false;
+      permissions.systemSettings=false;
+      permissions.subscriptions=false;
+      try{
+        if(typeof window.ref!=='function' || typeof window.set!=='function' || !window.db){
+          throw new Error('Firebase database is not ready. Please sign in again and retry.');
+        }
+        const payload={role,permissions,updatedAt:Date.now(),updatedBy:window.currentUser?.uid||window.currentUser?.email||'school-admin'};
+        // Save inside preConfirm so SweetAlert keeps the modal open until Firebase confirms success.
+        await window.set(window.ref(window.db,`schools/${sid}/settings/roleMenuPermissions/${role}`),payload);
+        delete state.cache[sid+'::'+role];
+        return {role,permissions};
+      }catch(error){
+        console.error('[RASM Role Access] Save failed:',error);
+        Swal.showValidationMessage('Could not save permissions: '+(error?.message||'Check your internet connection and Firebase database rules.'));
+        return false;
+      }
+    }});
+    const result=await resultPromise;
+    if(!result.isConfirmed) return;
+    const role=result.value.role;
+    if(window.Swal) await Swal.fire('Permissions Saved',`${ROLE_NAMES[role]} permissions have been saved for this school.`,'success');
+    if(role===roleKey(window.currentUserRole)) await window.applyRolePermissions();
+  }
+
+  // Ensure the menu entry exists after the DOM is ready and after user login.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',()=>{ensureSettingsButton();window.applyRolePermissions();});
+  else ensureSettingsButton();
+  document.addEventListener('rasm360:login-complete',()=>{ensureSettingsButton();window.applyRolePermissions();});
+  const loginObserver = new MutationObserver(()=>{ if(document.getElementById('mainMenu')) ensureSettingsButton(); });
+  if(document.body) loginObserver.observe(document.body,{childList:true,subtree:true});
+  if(window.currentUserRole) window.applyRolePermissions();
+})();
+
 </script>
 
 <script id="final-library-subject-fixes-v4">
@@ -134326,7 +134788,24 @@ window.getGrade1To6ReportLabel = function(level) {
     if(schools){schools.style.top='14px';schools.style.right='18px';schools.style.left='auto';schools.style.bottom='auto';schools.style.transform='none';}
     if(login){login.style.top='auto';login.style.right='18px';login.style.bottom='18px';}
   }
-  swapBadges(); setInterval(swapBadges,1500);
+  function nodeHasBadge(node){
+    if(!node || node.nodeType!==1) return false;
+    const ids=["floatingSchoolsCounter","rasmLoggedInRoleBadge"];
+    if(ids.includes(node.id)) return true;
+    return ids.some(id=>!!(node.querySelector && node.querySelector("#"+id)));
+  }
+  function observeBadges(){
+    if(!document.body || window.__rasmBadgePositionObserver || typeof MutationObserver!=="function") return;
+    const observer=new MutationObserver(records=>{
+      if(records.some(record=>Array.from(record.addedNodes||[]).some(nodeHasBadge))) swapBadges();
+    });
+    observer.observe(document.body,{childList:true,subtree:true});
+    window.__rasmBadgePositionObserver=observer;
+  }
+  swapBadges();
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>{swapBadges();observeBadges();},{once:true});
+  else observeBadges();
+  document.addEventListener("rasm360:login-complete",swapBadges);
 })();
 </script>
 
@@ -137120,7 +137599,7 @@ return `
     if(!main) return;
     const section=document.createElement("div");
     section.id="examAnalysisSection";
-    section.style.display="block";
+    section.style.display="none";
     section.innerHTML=`<div class="rasm-separate-shell">
       <div class="rasm-analysis-head">
         <h2>🧠 Whole-School Examination Analysis</h2>
@@ -137505,6 +137984,7 @@ return `
   window.runRasmSeparateExamAnalysis = runSeparateAnalysisX;
 
   window.openRasmDynamicExamAnalysis=async function(){
+    if (typeof window.checkAccess === "function" && !window.checkAccess("examAnalysisSection")) return false;
     try{
       let section=document.getElementById("examAnalysisSection");
       if(!section || !section.querySelector("#rasmSeparateReports")) {
@@ -144334,9 +144814,24 @@ if (!window.__rasmRecycleCheckboxEventsBound) {
     patchBackDisplay();
   }
 
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init);
-  else init();
-  setInterval(init,700);
+  function nodeHasNavigationTarget(node){
+    if(!node || node.nodeType!==1) return false;
+    const ids=["courseCreatorPanel","courseCreatorToggleBtn","rasm360SidebarBack"];
+    if(ids.includes(node.id)) return true;
+    return ids.some(id=>!!(node.querySelector && node.querySelector("#"+id)));
+  }
+  function observeNavigationTargets(){
+    if(!document.body || window.__rasmLearningNavObserver || typeof MutationObserver!=="function") return;
+    const observer=new MutationObserver(records=>{
+      const relevant=records.some(record=>Array.from(record.addedNodes||[]).some(nodeHasNavigationTarget));
+      if(relevant) requestAnimationFrame(init);
+    });
+    observer.observe(document.body,{childList:true,subtree:true});
+    window.__rasmLearningNavObserver=observer;
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>{init();observeNavigationTargets();},{once:true});
+  else {init();observeNavigationTargets();}
+  document.addEventListener("rasm360:login-complete",init);
 })();
 </script>
 <!-- =========================================================
@@ -153974,7 +154469,7 @@ ${headerHtml}
   "use strict";
   if (window.__RASM360_DEMAND_LOADING_INSTALLED) return;
   window.__RASM360_DEMAND_LOADING_INSTALLED = true;
-  const state = { schoolId: "", loaded: new Set(), pending: new Map() };
+  const state = { schoolId: "", loaded: new Set(), pending: new Map(), loaderPending: new Map() };
   const sectionLoaders = {
     dashboard: ["loadStudents"],
     dashboardSection: ["loadStudents"],
@@ -154008,7 +154503,17 @@ ${headerHtml}
   function schoolId() { return String(window.schoolId || sessionStorage.getItem("schoolId") || localStorage.getItem("schoolId") || "").trim(); }
   function resetSchool() { const sid=schoolId(); if(sid!==state.schoolId){state.schoolId=sid;state.loaded.clear();state.pending.clear();} return sid; }
   function loginReady() { return window.__RASM_LOGIN_COMPLETE === true; }
-  function invoke(name) { const fn=window[name]; if(typeof fn!=="function") return Promise.resolve(); try{return Promise.resolve(fn());}catch(e){return Promise.reject(e);} }
+  function invoke(name, sid) {
+    const fn=window[name];
+    if(typeof fn!=="function") return Promise.resolve();
+    const loaderKey=sid+"::"+name;
+    if(state.loaderPending.has(loaderKey)) return state.loaderPending.get(loaderKey);
+    let task;
+    try { task=Promise.resolve(fn()); } catch(e) { task=Promise.reject(e); }
+    state.loaderPending.set(loaderKey,task);
+    task.finally(()=>{if(state.loaderPending.get(loaderKey)===task) state.loaderPending.delete(loaderKey);}).catch(()=>{});
+    return task;
+  }
   async function loadForSection(sectionId) {
     const sid=resetSchool(); if(!sid || !loginReady()) return;
     const names=sectionLoaders[sectionId]; if(!names || !names.length) return;
@@ -154022,15 +154527,16 @@ ${headerHtml}
       if (sectionId === "recordMarksSection") {
         results = [];
         for (const name of unique) {
-          try { await invoke(name); results.push({status:"fulfilled"}); }
+          try { await invoke(name,sid); results.push({status:"fulfilled"}); }
           catch (reason) { results.push({status:"rejected", reason}); }
         }
       } else {
-        results = await Promise.allSettled(unique.map(invoke));
+        results = await Promise.allSettled(unique.map(name=>invoke(name,sid)));
       }
       results.forEach((r,i)=>{if(r.status==="rejected") console.error("RASM360 on-demand loader failed:",unique[i],r.reason);});
-      state.loaded.add(key);
-      if(reportSections.has(sectionId) && typeof window.runSectionLogic==="function") {
+      const allSucceeded=results.every(r=>r.status==="fulfilled");
+      if(allSucceeded) state.loaded.add(key);
+      if(allSucceeded && reportSections.has(sectionId) && typeof window.runSectionLogic==="function") {
         try { window.runSectionLogic(sectionId); } catch(e) { console.error("RASM360 report render after loading failed:",e); }
       }
     })();
@@ -154926,46 +155432,11 @@ window.loadICT=async function(){if(window.__RASM_LOGIN_COMPLETE!==true){if(windo
   const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   const slowConnection = () => !!(connection && (connection.saveData || /(^|-)2g$/.test(String(connection.effectiveType || ''))));
 
-  function installUI(){
-    if (document.getElementById('rasm360NetworkSaveIndicator')) return;
-    const style = document.createElement('style');
-    style.id = 'rasm360NetworkSaveStyles';
-    style.textContent = `
-      #rasm360NetworkSaveIndicator{position:fixed;z-index:2147483000;right:16px;bottom:16px;width:min(340px,calc(100vw - 32px));display:none;background:#10233f;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px #0003;font:13px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
-      #rasm360NetworkSaveIndicator .r360-title{font-weight:700;font-size:13px}
-      #rasm360NetworkSaveIndicator .r360-sub{opacity:.82;font-size:11px;margin-top:3px}
-      #rasm360NetworkSaveIndicator .r360-track{height:3px;background:#ffffff30;border-radius:8px;overflow:hidden;margin-top:9px}
-      #rasm360NetworkSaveIndicator .r360-bar{height:100%;width:35%;background:#75d6b2;border-radius:8px;animation:rasm360saveprogress 1.35s ease-in-out infinite alternate}
-      @keyframes rasm360saveprogress{from{transform:translateX(-80%)}to{transform:translateX(240%)}}
-      form[data-rasm-submit-busy="1"] [data-rasm-submit-label]{opacity:.7}
-      button[data-rasm-original-disabled="1"]{opacity:.75}
-      @media(max-width:520px){#rasm360NetworkSaveIndicator{right:8px;bottom:8px;width:calc(100vw - 16px)}}
-      @media(prefers-reduced-motion:reduce){#rasm360NetworkSaveIndicator .r360-bar{animation:none;width:100%}}
-    `;
-    style.textContent += `\n      #rasm360OperationNotifications button:focus-visible{outline:2px solid currentColor;outline-offset:2px}\n      @media(max-width:520px){#rasm360OperationNotifications{top:8px!important;right:8px!important;width:calc(100vw - 16px)!important}}\n    `;
-    document.head.appendChild(style);
-    indicator = document.createElement('div');
-    indicator.id = 'rasm360NetworkSaveIndicator';
-    indicator.setAttribute('role','status');
-    indicator.setAttribute('aria-live','polite');
-    indicator.innerHTML = '<div class="r360-title">Saving changes…</div><div class="r360-sub">Please keep this tab open until the operation finishes.</div><div class="r360-track"><div class="r360-bar"></div></div>';
-    document.body.appendChild(indicator);
-    label = indicator.querySelector('.r360-title');
-    sublabel = indicator.querySelector('.r360-sub');
-    bar = indicator.querySelector('.r360-bar');
-  }
-
-  function show(message){
-    if (!indicator) installUI();
-    if (!indicator) return;
-    label.textContent = message || (state.pendingWrites ? 'Saving changes…' : 'Processing request…');
-    sublabel.textContent = slowConnection()
-      ? 'Slow connection detected. Keep this tab open; confirmation appears when the operation finishes.'
-      : 'Please keep this tab open until the operation finishes.';
-    indicator.style.display = 'block';
-    indicator.dataset.startedAt = String(state.saveStartedAt || now());
-  }
-  function hide(){ if (indicator && state.pendingWrites === 0 && state.activeForms.size === 0) indicator.style.display = 'none'; }
+  // The persistent "Saving changes / keep this tab open" banner has been removed.
+  // Keep write tracking and duplicate-submit protection active without showing that banner.
+  function installUI(){ /* intentionally disabled */ }
+  function show(){ /* intentionally disabled */ }
+  function hide(){ /* intentionally disabled */ }
 
   function restoreForm(form){
     if (!form) return;
@@ -155063,14 +155534,12 @@ window.loadICT=async function(){if(window.__RASM_LOGIN_COMPLETE!==true){if(windo
   }
 
   function install(){
-    installUI();
     document.addEventListener('submit',onSubmit,true);
     connection?.addEventListener?.('change',onConnectionChange);
     window.addEventListener('pagehide',() => {
       // Do not cancel writes; this only releases stale visual state if the page returns from BFCache.
       for (const form of Array.from(state.activeForms.keys())) restoreForm(form);
     });
-    window.addEventListener('pageshow',installUI);
     window.__RASM_NETWORK_PROFILE = function(){
       return {slowConnection:slowConnection(),effectiveType:connection?.effectiveType||'unknown',saveData:!!connection?.saveData,pendingWrites:state.pendingWrites,guardedForms:state.activeForms.size};
     };
@@ -155129,7 +155598,15 @@ window.loadICT=async function(){if(window.__RASM_LOGIN_COMPLETE!==true){if(windo
   }
 
   function sourceKey(button) {
-    return button ? button.dataset.rasm360PopupKey : '';
+    // Settings and other controls may be inserted after this popup script has
+    // initialised. Give late-added buttons a key here as well, otherwise the
+    // popup closes but cannot find the original button to trigger its action.
+    if (!button) return '';
+    if (!button.dataset.rasm360PopupKey) {
+      navCounter += 1;
+      button.dataset.rasm360PopupKey = 'rasm360-nav-' + navCounter;
+    }
+    return button.dataset.rasm360PopupKey;
   }
 
   function actionButton(label, key, extraClass) {
@@ -155145,11 +155622,35 @@ window.loadICT=async function(){if(window.__RASM_LOGIN_COMPLETE!==true){if(windo
     });
   }
 
+  // The main-menu popup is a separately rendered copy of the sidebar menu.
+  // Do not rely only on computed CSS visibility here: the role permission is
+  // the source of truth for each individual Exams & Assessment action.
+  const POPUP_ROLE_PERMISSION_BY_ID = {
+    menuRecordMarks:'enterMarks', menuResults:'results',
+    menuSubjectChampions:'subjectChampions', menuMeritList:'meritList',
+    menuSubjectPerformance:'subjectPerformance', menuGenderPerformance:'genderPerformance',
+    menuLevelSummary:'levelSummary', menuPathways:'pathways',
+    menuCombineMarks:'combineMarks', menuAssessmentReports:'assessmentReports',
+    menuLearnerProgress:'learnerProgress', menuBlankMerit:'blankMerit',
+    menuOverallTopFive:'meritList', menuMarksStatus:'marksStatus',
+    menuExamAnalysis:'reportsAnalysis'
+  };
+  function popupRoleAllows(button) {
+    if (!button || typeof window.rasmRoleCanAccess !== 'function') return false;
+    if (button.id && POPUP_ROLE_PERMISSION_BY_ID[button.id]) {
+      return window.rasmRoleCanAccess(POPUP_ROLE_PERMISSION_BY_ID[button.id]) === true;
+    }
+    const action = button.getAttribute('onclick') || '';
+    if (/printSelectedReport\s*\(/i.test(action)) return window.rasmRoleCanAccess('reports') === true;
+    // Unknown actions inside the exam submenu fail closed for non-admin roles.
+    if (button.closest('#examsSubmenu')) return false;
+    return true;
+  }
   function getVisibleButtons(container, excludedIds) {
     if (!container) return [];
     return Array.from(container.querySelectorAll('button')).filter((button) => {
       if (excludedIds && excludedIds.includes(button.id)) return false;
-      return isAllowed(button, container);
+      return isAllowed(button, container) && popupRoleAllows(button);
     });
   }
 
@@ -155177,19 +155678,22 @@ window.loadICT=async function(){if(window.__RASM_LOGIN_COMPLETE!==true){if(windo
     const primary = mainButtons.filter((button) => !['menuSchoolManagement', 'menuUsers'].includes(button.id) && isAllowed(button, sidebarMenu));
 
     const schoolActions = [
-      { label: '👨‍🎓 Students', route: 'students' },
-      { label: '👨‍🏫 Teachers', route: 'teachers' },
-      { label: '🧹 Support Staff', route: 'supportStaff' },
-      { label: '💻 ICT', route: 'ict' },
-      { label: '🗓️ Attendance', route: 'attendanceSection' },
-      { label: '📚 Library', route: 'library' },
-      { label: '💰 Fees', route: 'fees' },
-      { label: '🚌 Transport', route: 'transport' },
-      { label: '🏨 Hostel', route: 'hostel' },
-      { label: '📦 Inventory', route: 'inventory' },
-      { label: '🧾 Generate Payment Voucher', route: 'paymentVoucher' }
-    ];
-    const schoolButtonsAllowed = isAllowed(schoolGroupButton, sidebarMenu);
+      { permission:'students', label:'👨‍🎓 Students', route:'students' },
+      { permission:'teachers', label:'👨‍🏫 Teachers', route:'teachers' },
+      { permission:'supportStaff', label:'🧹 Support Staff', route:'supportStaff' },
+      { permission:'attendance', label:'🗓️ Attendance', route:'attendanceSection' },
+      { permission:'fees', label:'💰 Fees', route:'fees' },
+      { permission:'feeBalance', label:'💰 Fee Balance', route:'feeBalanceSection' },
+      { permission:'transport', label:'🚌 Transport', route:'transport' },
+      { permission:'library', label:'📚 Library', route:'library' },
+      { permission:'ict', label:'💻 ICT', route:'ict' },
+      { permission:'hostel', label:'🏨 Hostel', route:'hostel' },
+      { permission:'inventory', label:'📦 Inventory', route:'inventory' },
+      { permission:'teacherWallet', label:'👛 Teacher Wallet', route:'teacherWalletSection' },
+      { permission:'withdrawals', label:'💳 Withdrawal Requests', route:'withdrawRequestsSection' },
+      { permission:'paymentVoucher', label:'🧾 Generate Payment Voucher', route:'paymentVoucher' }
+    ].filter(item => typeof window.rasmRoleCanAccess === 'function' && window.rasmRoleCanAccess(item.permission) === true);
+    const schoolButtonsAllowed = isAllowed(schoolGroupButton, sidebarMenu) && schoolActions.length > 0;
 
     const userButtonsAllowed = isAllowed(document.getElementById('menuUsers'), sidebarMenu);
     const userButtons = userButtonsAllowed ? getVisibleButtons(users, ['menuUsers']) : [];
@@ -156085,6 +156589,7 @@ const rasmSmDb = getDatabase(getApp());
         if (!host) throw new Error('RASM 360 main content area was not found.');
         section = document.createElement('section');
         section.id = 'examAnalysisSection';
+        section.style.display = 'none';
         section.innerHTML =
           '<div class="rasm-separate-shell">' +
             '<div class="rasm-analysis-head"><h2>Whole-School Examination Analysis</h2>' +
@@ -156880,3 +157385,41 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 <!-- END RASM 360 ICT DASHBOARD: BORROWED EQUIPMENT SUMMARY -->
 
+<script id="rasm360-panel-trigger-visibility-fix">
+(function () {
+  "use strict";
+  if (window.__RASM360_PANEL_TRIGGER_VISIBILITY_FIX) return;
+  window.__RASM360_PANEL_TRIGGER_VISIBILITY_FIX = true;
+
+  function applyInitialVisibility() {
+    const usersPanel = document.getElementById("adminUsersPanel");
+    if (usersPanel && !usersPanel.dataset.rasmOpened) usersPanel.style.display = "none";
+    const withdrawals = document.getElementById("withdrawalHistorySection");
+    if (withdrawals) withdrawals.style.display = "none";
+    const analysis = document.getElementById("examAnalysisSection");
+    if (analysis && window.__activeSection !== "examAnalysisSection") analysis.style.display = "none";
+  }
+
+  function installNavigationGuard() {
+    if (typeof window.show !== "function" || window.show.__rasmPanelVisibilityWrapped) return;
+    const originalShow = window.show;
+    function wrappedShow(section) {
+      const result = originalShow.apply(this, arguments);
+      const withdrawals = document.getElementById("withdrawalHistorySection");
+      if (withdrawals) withdrawals.style.display = section === "teacherWalletSection" ? "block" : "none";
+      const usersPanel = document.getElementById("adminUsersPanel");
+      if (usersPanel && section === "adminUsersPanel") usersPanel.dataset.rasmOpened = "1";
+      const analysis = document.getElementById("examAnalysisSection");
+      if (analysis && section !== "examAnalysisSection") analysis.style.display = "none";
+      return result;
+    }
+    wrappedShow.__rasmPanelVisibilityWrapped = true;
+    window.show = wrappedShow;
+  }
+
+  applyInitialVisibility();
+  installNavigationGuard();
+  document.addEventListener("DOMContentLoaded", function () { applyInitialVisibility(); installNavigationGuard(); });
+  window.addEventListener("load", function () { applyInitialVisibility(); installNavigationGuard(); });
+})();
+</script>
