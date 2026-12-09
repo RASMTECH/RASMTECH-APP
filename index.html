@@ -9326,6 +9326,21 @@ Answer: C</pre>
   ">
 
 
+    <!-- ================= SMART BULK REGISTRATION ================= -->
+    <div id="rasmSmartBulkPanel" style="border:1px solid #bbf7d0;border-left:5px solid #16a34a;border-radius:12px;padding:18px;margin-bottom:20px;background:#f0fdf4;">
+      <div style="font-size:18px;font-weight:900;color:#14532d;margin-bottom:6px;">📋 Smart Bulk Registration — Paste & Register</div>
+      <p style="font-size:13px;color:#475569;line-height:1.6;margin:0 0 12px;">
+        Paste learner details in labelled comma-separated format. Each learner should be on a separate line. Missing fields are skipped; select the grade below before registering.
+      </p>
+      <textarea id="rasmSmartBulkInput" rows="7" style="width:100%;max-width:none;box-sizing:border-box;padding:12px;border:1px solid #86efac;border-radius:9px;background:#fff;font-size:13px;line-height:1.55;" placeholder="B003272274, MUINAMIA LUCY WAMBUI, F, 02/12/2012, 0661204832&#10;B003272275, ANOTHER LEARNER, M, 12/04/2013, 0661204833&#10;&#10;You may also use labelled entries: Assessment Number: ..., Name: ..., Gender: F, DOB: DD/MM/YYYY, Birth Certificate Number: ..."></textarea>
+      <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:10px;">
+        <button type="button" onclick="rasmPreviewSmartBulk()" style="background:#0f766e;color:#fff;border:0;border-radius:8px;padding:10px 15px;font-weight:800;cursor:pointer;">🔎 Preview Records</button>
+        <button type="button" onclick="rasmRegisterSmartBulk()" style="background:#16a34a;color:#fff;border:0;border-radius:8px;padding:10px 15px;font-weight:800;cursor:pointer;">🚀 Register Pasted Learners</button>
+        <button type="button" onclick="document.getElementById('rasmSmartBulkInput').value='';document.getElementById('rasmSmartBulkInput').focus();" style="background:#e2e8f0;color:#334155;border:0;border-radius:8px;padding:10px 15px;font-weight:700;cursor:pointer;">Clear</button>
+      </div>
+      <div id="rasmSmartBulkStatus" style="font-size:12px;color:#166534;margin-top:9px;">Ready. Assessment numbers, names, gender, DOB, birth certificate, parent and phone are recognised automatically.</div>
+    </div>
+
     <!-- ================= BULK REGISTRATION ================= -->
     <div style="
         border:1px solid #dbeafe;
@@ -10330,6 +10345,11 @@ function toggleStudentRegistrationForm(){
                     </th>
 
 
+                    <!-- ASSESSMENT NUMBER -->
+                    <th style="width:1%;padding:6px 10px;white-space:nowrap;position:sticky;top:0;z-index:20;">
+                        Assessment No.
+                    </th>
+
                     <!-- GENDER -->
                     <th style="
                         width:1%;
@@ -10342,6 +10362,11 @@ function toggleStudentRegistrationForm(){
                         Gender
                     </th>
 
+
+                    <!-- DATE OF BIRTH -->
+                    <th style="width:1%;padding:6px 10px;white-space:nowrap;position:sticky;top:0;z-index:20;">
+                        Date of Birth
+                    </th>
 
                     <!-- GRADE -->
                     <th style="
@@ -13068,6 +13093,343 @@ document.addEventListener(
 
 
 
+
+  <!-- =========================================================
+       RASM 360 · KJSEA NINE-SUBJECT POINTS ANALYSIS
+       Independent from ordinary marks entry; does not overwrite marks.
+  ========================================================== -->
+  <section id="rasmKjseaPanel" style="margin:22px 0;padding:18px;border:1px solid #bfdbfe;border-top:5px solid #1d4ed8;border-radius:14px;background:linear-gradient(145deg,#eff6ff,#ffffff);">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;">
+      <div><div style="font-size:11px;font-weight:900;letter-spacing:1px;color:#1d4ed8;">RASM 360 · KJSEA ANALYSIS</div>
+        <h2 style="margin:5px 0;color:#172554;">🎓 KJSEA Nine-Subject Points Entry & Class Analysis</h2>
+        <p style="margin:0;color:#475569;font-size:13px;line-height:1.5;">Load a class, enter each learner’s points for the nine subjects, then analyse class and subject performance using the eight CBC levels.</p>
+      </div>
+      <span style="background:#dbeafe;color:#1e40af;padding:7px 11px;border-radius:20px;font-size:11px;font-weight:900;">POINTS: 1–8</span>
+    </div>
+    <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:16px 0;padding:12px;background:#fff;border:1px solid #dbeafe;border-radius:10px;">
+      <div><label for="rasmKjseaGrade" style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:5px;">Class / Grade</label><select id="rasmKjseaGrade" style="min-width:170px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;"><option value="">Use selected grade above</option></select></div>
+      <button type="button" id="rasmKjseaLoad" style="padding:10px 15px;border:0;border-radius:8px;background:#1d4ed8;color:white;font-weight:800;cursor:pointer;">↻ Load Class</button>
+      <button type="button" id="rasmKjseaAnalyse" style="padding:10px 15px;border:0;border-radius:8px;background:#047857;color:white;font-weight:800;cursor:pointer;">📊 Analyse Whole Class</button>
+      <button type="button" id="rasmKjseaMerit" style="padding:10px 15px;border:0;border-radius:8px;background:#7c3aed;color:white;font-weight:800;cursor:pointer;">🏆 Generate Detailed Merit List</button>
+      <button type="button" id="rasmKjseaClear" style="padding:10px 15px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;font-weight:800;cursor:pointer;">Clear Points</button>
+      <span id="rasmKjseaStatus" role="status" aria-live="polite" style="font-size:12px;color:#475569;">Choose a grade and load learners. Points save automatically to Firebase.</span>
+    </div>
+    <div style="margin:12px 0;padding:12px;background:#fff;border:1px solid #dbeafe;border-radius:10px;">
+      <b style="display:block;color:#1e3a8a;margin-bottom:8px;">Nine subject names (editable)</b>
+      <div id="rasmKjseaSubjectNames" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;"></div>
+      <small style="display:block;color:#64748b;margin-top:8px;">Edit the subject labels to match the nine subjects in your KJSEA class.</small>
+    </div>
+    <div id="rasmKjseaEntryWrap" style="overflow:auto;max-height:62vh;background:#fff;border:1px solid #cbd5e1;border-radius:10px;">
+      <div style="padding:18px;color:#64748b;text-align:center;">Load the class to display learners and their nine points columns.</div>
+    </div>
+    <div style="margin-top:14px;padding:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <b style="color:#172554;">🏫 Combined Streams KJSEA</b>
+        <button type="button" id="rasmKjseaCombinedOpen" style="padding:9px 13px;border:0;border-radius:8px;background:#0f766e;color:#fff;font-weight:800;cursor:pointer;">Select Streams for Combined Reports</button>
+      </div>
+      <div id="rasmKjseaCombinedPanel" style="display:none;margin-top:12px;padding:12px;background:#fff;border:1px solid #dbeafe;border-radius:8px;">
+        <div style="font-weight:800;color:#334155;margin-bottom:5px;">Choose the streams to combine</div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:9px;">Select at least two streams. Combined reports read the saved points from Firebase and do not change individual stream records.</div>
+        <div id="rasmKjseaCombinedChoices" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px;"><span style="color:#64748b;font-size:12px;">Open this panel to load available streams.</span></div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap;">
+          <button type="button" id="rasmKjseaCombinedAnalyse" style="padding:10px 13px;border:0;border-radius:8px;background:#047857;color:#fff;font-weight:800;cursor:pointer;">📊 Generate Combined Analysis</button>
+          <button type="button" id="rasmKjseaCombinedMerit" style="padding:10px 13px;border:0;border-radius:8px;background:#7c3aed;color:#fff;font-weight:800;cursor:pointer;">🏆 Generate Combined Merit List</button>
+        </div>
+        <div id="rasmKjseaCombinedStatus" role="status" aria-live="polite" style="font-size:12px;color:#475569;margin-top:9px;"></div>
+      </div>
+    </div>
+    <div id="rasmKjseaAnalysis" style="display:none;margin-top:16px;"></div>
+    <div style="margin-top:12px;font-size:11px;color:#64748b;line-height:1.5;">CBC point conversion: 8 = EE1 · 7 = EE2 · 6 = ME2 · 5 = ME1 · 4 = AE2 · 3 = AE1 · 2 = BE2 · 1 = BE1. KJSEA points and subject names are saved automatically to this school’s Firebase database. Reopen this section, select the same grade and load the class to continue where you stopped. Ordinary examination marks remain separate.</div>
+  </section>
+  <style>
+    #rasmKjseaPanel input,#rasmKjseaPanel select,#rasmKjseaPanel button{font:inherit;}
+    #rasmKjseaPanel .kjsea-subject-name{width:100%;box-sizing:border-box;padding:8px;border:1px solid #cbd5e1;border-radius:7px;font-size:12px;}
+    #rasmKjseaPanel table{border-collapse:collapse;width:100%;min-width:1050px;font-size:12px;}
+    #rasmKjseaPanel th{position:sticky;top:0;background:#1e3a8a;color:#fff;padding:9px 7px;border:1px solid #334e91;z-index:1;}
+    #rasmKjseaPanel td{padding:7px;border:1px solid #e2e8f0;text-align:center;white-space:nowrap;}
+    #rasmKjseaPanel tbody tr:nth-child(even){background:#f8fafc;}
+    #rasmKjseaPanel .kjsea-point{width:54px;padding:8px 4px;border:1px solid #cbd5e1;border-radius:6px;text-align:center;font-weight:800;}
+    #rasmKjseaPanel .kjsea-level{display:block;margin-top:3px;font-size:10px;font-weight:900;color:#047857;min-height:12px;}
+    #rasmKjseaPanel .kjsea-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin:12px 0;}
+    #rasmKjseaPanel .kjsea-summary-card{background:#fff;border:1px solid #dbeafe;border-radius:9px;padding:11px;}
+    #rasmKjseaPanel .kjsea-summary-card small{display:block;color:#64748b;font-size:10px;font-weight:800;text-transform:uppercase;}
+    #rasmKjseaPanel .kjsea-summary-card b{display:block;color:#1e3a8a;font-size:21px;margin-top:4px;}
+    #rasmKjseaPanel .kjsea-report-table{min-width:650px;margin-top:10px;}
+    #rasmKjseaPanel .kjsea-report-table th{background:#0f766e;}
+    @media(max-width:650px){#rasmKjseaPanel{padding:12px!important;}#rasmKjseaPanel .kjsea-point{width:44px;padding:8px 2px;}}
+    @media print{#rasmKjseaPanel button,#rasmKjseaPanel select{display:none!important;}#rasmKjseaPanel{max-height:none!important;}}
+  </style>
+  <script id="rasm360-kjsea-points-analysis">
+  (function(){
+    'use strict';
+    const $=id=>document.getElementById(id);
+    const labels={8:'EE1',7:'EE2',6:'ME2',5:'ME1',4:'AE2',3:'AE1',2:'BE2',1:'BE1'};
+    const defaults=['English','Kiswahili','Maths','Integrated Science','Agriculture','Social Studies','Religious Education','Creative Arts & Sports','Pre-Technical Studies'];
+    let learners=[];
+    let activeGradeKey='';
+    const saveTimers=new Map();
+    const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const schoolId=()=>String(window.schoolId||sessionStorage.getItem('schoolId')||localStorage.getItem('schoolId')||window.currentSchoolId||'').trim();
+    function subjectNames(){return [...document.querySelectorAll('#rasmKjseaSubjectNames input')].map((el,i)=>{const name=el.value.trim()||`Subject ${i+1}`;return /^mathematics$/i.test(name)?'Maths':name;});}
+    function schoolCategory(total,count){if(count!==9)return 'Pending';if(total>=61&&total<=72)return 'C1 School';if(total>=41&&total<=60)return 'C2 School';if(total>=21&&total<=40)return 'C3 School';if(total>=1&&total<=20)return 'C4 School';return '—';}
+    function buildSubjects(){const host=$('rasmKjseaSubjectNames');if(!host||host.children.length)return;host.innerHTML=defaults.map((name,i)=>`<label style="font-size:11px;font-weight:800;color:#334155;">Subject ${i+1}<input class="kjsea-subject-name" data-kjsea-subject="${i}" value="${esc(name)}" aria-label="Subject ${i+1} name"></label>`).join('');}
+    function selectedGrade(){return $('rasmKjseaGrade')?.value||$('gradeSelect')?.value||'';}
+    function gradeKey(grade){return String(grade||'').trim().replace(/[.#$\[\]/]/g,'_').replace(/[\s]+/g,'-')||'unassigned';}
+    function kjseaRoot(){const sid=schoolId();if(!sid||!window.db||typeof window.ref!=='function')throw new Error('Firebase database or school session is unavailable. Sign in again.');return `schools/${sid}/kjseaPoints/${activeGradeKey||gradeKey(selectedGrade())}`;}
+    function snapValue(snap){return snap&&typeof snap.val==='function'?(snap.exists?.()?snap.val():null):(snap??null);}
+    async function firebaseRead(path){const r=window.ref(window.db,path);const getter=window.rasmFreshGet||window.fastGet||window.get;if(typeof getter!=='function')throw new Error('Firebase read helper is unavailable.');return snapValue(await getter(r));}
+    async function firebaseWrite(path,value){if(typeof window.set!=='function')throw new Error('Firebase save service is unavailable. Please reload the system.');await window.set(window.ref(window.db,path),value);}
+    async function saveSettings(){const root=kjseaRoot();await firebaseWrite(root+'/_settings',{grade:selectedGrade(),subjects:subjectNames(),updatedAt:Date.now(),updatedBy:String(window.currentUser?.uid||window.userUid||window.currentUser?.email||'school-user')});}
+    async function saveLearner(l){if(!l||!l.key)throw new Error('Learner record key is missing; reload the class before saving.');const root=kjseaRoot();const record={learnerKey:l.key,name:l.name,grade:l.grade||selectedGrade(),points:l.points.map(v=>Number.isInteger(v)&&v>=1&&v<=8?v:null),updatedAt:Date.now(),updatedBy:String(window.currentUser?.uid||window.userUid||window.currentUser?.email||'school-user')};await firebaseWrite(root+'/learners/'+l.key,record);}
+    async function saveLearnerNow(l){if(!l)return;const key=l.key;if(saveTimers.has(key)){clearTimeout(saveTimers.get(key));saveTimers.delete(key);}try{$('rasmKjseaStatus').textContent='Saving points to Firebase…';$('rasmKjseaStatus').style.color='#b45309';await saveLearner(l);$('rasmKjseaStatus').textContent='All changes saved permanently to Firebase.';$('rasmKjseaStatus').style.color='#047857';}catch(err){console.error('[KJSEA] Firebase save failed:',err);$('rasmKjseaStatus').textContent='SAVE FAILED: '+(err?.message||String(err))+' — your points remain on screen; edit again after fixing the connection/rules.';$('rasmKjseaStatus').style.color='#b91c1c';if(window.Swal)Swal.fire({icon:'error',title:'KJSEA points were not saved',text:err?.message||'Check your connection and Firebase permissions, then try again.'});}}
+    function scheduleLearnerSave(l){if(!l)return;const key=l.key;if(saveTimers.has(key))clearTimeout(saveTimers.get(key));$('rasmKjseaStatus').textContent='Saving points to Firebase…';$('rasmKjseaStatus').style.color='#b45309';const timer=setTimeout(()=>{saveTimers.delete(key);saveLearnerNow(l);},650);saveTimers.set(key,timer);}
+    async function flushPendingSaves(){const keys=[...saveTimers.keys()];for(const key of keys){const l=learners.find(x=>x.key===key);if(l)await saveLearnerNow(l);else{clearTimeout(saveTimers.get(key));saveTimers.delete(key);}}}
+    function syncGradeOptions(){const target=$('rasmKjseaGrade'),source=$('gradeSelect');if(!target||!source)return;const current=target.value;const opts=[...source.options].filter(o=>o.value).map(o=>({value:o.value,text:o.textContent.trim()}));if(opts.length){target.innerHTML='<option value="">Use selected grade above</option>'+opts.map(o=>`<option value="${esc(o.value)}">${esc(o.text)}</option>`).join('');if(opts.some(o=>o.value===current))target.value=current;}}
+    function renderGrid(){const host=$('rasmKjseaEntryWrap'),names=subjectNames();if(!learners.length){host.innerHTML='<div style="padding:18px;text-align:center;color:#64748b;">No learners loaded. Select a grade and load the class.</div>';return;}host.innerHTML=`<table><thead><tr><th>No.</th><th style="text-align:left;min-width:180px;">Learner Name</th>${names.map(n=>`<th>${esc(n)}<br><small>Points / Level</small></th>`).join('')}<th>Total<br>Points</th><th>Average<br>Points</th><th>School<br>Category</th></tr></thead><tbody>${learners.map((l,i)=>`<tr data-kjsea-row="${i}"><td>${i+1}</td><td style="text-align:left;font-weight:800;">${esc(l.name)}</td>${names.map((n,j)=>`<td><input class="kjsea-point" type="number" min="1" max="8" step="1" inputmode="numeric" data-kjsea-learner="${i}" data-kjsea-subject="${j}" aria-label="${esc(n)} points for ${esc(l.name)}" value="${l.points[j]??''}"><span class="kjsea-level" id="kjsea-level-${i}-${j}">${l.points[j]?labels[l.points[j]]:''}</span></td>`).join('')}<td class="kjsea-total" id="kjsea-total-${i}">—</td><td class="kjsea-average" id="kjsea-average-${i}">—</td><td class="kjsea-category" id="kjsea-category-${i}">Pending</td></tr>`).join('')}</tbody></table>`;updateTotals();}
+    function updateTotals(){learners.forEach((l,i)=>{const vals=l.points.filter(v=>Number.isInteger(v)&&v>=1&&v<=8);const total=vals.reduce((a,b)=>a+b,0);const t=$(`kjsea-total-${i}`),a=$(`kjsea-average-${i}`),c=$(`kjsea-category-${i}`);if(t)t.textContent=vals.length?`${total} / ${vals.length*8}`:'—';if(a)a.textContent=vals.length?(total/vals.length).toFixed(2):'—';if(c)c.textContent=schoolCategory(total,vals.length);});}
+    async function loadClass(){const grade=selectedGrade(),sid=schoolId();if(!grade){if(window.Swal)await Swal.fire({icon:'warning',title:'Select a grade',text:'Choose the class in the normal Marks Entry grade selector or here.'});return;}if(!sid||!window.db||typeof window.ref!=='function'){if(window.Swal)await Swal.fire({icon:'error',title:'Database unavailable',text:'Please sign in again and confirm the school database is ready.'});return;}const btn=$('rasmKjseaLoad');btn.disabled=true;btn.textContent='Loading…';$('rasmKjseaStatus').textContent='Loading registered learners and previously saved KJSEA points…';try{await flushPendingSaves();activeGradeKey=gradeKey(grade);const studentsPath=`schools/${sid}/students`;const studentSnap=await (window.rasmFreshGet?window.rasmFreshGet(window.ref(window.db,studentsPath)):(window.fastGet||window.get)(window.ref(window.db,studentsPath)));const saved=await firebaseRead(kjseaRoot());const savedLearners=saved?.learners||{};if(Array.isArray(saved?._settings?.subjects)&&saved._settings.subjects.length===9){document.querySelectorAll('#rasmKjseaSubjectNames input').forEach((el,i)=>{el.value=saved._settings.subjects[i]||defaults[i];});}else{await saveSettings();}const found=[];if(studentSnap&&typeof studentSnap.forEach==='function')studentSnap.forEach(child=>{const d=child.val()||{};if(String(d.grade||'').trim().toLowerCase().replace(/^grade\s*/,'')!==String(grade).trim().toLowerCase().replace(/^grade\s*/,''))return;const old=savedLearners[child.key]||{};const points=Array.isArray(old.points)?Array.from({length:9},(_,i)=>{const v=Number(old.points[i]);return Number.isInteger(v)&&v>=1&&v<=8?v:null;}):Array(9).fill(null);found.push({key:child.key,name:String(d.name||d.fullName||old.name||'Unknown Learner').trim(),grade:d.grade||grade,points});});found.sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'}));learners=found;renderGrid();$('rasmKjseaAnalysis').style.display='none';const restored=found.filter(l=>l.points.some(v=>v!==null)).length;$('rasmKjseaStatus').textContent=`${found.length} learner(s) loaded for ${grade}. Restored saved points for ${restored} learner(s). New edits save automatically.`;$('rasmKjseaStatus').style.color='#047857';}catch(e){console.error('KJSEA class load failed:',e);$('rasmKjseaStatus').textContent='Could not load class or saved points: '+(e?.message||String(e));$('rasmKjseaStatus').style.color='#b91c1c';if(window.Swal)await Swal.fire({icon:'error',title:'Could not load KJSEA class',text:e?.message||'Please check Firebase connection and rules.'});}finally{btn.disabled=false;btn.textContent='↻ Load Class';}}
+    function levelCount(values){const c={EE1:0,EE2:0,ME2:0,ME1:0,AE2:0,AE1:0,BE2:0,BE1:0};values.forEach(v=>{if(labels[v])c[labels[v]]++;});return c;}
+
+    function kjseaSchoolReportHeader(title, gradeLabel){
+      let header='';
+      try{
+        if(typeof schoolHeader==='function') header=schoolHeader({});
+        else if(typeof window.getSchoolPrintHeader==='function') header=window.getSchoolPrintHeader(title);
+      }catch(err){console.warn('KJSEA school header fallback:',err);}
+      if(!header){
+        const school=window.currentSchool||window.schoolProfile||{};
+        const logo=school.logo||school.schoolLogo||school.logoUrl||'';
+        header=`<div style="text-align:center;border-bottom:2px solid #111;padding:8px;margin-bottom:10px;">${logo?`<img src="${esc(logo)}" style="width:65px;height:65px;object-fit:contain;">`:''}<h2 style="margin:4px 0;">${esc(school.name||school.schoolName||'SCHOOL NAME')}</h2><div>${esc(school.address||school.schoolAddress||'')}</div><div style="font-weight:bold;font-style:italic;">${esc(school.motto||'')}</div></div>`;
+      }
+      return header+`<div style="text-align:center;font-weight:900;font-size:17px;margin:8px 0 3px;">${esc(title)}</div><div style="text-align:center;font-weight:800;margin-bottom:10px;">${esc(gradeLabel||selectedGrade())}</div>`;
+    }
+    function printKjseaReport(reportId){
+      const report=$(reportId);
+      if(!report){
+        if(window.Swal) Swal.fire({icon:'info',title:'Report not found',text:'Generate the KJSEA report before printing.'});
+        return;
+      }
+      // Every KJSEA report (individual and combined) uses this one print route.
+      // Refresh the style on EVERY call so a previous report ID cannot remain targeted.
+      let style=document.getElementById('rasmKjseaTargetPrintStyle');
+      if(!style){style=document.createElement('style');style.id='rasmKjseaTargetPrintStyle';document.head.appendChild(style);}
+      style.textContent=`
+        @page{size:A4 landscape;margin:8mm;}
+        @media print{
+          body.kjsea-target-print *{visibility:hidden!important;}
+          body.kjsea-target-print #${reportId},
+          body.kjsea-target-print #${reportId} *{visibility:visible!important;}
+          body.kjsea-target-print #${reportId}{position:absolute!important;left:0!important;top:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;overflow:visible!important;background:#fff!important;}
+          body.kjsea-target-print #${reportId} .kjsea-no-print{display:none!important;}
+          body.kjsea-target-print #${reportId} .kjsea-print-scroll{overflow:visible!important;max-width:none!important;}
+          body.kjsea-target-print #${reportId} table{width:100%!important;min-width:0!important;border-collapse:collapse!important;table-layout:auto!important;font-size:8px!important;}
+          body.kjsea-target-print #${reportId} th,body.kjsea-target-print #${reportId} td{border:1px solid #222!important;padding:3px 2px!important;color:#000!important;white-space:normal!important;}
+          body.kjsea-target-print #${reportId} th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+        }
+      `;
+      const cleanup=()=>{
+        document.body.classList.remove('kjsea-target-print');
+        window.removeEventListener('afterprint',cleanup);
+      };
+      document.body.classList.add('kjsea-target-print');
+      window.addEventListener('afterprint',cleanup,{once:true});
+      // Give school-logo images a chance to finish loading before the print dialog opens.
+      const images=Array.from(report.querySelectorAll('img')).filter(img=>!img.complete);
+      Promise.all(images.map(img=>new Promise(resolve=>{
+        img.addEventListener('load',resolve,{once:true});
+        img.addEventListener('error',resolve,{once:true});
+        setTimeout(resolve,1800);
+      }))).then(()=>{
+        try{window.focus();window.print();}
+        finally{setTimeout(cleanup,2500);}
+      });
+    }
+
+    function analyse(){
+      if(!learners.length){if(window.Swal)Swal.fire({icon:'info',title:'Load a class first',text:'Load the learners before analysing KJSEA points.'});return;}
+      const names=subjectNames();
+      const rows=learners.map(l=>{const vals=l.points.filter(v=>Number.isInteger(v)&&v>=1&&v<=8);return {...l,total:vals.reduce((a,b)=>a+b,0),count:vals.length,average:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0};}).filter(l=>l.count>0).sort((a,b)=>b.total-a.total||b.average-a.average||a.name.localeCompare(b.name));
+      let rank=0,last=null;rows.forEach((r,i)=>{if(last===null||r.total!==last)rank=i+1;r.rank=rank;last=r.total;});
+      const allPoints=learners.flatMap(l=>l.points.filter(v=>Number.isInteger(v)&&v>=1&&v<=8));
+      const classAverage=allPoints.length?allPoints.reduce((a,b)=>a+b,0)/allPoints.length:0;
+      const subjectRows=names.map((name,j)=>{const vals=learners.map(l=>l.points[j]).filter(v=>Number.isInteger(v)&&v>=1&&v<=8);return {name,vals,counts:levelCount(vals),average:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0};});
+      const totalCells=learners.length*9,filled=allPoints.length,complete=learners.filter(l=>l.points.every(v=>Number.isInteger(v)&&v>=1&&v<=8)).length;
+      const host=$('rasmKjseaAnalysis');host.style.display='block';
+      host.innerHTML=`<div id="rasmKjseaAnalysisReport" style="background:#fff;padding:14px;border:1px solid #cbd5e1;border-radius:10px;">
+        ${kjseaSchoolReportHeader('KJSEA WHOLE-CLASS ANALYSIS')}
+        <h3 style="color:#172554;font-size:18px;margin:0 0 8px;">Class summary</h3>
+        <div class="kjsea-summary-grid"><div class="kjsea-summary-card"><small>Learners analysed</small><b>${rows.length}</b></div><div class="kjsea-summary-card"><small>Class average points</small><b>${classAverage.toFixed(2)}</b></div><div class="kjsea-summary-card"><small>Complete 9-subject records</small><b>${complete}</b></div><div class="kjsea-summary-card"><small>Points entered</small><b>${filled}/${totalCells}</b></div></div>
+        <h4 style="margin:15px 0 5px;color:#1e3a8a;">Learner ranking</h4><div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table"><thead><tr><th>Rank</th><th style="text-align:left;">Learner</th><th>Subjects entered</th><th>Total points</th><th>Average points</th><th>Mean CBC level</th><th>School category</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.rank}</td><td style="text-align:left;font-weight:800;">${esc(r.name)}</td><td>${r.count}/9</td><td><b>${r.total}</b></td><td>${r.average.toFixed(2)}</td><td>${labels[Math.max(1,Math.min(8,Math.round(r.average)))]||'—'}</td><td><b>${schoolCategory(r.total,r.count)}</b></td></tr>`).join('')||'<tr><td colspan="7">No points have been entered.</td></tr>'}</tbody></table></div>
+        <h4 style="margin:18px 0 5px;color:#1e3a8a;">Subject performance and eight-level distribution</h4><div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table"><thead><tr><th style="text-align:left;">Subject</th><th>Learners scored</th><th>Average points</th><th>EE1</th><th>EE2</th><th>ME2</th><th>ME1</th><th>AE2</th><th>AE1</th><th>BE2</th><th>BE1</th></tr></thead><tbody>${subjectRows.map(r=>`<tr><td style="text-align:left;font-weight:800;">${esc(r.name)}</td><td>${r.vals.length}</td><td>${r.vals.length?r.average.toFixed(2):'—'}</td>${['EE1','EE2','ME2','ME1','AE2','AE1','BE2','BE1'].map(k=>`<td>${r.counts[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+        <div class="kjsea-no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;"><button type="button" id="rasmKjseaPrint" style="padding:10px 15px;border:0;border-radius:8px;background:#334155;color:#fff;font-weight:800;">🖨️ Print KJSEA Analysis</button></div>
+      </div>`;
+      $('rasmKjseaPrint')?.addEventListener('click',()=>printKjseaReport('rasmKjseaAnalysisReport'));
+      host.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    function generateDetailedMeritList(){
+      if(!learners.length){if(window.Swal)Swal.fire({icon:'info',title:'Load a class first',text:'Load the registered learners and their saved KJSEA points before generating the merit list.'});return;}
+      const names=subjectNames();
+      const rows=learners.map(l=>{const vals=l.points.filter(v=>Number.isInteger(v)&&v>=1&&v<=8);return {...l,total:vals.reduce((a,b)=>a+b,0),count:vals.length,average:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0};})
+        .sort((a,b)=>b.total-a.total||b.average-a.average||a.name.localeCompare(b.name,undefined,{sensitivity:'base'}));
+      let rank=0,lastTotal=null,lastAverage=null;
+      rows.forEach((r,i)=>{if(r.count===0){r.rank='—';return;}if(lastTotal===null||r.total!==lastTotal||r.average!==lastAverage)rank=i+1;r.rank=rank;lastTotal=r.total;lastAverage=r.average;});
+      const host=$('rasmKjseaAnalysis');host.style.display='block';
+      host.innerHTML=`<div id="rasmKjseaDetailedMeritReport" style="background:#fff;padding:14px;border:1px solid #cbd5e1;border-radius:10px;">
+        ${kjseaSchoolReportHeader('KJSEA DETAILED LEARNER MERIT LIST')}
+        <div style="font-size:11px;color:#64748b;text-align:center;margin:0 0 12px;">Each learner’s points and CBC performance level in all nine subjects</div>
+        <div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table" style="width:100%;"><thead><tr><th>Rank</th><th style="text-align:left;min-width:150px;">Learner Name</th>${names.map(n=>`<th colspan="2" style="min-width:75px;">${esc(n)}</th>`).join('')}<th>Total<br>/72</th><th>Average</th><th>Subjects<br>entered</th><th>School<br>Category</th></tr><tr><th></th><th></th>${names.map(()=>'<th>Points</th><th>Level</th>').join('')}<th></th><th></th><th></th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.rank}</b></td><td style="text-align:left;font-weight:800;">${esc(r.name)}</td>${r.points.map(v=>`<td>${v===null?'—':`<b>${v}</b>`}</td><td>${v===null?'—':`<span style="color:#047857;font-weight:900;">${labels[v]}</span>`}</td>`).join('')}<td><b>${r.count?r.total:'—'}</b></td><td>${r.count?r.average.toFixed(2):'—'}</td><td>${r.count}/9</td><td><b>${schoolCategory(r.total,r.count)}</b></td></tr>`).join('')}</tbody></table></div>
+        <div style="font-size:11px;color:#64748b;margin-top:9px;">Ranking is based on total points. Learners with equal totals are ordered by average points; learners with no points appear at the bottom as unranked. A dash indicates a subject point has not yet been entered.</div>
+        <div class="kjsea-no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;"><button type="button" id="rasmKjseaPrintMerit" style="padding:10px 15px;border:0;border-radius:8px;background:#334155;color:#fff;font-weight:800;">🖨️ Print Detailed Merit List</button></div>
+      </div>`;
+      $('rasmKjseaPrintMerit')?.addEventListener('click',()=>printKjseaReport('rasmKjseaDetailedMeritReport'));
+      host.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    async function clearPoints(){if(!learners.length)return;let confirmed=true;if(window.Swal){const answer=await Swal.fire({icon:'warning',title:'Clear saved KJSEA points?',text:'This will permanently delete the saved nine-subject points for every learner in this grade from Firebase.',showCancelButton:true,confirmButtonText:'Delete saved points',confirmButtonColor:'#dc2626'});confirmed=answer.isConfirmed;}else confirmed=window.confirm('Permanently delete saved KJSEA points for this grade?');if(!confirmed)return;const btn=$('rasmKjseaClear');btn.disabled=true;try{for(const timer of saveTimers.values())clearTimeout(timer);saveTimers.clear();await Promise.all(learners.map(l=>firebaseWrite(kjseaRoot()+'/learners/'+l.key,null)));learners.forEach(l=>l.points=Array(9).fill(null));renderGrid();$('rasmKjseaAnalysis').style.display='none';$('rasmKjseaStatus').textContent='Saved KJSEA points for this grade have been deleted from Firebase.';$('rasmKjseaStatus').style.color='#047857';}catch(e){$('rasmKjseaStatus').textContent='Could not clear all saved points: '+(e?.message||String(e));$('rasmKjseaStatus').style.color='#b91c1c';if(window.Swal)await Swal.fire({icon:'error',title:'Clear failed',text:e?.message||String(e)});}finally{btn.disabled=false;}}
+    function combinedGradeOptions(){
+      const source=$('gradeSelect');
+      const select=$('rasmKjseaGrade');
+      const options=[...(source?.options||[])].filter(o=>String(o.value||'').trim()).map(o=>({value:String(o.value).trim(),label:String(o.textContent||o.value).trim()}));
+      const fallback=[...(select?.options||[])].filter(o=>String(o.value||'').trim()).map(o=>({value:String(o.value).trim(),label:String(o.textContent||o.value).trim()}));
+      const seen=new Set();
+      return (options.length?options:fallback).filter(o=>{const k=o.value.toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});
+    }
+    function refreshCombinedStreamChoices(){
+      const host=$('rasmKjseaCombinedChoices');if(!host)return;
+      const options=combinedGradeOptions();
+      if(!options.length){host.innerHTML='<span style="color:#b91c1c;font-size:12px;">No grade/stream options are available. Check the normal Marks Entry grade selector.</span>';return;}
+      const old=new Set([...host.querySelectorAll('input[data-kjsea-combined-grade]:checked')].map(el=>el.value));
+      host.innerHTML=options.map(o=>`<label style="display:flex;align-items:center;gap:6px;padding:7px 8px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;font-weight:700;color:#334155;background:#fff;"><input type="checkbox" data-kjsea-combined-grade value="${esc(o.value)}" ${old.has(o.value)?'checked':''}>${esc(o.label)}</label>`).join('');
+    }
+    function selectedCombinedGrades(){return [...($('rasmKjseaCombinedChoices')?.querySelectorAll('input[data-kjsea-combined-grade]:checked')||[])].map(el=>el.value);}
+    function normalizeKjseaGrade(value){return String(value||'').trim().toLowerCase().replace(/^grade\s*/,'').replace(/\s+/g,'');}
+    async function fetchCombinedKjseaRows(grades){
+      const sid=schoolId();
+      if(!sid||!window.db||typeof window.ref!=='function')throw new Error('Firebase database or school session is unavailable. Sign in again.');
+      if(!Array.isArray(grades)||grades.length<2)throw new Error('Select at least two streams before generating a combined report.');
+      await flushPendingSaves();
+      const studentsPath=`schools/${sid}/students`;
+      const studentGetter=window.rasmFreshGet||window.fastGet||window.get;
+      if(typeof studentGetter!=='function')throw new Error('Firebase read helper is unavailable.');
+      const studentSnap=await studentGetter(window.ref(window.db,studentsPath));
+      const students=[];
+      if(studentSnap&&typeof studentSnap.forEach==='function')studentSnap.forEach(child=>students.push({key:child.key,data:child.val()||{}}));
+      else{
+        const raw=snapValue(studentSnap)||{};
+        Object.keys(raw).forEach(key=>students.push({key,data:raw[key]||{}}));
+      }
+      const combined=[];
+      let commonSubjects=null;
+      const subjectWarnings=[];
+      const streamDiagnostics=[];
+      const cleanIdentity=value=>String(value??'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+      const validPoints=record=>Array.isArray(record?.points)?Array.from({length:9},(_,i)=>{const v=Number(record.points[i]);return Number.isInteger(v)&&v>=1&&v<=8?v:null;}):Array(9).fill(null);
+      const learnerIds=(key,data)=>[key,data?.id,data?.studentId,data?.learnerId,data?.admissionNo,data?.adm,data?.assessmentNumber,data?.upn].map(cleanIdentity).filter(Boolean);
+      const savedIds=(key,record)=>[key,record?.learnerKey,record?.studentId,record?.learnerId,record?.id,record?.admissionNo,record?.adm,record?.assessmentNumber,record?.upn].map(cleanIdentity).filter(Boolean);
+      const learnerName=data=>String(data?.name||data?.fullName||data?.learnerName||[data?.firstName,data?.middleName,data?.lastName].filter(Boolean).join(' ')||'').trim();
+      const savedName=record=>String(record?.name||record?.learnerName||record?.fullName||[record?.firstName,record?.middleName,record?.lastName].filter(Boolean).join(' ')||'').trim();
+      for(const grade of grades){
+        const savedPath=`schools/${sid}/kjseaPoints/${gradeKey(grade)}`;
+        const saved=await firebaseRead(savedPath);
+        const savedLearners=saved?.learners||{};
+        const savedEntries=Object.entries(savedLearners).filter(([,record])=>record&&typeof record==='object');
+        const gradeStudents=students.filter(({data})=>normalizeKjseaGrade(data.grade||data.currentGrade||data.className)===normalizeKjseaGrade(grade));
+        const diagnostic={grade,path:savedPath,savedCount:savedEntries.length,matchedCount:0,pointsCount:0,rosterCount:gradeStudents.length};
+        streamDiagnostics.push(diagnostic);
+        const configured=Array.isArray(saved?._settings?.subjects)&&saved._settings.subjects.length===9?saved._settings.subjects.map((v,i)=>{const n=String(v||defaults[i]).trim()||defaults[i];return /^mathematics$/i.test(n)?'Maths':n;}):null;
+        if(configured){
+          if(!commonSubjects)commonSubjects=configured;
+          else if(configured.some((v,i)=>v.toLowerCase()!==commonSubjects[i].toLowerCase()))subjectWarnings.push(grade);
+        }
+        const usedRoster=new Set();
+        // Use the KJSEA records as the source of saved marks. This prevents a
+        // roster-key mismatch from silently dropping valid points from combined reports.
+        savedEntries.forEach(([savedKey,record])=>{
+          const ids=savedIds(savedKey,record);
+          const name=savedName(record);
+          const wantedName=cleanIdentity(name);
+          let match=gradeStudents.find(student=>!usedRoster.has(student.key)&&student.key===savedKey);
+          if(!match)match=gradeStudents.find(student=>!usedRoster.has(student.key)&&learnerIds(student.key,student.data).some(id=>ids.includes(id)));
+          if(!match&&wantedName)match=gradeStudents.find(student=>!usedRoster.has(student.key)&&cleanIdentity(learnerName(student.data))===wantedName);
+          if(match){usedRoster.add(match.key);diagnostic.matchedCount++;}
+          const points=validPoints(record);
+          if(points.some(v=>v!==null))diagnostic.pointsCount++;
+          const data=match?.data||{};
+          combined.push({key:String(record.learnerKey||match?.key||savedKey),name:learnerName(data)||name||'Unknown Learner',grade:String(data.grade||data.currentGrade||record.grade||grade),points,savedRecordMatched:!!match,savedRecordIncluded:true});
+        });
+        // Keep current registered learners visible even when they have not yet
+        // had a KJSEA record saved for this stream.
+        gradeStudents.forEach(({key,data})=>{
+          if(usedRoster.has(key))return;
+          combined.push({key,name:learnerName(data)||'Unknown Learner',grade:String(data.grade||data.currentGrade||grade),points:Array(9).fill(null),savedRecordMatched:false,savedRecordIncluded:false});
+        });
+      }
+      if(!combined.length)throw new Error('No registered learners or saved KJSEA records were found in the selected streams. Check the selected stream names and Firebase paths.');
+      combined.sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'})||a.grade.localeCompare(b.grade,undefined,{numeric:true,sensitivity:'base'}));
+      const savedRecordMatches=streamDiagnostics.reduce((n,d)=>n+d.matchedCount,0);
+      const matchedSavedRecords=combined.filter(l=>l.savedRecordIncluded&&l.points.some(v=>v!==null)).length;
+      return {learners:combined,subjects:commonSubjects||defaults.slice(),grades,subjectWarnings,savedRecordMatches,matchedSavedRecords,streamDiagnostics};
+    }
+    function combinedRowsWithTotals(list){
+      const rows=list.map(l=>{const vals=l.points.filter(v=>Number.isInteger(v)&&v>=1&&v<=8);const total=vals.reduce((a,b)=>a+b,0);return {...l,total,count:vals.length,average:vals.length?total/vals.length:0};});
+      rows.sort((a,b)=>b.total-a.total||b.average-a.average||a.name.localeCompare(b.name,undefined,{sensitivity:'base'})||a.grade.localeCompare(b.grade,undefined,{numeric:true,sensitivity:'base'}));
+      let rank=0,lastTotal=null,lastAverage=null;
+      rows.forEach((r,i)=>{if(r.count===0){r.rank='—';return;}if(lastTotal===null||r.total!==lastTotal||r.average!==lastAverage)rank=i+1;r.rank=rank;lastTotal=r.total;lastAverage=r.average;});
+      return rows;
+    }
+    async function generateCombinedKjseaReport(kind){
+      const grades=selectedCombinedGrades();
+      const status=$('rasmKjseaCombinedStatus');
+      const analyseBtn=$('rasmKjseaCombinedAnalyse'),meritBtn=$('rasmKjseaCombinedMerit');
+      if(grades.length<2){if(status)status.textContent='Please select at least two streams.';if(window.Swal)await Swal.fire({icon:'warning',title:'Select at least two streams',text:'Choose two or more streams to create a combined KJSEA report.'});return;}
+      if(analyseBtn)analyseBtn.disabled=true;if(meritBtn)meritBtn.disabled=true;
+      if(status)status.textContent='Loading saved KJSEA points from Firebase for all selected streams…';
+      try{
+        const data=await fetchCombinedKjseaRows(grades);
+        const rows=combinedRowsWithTotals(data.learners);
+        const names=data.subjects;
+        const host=$('rasmKjseaAnalysis');host.style.display='block';
+        const gradeLabel='Combined streams: '+grades.join(', ');
+        const warning=data.subjectWarnings.length?`<div style="padding:8px;margin:8px 0;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:7px;font-size:11px;">Subject labels differ in these stream settings: ${esc(data.subjectWarnings.join(', '))}. The combined report uses the subject names saved for the first selected stream with configured subject names. Ensure all streams use the same subject order.</div>`:'';
+        const dataCheck=`<div style="padding:8px;margin:8px 0;background:${data.matchedSavedRecords?'#ecfdf5':'#fff7ed'};border:1px solid ${data.matchedSavedRecords?'#86efac':'#fdba74'};color:${data.matchedSavedRecords?'#166534':'#9a3412'};border-radius:7px;font-size:11px;"><b>Firebase points verification:</b> ${data.matchedSavedRecords} saved learner records with subject points were included; ${data.savedRecordMatches} were matched to the current school register. <div style="margin-top:5px;">${data.streamDiagnostics.map(d=>`${esc(d.grade)}: ${d.savedCount} saved records found, ${d.pointsCount} with points, ${d.matchedCount} matched to ${d.rosterCount} registered learners`).join(' · ')}</div>${data.matchedSavedRecords?'Saved KJSEA points were read directly from the selected stream records and included in this report. Any unmatched saved records are shown using their saved learner name.':'No valid subject points were found in the saved records. Check the points arrays before relying on this report.'}</div>`;
+        if(kind==='merit'){
+          host.innerHTML=`<div id="rasmKjseaCombinedMeritReport" style="background:#fff;padding:14px;border:1px solid #cbd5e1;border-radius:10px;">
+            ${kjseaSchoolReportHeader('KJSEA COMBINED STREAMS DETAILED MERIT LIST',gradeLabel)}
+            <div style="text-align:center;font-size:11px;color:#475569;margin:0 0 10px;">${rows.length} learners from ${grades.length} selected streams · points restored directly from Firebase</div>${warning}${dataCheck}
+            <div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table" style="width:100%;"><thead><tr><th rowspan="2">Rank</th><th rowspan="2" style="text-align:left;min-width:125px;">Learner Name</th><th rowspan="2">Stream</th>${names.map(n=>`<th colspan="2">${esc(n)}</th>`).join('')}<th rowspan="2">Total<br>/72</th><th rowspan="2">Average</th><th rowspan="2">Subjects<br>entered</th><th rowspan="2">School<br>Category</th></tr><tr>${names.map(()=>'<th>Points</th><th>Level</th>').join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.rank}</b></td><td style="text-align:left;font-weight:800;">${esc(r.name)}</td><td>${esc(r.grade)}</td>${r.points.map(v=>`<td>${v===null?'—':`<b>${v}</b>`}</td><td>${v===null?'—':`<span style="color:#047857;font-weight:900;">${labels[v]}</span>`}</td>`).join('')}<td><b>${r.count?r.total:'—'}</b></td><td>${r.count?r.average.toFixed(2):'—'}</td><td>${r.count}/9</td><td><b>${schoolCategory(r.total,r.count)}</b></td></tr>`).join('')||'<tr><td colspan="25">No learner records found.</td></tr>'}</tbody></table></div>
+            <div style="font-size:11px;color:#64748b;margin-top:9px;">Learners are ranked together across all selected streams. Equal totals are ordered by average points. Learners with no entered points remain unranked. A dash means no point has been saved for that subject.</div>
+            <div class="kjsea-no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;"><button type="button" id="rasmKjseaPrintCombinedMerit" style="padding:10px 15px;border:0;border-radius:8px;background:#334155;color:#fff;font-weight:800;">🖨️ Print Combined Merit List</button></div>
+          </div>`;
+          $('rasmKjseaPrintCombinedMerit')?.addEventListener('click',()=>printKjseaReport('rasmKjseaCombinedMeritReport'));
+        }else{
+          const scored=rows.filter(r=>r.count>0);
+          const allPoints=data.learners.flatMap(l=>l.points.filter(v=>Number.isInteger(v)&&v>=1&&v<=8));
+          const classAverage=allPoints.length?allPoints.reduce((a,b)=>a+b,0)/allPoints.length:0;
+          const complete=data.learners.filter(l=>l.points.every(v=>Number.isInteger(v)&&v>=1&&v<=8)).length;
+          const subjectRows=names.map((name,j)=>{const vals=data.learners.map(l=>l.points[j]).filter(v=>Number.isInteger(v)&&v>=1&&v<=8);return {name,vals,counts:levelCount(vals),average:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0};});
+          const streamRows=grades.map(grade=>{const list=data.learners.filter(l=>normalizeKjseaGrade(l.grade)===normalizeKjseaGrade(grade));const pts=list.flatMap(l=>l.points.filter(v=>Number.isInteger(v)&&v>=1&&v<=8));return {grade,list,pts,average:pts.length?pts.reduce((a,b)=>a+b,0)/pts.length:0,complete:list.filter(l=>l.points.every(v=>Number.isInteger(v)&&v>=1&&v<=8)).length,scored:list.filter(l=>l.points.some(v=>v!==null)).length};});
+          const categories=['C1 School','C2 School','C3 School','C4 School','Pending'];
+          const categoryCounts=categories.map(category=>({category,count:data.learners.filter(l=>{const vals=l.points.filter(v=>v!==null);return schoolCategory(vals.reduce((a,b)=>a+b,0),vals.length)===category;}).length}));
+          host.innerHTML=`<div id="rasmKjseaCombinedAnalysisReport" style="background:#fff;padding:14px;border:1px solid #cbd5e1;border-radius:10px;">
+            ${kjseaSchoolReportHeader('KJSEA COMBINED STREAMS ANALYSIS',gradeLabel)}${warning}${dataCheck}
+            <h3 style="color:#172554;font-size:17px;margin:0 0 8px;">Combined school summary</h3>
+            <div class="kjsea-summary-grid"><div class="kjsea-summary-card"><small>Total learners</small><b>${data.learners.length}</b></div><div class="kjsea-summary-card"><small>Learners with points</small><b>${scored.length}</b></div><div class="kjsea-summary-card"><small>Average points per entered subject</small><b>${classAverage.toFixed(2)}</b></div><div class="kjsea-summary-card"><small>Complete 9-subject records</small><b>${complete}</b></div><div class="kjsea-summary-card"><small>Points entered</small><b>${allPoints.length}/${data.learners.length*9}</b></div></div>
+            <h4 style="margin:16px 0 5px;color:#1e3a8a;">Combined learner ranking</h4><div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table"><thead><tr><th>Overall rank</th><th style="text-align:left;">Learner</th><th>Stream</th><th>Subjects entered</th><th>Total points</th><th>Average points</th><th>Mean CBC level</th><th>School category</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.rank}</td><td style="text-align:left;font-weight:800;">${esc(r.name)}</td><td>${esc(r.grade)}</td><td>${r.count}/9</td><td><b>${r.count?r.total:'—'}</b></td><td>${r.count?r.average.toFixed(2):'—'}</td><td>${r.count?labels[Math.max(1,Math.min(8,Math.round(r.average)))]:'—'}</td><td><b>${schoolCategory(r.total,r.count)}</b></td></tr>`).join('')}</tbody></table></div>
+            <h4 style="margin:16px 0 5px;color:#1e3a8a;">Stream performance comparison</h4><div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table"><thead><tr><th>Stream</th><th>Learners</th><th>Learners with points</th><th>Complete records</th><th>Average points</th></tr></thead><tbody>${streamRows.map(r=>`<tr><td><b>${esc(r.grade)}</b></td><td>${r.list.length}</td><td>${r.scored}</td><td>${r.complete}</td><td>${r.pts.length?r.average.toFixed(2):'—'}</td></tr>`).join('')}</tbody></table></div>
+            <h4 style="margin:16px 0 5px;color:#1e3a8a;">Combined subject performance and eight-level distribution</h4><div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table"><thead><tr><th style="text-align:left;">Subject</th><th>Learners scored</th><th>Average points</th><th>EE1</th><th>EE2</th><th>ME2</th><th>ME1</th><th>AE2</th><th>AE1</th><th>BE2</th><th>BE1</th></tr></thead><tbody>${subjectRows.map(r=>`<tr><td style="text-align:left;font-weight:800;">${esc(r.name)}</td><td>${r.vals.length}</td><td>${r.vals.length?r.average.toFixed(2):'—'}</td>${['EE1','EE2','ME2','ME1','AE2','AE1','BE2','BE1'].map(k=>`<td>${r.counts[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+            <h4 style="margin:16px 0 5px;color:#1e3a8a;">School category distribution</h4><div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table"><thead><tr><th>Category</th><th>Learners</th></tr></thead><tbody>${categoryCounts.map(r=>`<tr><td>${r.category}</td><td>${r.count}</td></tr>`).join('')}</tbody></table></div>
+            <div class="kjsea-no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;"><button type="button" id="rasmKjseaPrintCombinedAnalysis" style="padding:10px 15px;border:0;border-radius:8px;background:#334155;color:#fff;font-weight:800;">🖨️ Print Combined Analysis</button></div>
+          </div>`;
+          $('rasmKjseaPrintCombinedAnalysis')?.addEventListener('click',()=>printKjseaReport('rasmKjseaCombinedAnalysisReport'));
+        }
+        if(status)status.textContent=`Combined ${kind==='merit'?'merit list':'analysis'} generated from ${data.learners.length} learners across ${grades.length} streams. Included ${data.matchedSavedRecords} saved learner record(s) with subject points; ${data.savedRecordMatches} matched the current school register. Firebase records were not changed.`;
+        host.scrollIntoView({behavior:'smooth',block:'start'});
+      }catch(err){console.error('[KJSEA] Combined report failed:',err);if(status)status.textContent='Could not generate combined report: '+(err?.message||String(err));if(window.Swal)await Swal.fire({icon:'error',title:'Combined report could not be generated',text:err?.message||String(err)});}
+      finally{if(analyseBtn)analyseBtn.disabled=false;if(meritBtn)meritBtn.disabled=false;}
+    }
+    function install(){buildSubjects();syncGradeOptions();$('gradeSelect')?.addEventListener('change',()=>{syncGradeOptions();if($('rasmKjseaCombinedPanel')?.style.display!=='none')refreshCombinedStreamChoices();});$('rasmKjseaCombinedOpen')?.addEventListener('click',()=>{const panel=$('rasmKjseaCombinedPanel');if(!panel)return;panel.style.display=panel.style.display==='none'?'block':'none';if(panel.style.display==='block')refreshCombinedStreamChoices();});$('rasmKjseaCombinedAnalyse')?.addEventListener('click',()=>generateCombinedKjseaReport('analysis'));$('rasmKjseaCombinedMerit')?.addEventListener('click',()=>generateCombinedKjseaReport('merit'));$('rasmKjseaSubjectNames')?.addEventListener('change',async()=>{if(learners.length){renderGrid();try{await saveSettings();$('rasmKjseaStatus').textContent='Subject names saved to Firebase.';$('rasmKjseaStatus').style.color='#047857';}catch(e){$('rasmKjseaStatus').textContent='Subject names were not saved: '+(e?.message||String(e));$('rasmKjseaStatus').style.color='#b91c1c';}}});$('rasmKjseaGrade')?.addEventListener('change',()=>{if($('rasmKjseaGrade').value)$('rasmKjseaStatus').textContent=`Selected class: ${$('rasmKjseaGrade').value}. Load the class to restore saved points.`;});$('rasmKjseaLoad')?.addEventListener('click',loadClass);$('rasmKjseaAnalyse')?.addEventListener('click',analyse);$('rasmKjseaMerit')?.addEventListener('click',generateDetailedMeritList);$('rasmKjseaClear')?.addEventListener('click',clearPoints);$('rasmKjseaEntryWrap')?.addEventListener('input',e=>{const input=e.target.closest('.kjsea-point');if(!input)return;const i=Number(input.dataset.kjseaLearner),j=Number(input.dataset.kjseaSubject);let v=input.value===''?null:Number(input.value);if(v!==null&&(!Number.isInteger(v)||v<1||v>8)){input.setCustomValidity('Enter a whole number from 1 to 8.');input.reportValidity();input.value='';v=null;}else input.setCustomValidity('');learners[i].points[j]=v;const level=$(`kjsea-level-${i}-${j}`);if(level)level.textContent=v?labels[v]:'';updateTotals();$('rasmKjseaAnalysis').style.display='none';scheduleLearnerSave(learners[i]);});$('rasmKjseaEntryWrap')?.addEventListener('change',e=>{const input=e.target.closest('.kjsea-point');if(!input)return;const l=learners[Number(input.dataset.kjseaLearner)];if(l)saveLearnerNow(l);});}
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+  })();
+  </script>
 
   <!-- Legacy single-learner controls retained invisibly for compatibility with existing RASM 360 listeners and utilities. The only visible entry interface is the Excel-style workspace above. -->
 <!-- Legacy compatibility fields only; all marks are entered through the single Excel-style workspace. -->
@@ -30995,6 +31357,7 @@ window.addStudent = async function () {
 
     if (window.__addingStudents) return;
 
+    window.__rasmLastRegistrationSucceeded = false;
     window.__addingStudents = true;
 
     const startedAt = performance.now();
@@ -31056,8 +31419,15 @@ window.addStudent = async function () {
             document.getElementById("photo");
 
 
+        const smartBulkRecords =
+            Array.isArray(window.__rasmSmartBulkRecords)
+                ? window.__rasmSmartBulkRecords
+                : [];
+
         const nameInput =
-            studentNameField?.value?.trim() || "";
+            smartBulkRecords.length
+                ? smartBulkRecords.map(record => record.name).join("\n")
+                : (studentNameField?.value?.trim() || "");
 
         const adm =
             document.getElementById("adm")?.value?.trim() || "";
@@ -31926,13 +32296,34 @@ window.addStudent = async function () {
                    CREATE STUDENT DATA
                 --------------------------------------------- */
 
+                const singleSmartRecord = smartBulkRecords[0] || {};
+                let dobAge = "";
+                if (singleSmartRecord.dob) {
+                    const parts = singleSmartRecord.dob.split("/");
+                    if (parts.length === 3) {
+                        const birthDate = new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]));
+                        if (!Number.isNaN(birthDate.getTime())) {
+                            const today = new Date();
+                            dobAge = String(Math.max(0, today.getFullYear() - birthDate.getFullYear() -
+                                (today.getMonth() < birthDate.getMonth() ||
+                                (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate()) ? 1 : 0)));
+                        }
+                    }
+                }
+
                 const studentData = {
 
                     name:
                         namesArray[0],
 
+                    assessmentNumber:
+                        singleSmartRecord.assessmentNumber || "",
+
+                    dob:
+                        singleSmartRecord.dob || "",
+
                     gender:
-                        gender,
+                        singleSmartRecord.gender || gender,
 
                     adm:
                         adm ||
@@ -31945,19 +32336,19 @@ window.addStudent = async function () {
                         grade,
 
                     age:
-                        age,
+                        dobAge || age,
 
                     admissionYear:
                         year,
 
                     parentName:
-                        parentName,
+                        singleSmartRecord.parentName || parentName,
 
                     parentPhone:
-                        parentPhone,
+                        singleSmartRecord.parentPhone || parentPhone,
 
                     birthCert:
-                        birthCert,
+                        singleSmartRecord.birthCert || birthCert,
 
                     photo:
                         photoURL,
@@ -31975,6 +32366,20 @@ window.addStudent = async function () {
                         now
 
                 };
+
+                if (smartBulkRecords.length) {
+                    const optionalFields = {
+                        assessmentNumber: singleSmartRecord.assessmentNumber,
+                        dob: singleSmartRecord.dob,
+                        gender: singleSmartRecord.gender,
+                        parentName: singleSmartRecord.parentName,
+                        parentPhone: singleSmartRecord.parentPhone,
+                        birthCert: singleSmartRecord.birthCert
+                    };
+                    Object.entries(optionalFields).forEach(([key, value]) => {
+                        if (!String(value || "").trim()) delete studentData[key];
+                    });
+                }
 
 
                 /* ---------------------------------------------
@@ -32117,6 +32522,7 @@ window.addStudent = async function () {
                     updates
                 );
 
+                window.__rasmLastRegistrationSucceeded = true;
 
                 console.log(
                     "✅ Learner saved:",
@@ -32405,6 +32811,8 @@ window.addStudent = async function () {
             const name =
                 namesArray[i];
 
+            const smartRecord =
+                smartBulkRecords[i] || {};
 
             const admNo =
                 admissionNumbers[i];
@@ -32425,6 +32833,19 @@ window.addStudent = async function () {
             let learnerAge =
                 age;
 
+
+            if (smartRecord.dob) {
+                const dobParts = smartRecord.dob.split("/");
+                if (dobParts.length === 3) {
+                    const dobDate = new Date(Number(dobParts[2]), Number(dobParts[1]) - 1, Number(dobParts[0]));
+                    if (!Number.isNaN(dobDate.getTime())) {
+                        const today = new Date();
+                        learnerAge = String(Math.max(0, today.getFullYear() - dobDate.getFullYear() -
+                            (today.getMonth() < dobDate.getMonth() ||
+                            (today.getMonth() === dobDate.getMonth() && today.getDate() < dobDate.getDate()) ? 1 : 0)));
+                    }
+                }
+            }
 
             if (!learnerAge) {
 
@@ -32464,8 +32885,14 @@ window.addStudent = async function () {
                 name:
                     name,
 
+                assessmentNumber:
+                    smartRecord.assessmentNumber || "",
+
+                dob:
+                    smartRecord.dob || "",
+
                 gender:
-                    gender,
+                    smartRecord.gender || gender,
 
                 adm:
                     admNo,
@@ -32483,13 +32910,13 @@ window.addStudent = async function () {
                     year,
 
                 parentName:
-                    parentName,
+                    smartRecord.parentName || parentName,
 
                 parentPhone:
-                    parentPhone,
+                    smartRecord.parentPhone || parentPhone,
 
                 birthCert:
-                    birthCert,
+                    smartRecord.birthCert || birthCert,
 
                 photo:
                     photoURL,
@@ -32507,6 +32934,20 @@ window.addStudent = async function () {
                     now
 
             };
+
+            if (smartBulkRecords.length) {
+                const optionalFields = {
+                    assessmentNumber: smartRecord.assessmentNumber,
+                    dob: smartRecord.dob,
+                    gender: smartRecord.gender,
+                    parentName: smartRecord.parentName,
+                    parentPhone: smartRecord.parentPhone,
+                    birthCert: smartRecord.birthCert
+                };
+                Object.entries(optionalFields).forEach(([key, value]) => {
+                    if (!String(value || "").trim()) delete updates[studentKey][key];
+                });
+            }
 
 
             /* ---------------------------------------------
@@ -32627,6 +33068,7 @@ window.addStudent = async function () {
             updates
         );
 
+        window.__rasmLastRegistrationSucceeded = true;
 
         /* =====================================================
            22. FIREBASE CONFIRMED
@@ -32894,6 +33336,7 @@ window.addStudent = async function () {
         }
 
 
+        window.__rasmSmartBulkRecords = null;
         window.__addingStudents =
             false;
 
@@ -33070,6 +33513,176 @@ function () {
 
 
  
+
+/* =========================================================
+   RASM 360 — SMART LABELLED BULK LEARNER REGISTRATION
+   Supports labelled comma-separated lines and markdown/table
+   rows. Empty fields are deliberately omitted from saved data.
+========================================================= */
+(function () {
+    const LABELS = [
+        ["assessmentNumber", /assessment\s*(?:number|no\.?)/i],
+        ["birthCert", /birth\s*certificate\s*(?:number|no\.?)?/i],
+        ["dob", /(?:date\s*of\s*birth|dob)/i],
+        ["gender", /gender/i],
+        ["parentName", /parent(?:\s*\/\s*guardian)?(?:\s*name)?/i],
+        ["parentPhone", /(?:parent\s*)?phone(?:\s*(?:number|no\.?))?/i],
+        ["name", /(?:learner\s*)?name/i]
+    ];
+
+    function cleanValue(value) {
+        return String(value || "")
+            .replace(/^[\s,:;|=.\-]+|[\s,:;|=.]+$/g, "")
+            .replace(/\s+/g, " ")
+            .trim();
+    }
+
+    function normalizeGender(value) {
+        const v = cleanValue(value).toLowerCase();
+        if (/^(f|female)$/.test(v)) return "Female";
+        if (/^(m|male)$/.test(v)) return "Male";
+        return cleanValue(value);
+    }
+
+    function parseLine(line) {
+        const source = String(line || "").replace(/^\s*\|?|\|?\s*$/g, "").trim();
+        if (!source || /^[-:\s|]+$/.test(source) || (/^\|/.test(source) && /assessment\s*number/i.test(source) && /\bname\b/i.test(source) && !/[:=]/.test(source))) return null;
+
+        const matches = [];
+        LABELS.forEach(([key, regex]) => {
+            const re = new RegExp(regex.source, "ig");
+            let match;
+            while ((match = re.exec(source))) {
+                if (key === "name" && /parent(?:\s*\/\s*guardian)?\s*$/i.test(source.slice(0, match.index))) continue;
+                // A label is recognised only when followed by a separator.
+                let after = match.index + match[0].length;
+                while (/\s/.test(source[after] || "")) after++;
+                if (/[:=.-]/.test(source[after] || "")) after++;
+                while (/\s/.test(source[after] || "")) after++;
+                matches.push({ key, start: match.index, valueStart: after });
+            }
+        });
+        matches.sort((a, b) => a.start - b.start);
+        const record = {};
+        matches.forEach((item, index) => {
+            const end = index + 1 < matches.length ? matches[index + 1].start : source.length;
+            const value = cleanValue(source.slice(item.valueStart, end));
+            if (value && !record[item.key]) record[item.key] = value;
+        });
+
+        // Also accept tabular rows with values in the stated column order.
+        if (!record.name && source.includes("|")) {
+            const cells = source.split("|").map(cleanValue);
+            if (cells.length >= 2 && /^[A-Z0-9-]+$/i.test(cells[0]) && cells[1]) {
+                record.assessmentNumber = cells[0];
+                record.name = cells[1];
+                if (cells[2]) record.gender = cells[2];
+                if (cells[3]) record.dob = cells[3];
+                if (cells[4]) record.birthCert = cells[4];
+                if (cells[5]) record.parentName = cells[5];
+                if (cells[6]) record.parentPhone = cells[6];
+            }
+        }
+
+        // Plain comma-separated format:
+        // Assessment Number, Learner Name, Gender, DOB, Birth Certificate Number,
+        // Parent Name, Parent Phone. Missing middle fields are left blank and skipped.
+        if (!record.name && source.includes(",")) {
+            const cells = source.split(",").map(cleanValue);
+            if (cells.length >= 2 && /^[A-Z0-9-]+$/i.test(cells[0]) && cells[1]) {
+                record.assessmentNumber = cells[0];
+                record.name = cells[1];
+                if (cells[2]) record.gender = cells[2];
+                if (cells[3]) record.dob = cells[3];
+                if (cells[4]) record.birthCert = cells[4];
+                if (cells[5]) record.parentName = cells[5];
+                if (cells[6]) record.parentPhone = cells[6];
+            }
+        }
+
+        if (!record.name) return null;
+        if (record.gender) record.gender = normalizeGender(record.gender);
+        return record;
+    }
+
+    window.rasmParseSmartBulk = function (raw) {
+        const lines = String(raw || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+        const parsed = [];
+        lines.forEach(line => {
+            // A single pasted line may contain more than one learner if each
+            // record begins with an Assessment Number label.
+            const chunks = line.split(/(?=assessment\s*(?:number|no\.?)\s*[:=.-])/i).filter(Boolean);
+            chunks.forEach(chunk => {
+                const record = parseLine(chunk);
+                if (record) parsed.push(record);
+            });
+        });
+        return parsed;
+    };
+
+    window.rasmPreviewSmartBulk = async function () {
+        const input = document.getElementById("rasmSmartBulkInput");
+        const status = document.getElementById("rasmSmartBulkStatus");
+        const records = window.rasmParseSmartBulk(input?.value || "");
+        if (!records.length) {
+            if (status) status.textContent = "No complete learner names detected. Check that each record contains Name: ...";
+            return Swal.fire({ icon: "warning", title: "No Learners Detected", text: "Use labelled entries such as Assessment Number: ..., Name: ..., Gender: F, DOB: DD/MM/YYYY." });
+        }
+        if (status) status.textContent = records.length + " learner record(s) detected.";
+        const table = document.createElement("div");
+        table.style.cssText = "max-height:420px;overflow:auto;text-align:left;font-size:12px;";
+        const rows = records.map((r, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(r.assessmentNumber || "—")}</td><td>${escapeHtml(r.name || "—")}</td><td>${escapeHtml(r.gender || "—")}</td><td>${escapeHtml(r.dob || "—")}</td><td>${escapeHtml(r.birthCert || "—")}</td><td>${escapeHtml(r.parentName || "—")}</td><td>${escapeHtml(r.parentPhone || "—")}</td></tr>`).join("");
+        table.innerHTML = `<table style="border-collapse:collapse;width:100%;min-width:750px;"><thead><tr>${["#","Assessment No.","Name","Gender","DOB","Birth Certificate","Parent","Phone"].map(x=>`<th style="position:sticky;top:0;background:#e2e8f0;padding:7px;border:1px solid #cbd5e1;">${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+        await Swal.fire({ title: `Preview: ${records.length} learner(s)`, html: table, width: "95%", confirmButtonText: "Looks Good" });
+    };
+
+    function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+    }
+
+    window.rasmRegisterSmartBulk = async function () {
+        const input = document.getElementById("rasmSmartBulkInput");
+        const records = window.rasmParseSmartBulk(input?.value || "");
+        const status = document.getElementById("rasmSmartBulkStatus");
+        if (!records.length) {
+            return Swal.fire({ icon: "warning", title: "No Learners Detected", text: "Paste labelled learner records first." });
+        }
+        const grade = document.getElementById("grade")?.value?.trim();
+        if (!grade) {
+            return Swal.fire({ icon: "warning", title: "Select Grade / Class", text: "Choose the grade that these learners belong to in the existing Grade / Class field." });
+        }
+        const confirm = await Swal.fire({
+            icon: "question",
+            title: `Register ${records.length} learner(s)?`,
+            html: `The system will save the recognised fields and skip missing details. Admission numbers and other automatic values will continue to be generated by RASM 360.`,
+            showCancelButton: true,
+            confirmButtonText: "Register Learners",
+            cancelButtonText: "Review First",
+            confirmButtonColor: "#16a34a"
+        });
+        if (!confirm.isConfirmed) return;
+        window.__rasmSmartBulkRecords = records;
+        const namesField = document.getElementById("studentName");
+        if (namesField) {
+            namesField.value = records.map(r => r.name).join("\n");
+            namesField.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        if (status) status.textContent = "Registration started…";
+        try {
+            await window.addStudent();
+            if (window.__rasmLastRegistrationSucceeded === true) {
+                if (status) status.textContent = records.length + " learner(s) saved successfully.";
+                if (input) input.value = "";
+            } else {
+                if (status) status.textContent = "Registration did not complete. Your pasted records have been kept so you can retry.";
+            }
+        } catch (error) {
+            window.__rasmSmartBulkRecords = null;
+            throw error;
+        }
+    };
+})();
+
 /* ============================================================
    RASM 360 — PROFESSIONAL TEACHER SAVE ENGINE
    ------------------------------------------------------------
@@ -62348,6 +62961,14 @@ batch.forEach((data, index) => {
     </button>
 </td>
 
+      <!-- Assessment Number -->
+      <td style="min-width:150px;">
+        <input type="text" value="${data.assessmentNumber || ''}"
+          onchange="updateStudentField('${data.id}','assessmentNumber',this.value)"
+          placeholder="Assessment No."
+          style="width:100%;min-width:140px;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;">
+      </td>
+
       <!-- Gender -->
       <td style="min-width:130px;">
         <select
@@ -62372,6 +62993,14 @@ batch.forEach((data, index) => {
           </option>
 
         </select>
+      </td>
+
+      <!-- Date of Birth -->
+      <td style="min-width:145px;">
+        <input type="text" value="${data.dob || ''}"
+          onchange="updateStudentField('${data.id}','dob',this.value)"
+          placeholder="DD/MM/YYYY"
+          style="width:100%;min-width:135px;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;">
       </td>
 
       <!-- Grade -->
