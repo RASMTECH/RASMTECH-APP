@@ -10093,6 +10093,16 @@ function toggleStudentRegistrationForm(){
     "
   >
 
+    <!-- GRADUATION AND ARCHIVE CONTROLS -->
+    <button type="button" onclick="rasmGraduateSelectedLearners()"
+      style="padding:9px 13px;border-radius:8px;font-size:13px;background:#047857;color:#fff;border:0;font-weight:800;cursor:pointer;">
+      🎓 Graduate Selected
+    </button>
+    <button type="button" onclick="rasmToggleGraduatedArchive()"
+      style="padding:9px 13px;border-radius:8px;font-size:13px;background:#475569;color:#fff;border:0;font-weight:800;cursor:pointer;">
+      🗄️ Graduated Learners Archive
+    </button>
+
     <!-- PARENT LIST -->
     <button
       onclick="generateParentList()"
@@ -10242,6 +10252,31 @@ function toggleStudentRegistrationForm(){
 
   </div>
  </div>
+
+<!-- ================= GRADUATED LEARNERS ARCHIVE ================= -->
+<div id="rasmGraduatedArchivePanel" style="display:none;margin:14px 0 18px;padding:16px;border:1px solid #cbd5e1;border-left:5px solid #475569;border-radius:12px;background:#f8fafc;">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+    <div>
+      <h3 style="margin:0;color:#0f172a;">🗄️ Graduated Learners Archive</h3>
+      <p style="margin:5px 0 0;color:#475569;font-size:13px;">Graduates remain linked to their original learner IDs. Fees, examinations, library and other existing records are not moved or deleted.</p>
+    </div>
+    <button type="button" onclick="rasmToggleGraduatedArchive(false)" style="border:0;border-radius:7px;padding:8px 12px;background:#e2e8f0;color:#334155;font-weight:700;cursor:pointer;">Close</button>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;">
+    <select id="rasmGraduatedYearFilter" onchange="rasmRenderGraduatedArchive()" style="padding:9px;border:1px solid #cbd5e1;border-radius:7px;min-width:150px;">
+      <option value="">All graduation years</option>
+    </select>
+    <input id="rasmGraduatedSearch" type="search" oninput="rasmRenderGraduatedArchive()" placeholder="Search name, admission or class…" style="padding:9px;border:1px solid #cbd5e1;border-radius:7px;min-width:220px;flex:1;">
+    <button type="button" onclick="rasmLoadGraduatedArchive()" style="padding:9px 13px;border:0;border-radius:7px;background:#1d4ed8;color:#fff;font-weight:700;cursor:pointer;">↻ Refresh archive</button>
+  </div>
+  <div id="rasmGraduatedArchiveStatus" role="status" style="font-size:12px;color:#475569;margin:6px 0;">Open the archive to load saved graduates.</div>
+  <div style="overflow:auto;max-height:420px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;">
+    <table style="width:100%;border-collapse:collapse;min-width:720px;font-size:13px;">
+      <thead><tr style="background:#e2e8f0;text-align:left;"><th style="padding:9px;">Learner</th><th style="padding:9px;">Admission No.</th><th style="padding:9px;">Last Grade</th><th style="padding:9px;">Graduated</th><th style="padding:9px;">Class of</th><th style="padding:9px;">Archived on</th><th style="padding:9px;">Records</th></tr></thead>
+      <tbody id="rasmGraduatedArchiveRows"><tr><td colspan="7" style="padding:14px;text-align:center;color:#64748b;">Archive not loaded.</td></tr></tbody>
+    </table>
+  </div>
+</div>
 
 <!-- =========================================================
 <!-- =========================================================
@@ -63663,6 +63698,209 @@ window.updateStudentField = async function(studentId, field, value) {
 
 };
 
+/* =========================================================
+   RASM 360 — GRADUATION ARCHIVE
+   Important: never move/delete the original student node. Existing school
+   modules use its Firebase key as the learner identity. We mark the learner
+   as graduated and save a dated snapshot in graduatedLearners/{year}/{id}.
+========================================================= */
+window.rasmIsGraduatedLearner = function (student) {
+  if (!student || typeof student !== "object") return false;
+  return student.graduated === true ||
+    String(student.graduationStatus || student.status || "").trim().toLowerCase() === "graduated";
+};
+
+window.rasmToggleGraduatedArchive = function (forceOpen) {
+  const panel = document.getElementById("rasmGraduatedArchivePanel");
+  if (!panel) return;
+  const open = typeof forceOpen === "boolean" ? forceOpen : panel.style.display === "none";
+  panel.style.display = open ? "block" : "none";
+  if (open) window.rasmLoadGraduatedArchive();
+};
+
+window.rasmGraduateSelectedLearners = async function () {
+  const role = String(window.currentUserRole || window.userRole || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
+  if (!["admin", "superadmin", "schooladmin", "administrator"].includes(role)) {
+    if (window.Swal) await Swal.fire({icon:"warning",title:"Administrator access required",text:"Only an authorised school administrator can graduate learners."});
+    else alert("Only an authorised school administrator can graduate learners.");
+    return;
+  }
+
+  const selectedIds = [...document.querySelectorAll("#learnersList .studentCheckbox:checked")]
+    .map(box => String(box.dataset.id || box.getAttribute("data-id") || "").trim())
+    .filter(Boolean);
+  const uniqueIds = [...new Set(selectedIds)];
+  if (!uniqueIds.length) {
+    if (window.Swal) await Swal.fire({icon:"info",title:"Select learners first",text:"Tick the learners you want to graduate in the Registered Learners table."});
+    else alert("Select at least one learner first.");
+    return;
+  }
+
+  const roster = Array.isArray(window.allStudents) ? window.allStudents : [];
+  const selected = uniqueIds.map(id => roster.find(item => String(item.id) === id)).filter(Boolean);
+  const alreadyGraduated = selected.filter(window.rasmIsGraduatedLearner);
+  const eligible = selected.filter(item => !window.rasmIsGraduatedLearner(item));
+  if (!eligible.length) {
+    if (window.Swal) await Swal.fire({icon:"info",title:"Already archived",text:"All selected learners are already marked as graduated."});
+    return;
+  }
+
+  const currentYear = new Date().getFullYear();
+  let graduationYear = String(currentYear);
+  let classOf = String(currentYear);
+  if (window.Swal) {
+    const result = await Swal.fire({
+      title:"Graduate selected learners",
+      html:`<div style="text-align:left;font-size:13px;color:#475569;margin-bottom:10px;">${eligible.length} learner(s) will be archived. Their original student records and linked school records will remain in place.</div>
+        <label for="rasmGradYear" style="display:block;text-align:left;font-weight:700;margin:8px 0 4px;">Year of graduation</label>
+        <input id="rasmGradYear" class="swal2-input" type="number" min="1900" max="2100" value="${currentYear}" style="width:80%;margin:0 auto;">
+        <label for="rasmGradClassOf" style="display:block;text-align:left;font-weight:700;margin:12px 0 4px;">Class of</label>
+        <input id="rasmGradClassOf" class="swal2-input" type="text" maxlength="40" value="${currentYear}" style="width:80%;margin:0 auto;">`,
+      icon:"question",showCancelButton:true,confirmButtonText:"Archive graduates",confirmButtonColor:"#047857",
+      preConfirm:() => {
+        const y=String(document.getElementById("rasmGradYear")?.value || "").trim();
+        const c=String(document.getElementById("rasmGradClassOf")?.value || "").trim();
+        if (!/^\d{4}$/.test(y) || Number(y)<1900 || Number(y)>2100) { Swal.showValidationMessage("Enter a valid graduation year."); return false; }
+        if (!c) { Swal.showValidationMessage("Enter the graduating class, for example 2026."); return false; }
+        return {year:y,classOf:c};
+      }
+    });
+    if (!result.isConfirmed || !result.value) return;
+    graduationYear=result.value.year;
+    classOf=result.value.classOf;
+  } else {
+    const answer=prompt("Enter graduation year (YYYY):",String(currentYear));
+    if (!answer) return;
+    if (!/^\d{4}$/.test(answer) || Number(answer)<1900 || Number(answer)>2100) { alert("Enter a valid four-digit year."); return; }
+    graduationYear=answer;
+    classOf=prompt("Enter class of (e.g. 2026):",answer) || answer;
+  }
+
+  const schoolId=String(window.schoolId || sessionStorage.getItem("schoolId") || localStorage.getItem("schoolId") || localStorage.getItem("currentSchoolId") || "").trim();
+  if (!schoolId) {
+    if (window.Swal) await Swal.fire({icon:"error",title:"School context missing",text:"Please sign in again before archiving learners."});
+    return;
+  }
+  const now=Date.now();
+  const updates={};
+  const archivedLearners=[];
+  eligible.forEach(student => {
+    const id=String(student.id || "").trim();
+    if (!id || /[.#$\[\]/]/.test(id)) return;
+    const original={...student};
+    const archiveRecord={
+      ...original,
+      id,
+      sourceStudentId:id,
+      sourceStudentPath:`schools/${schoolId}/students/${id}`,
+      graduated:true,
+      graduationStatus:"graduated",
+      graduationYear,
+      classOf,
+      lastGrade:String(student.grade || student.class || "").trim(),
+      archivedAt:now,
+      archiveVersion:1,
+      linkedRecordsPreserved:true
+    };
+    updates[`schools/${schoolId}/students/${id}/graduated`]=true;
+    updates[`schools/${schoolId}/students/${id}/graduationStatus`]="graduated";
+    updates[`schools/${schoolId}/students/${id}/graduationYear`]=graduationYear;
+    updates[`schools/${schoolId}/students/${id}/classOf`]=classOf;
+    updates[`schools/${schoolId}/students/${id}/graduatedAt`]=now;
+    updates[`schools/${schoolId}/graduatedLearners/${graduationYear}/${id}`]=archiveRecord;
+    archivedLearners.push({id,archiveRecord});
+  });
+  if (!archivedLearners.length) {
+    if (window.Swal) await Swal.fire({icon:"error",title:"No valid learner IDs",text:"The selected learner records did not contain valid database IDs."});
+    return;
+  }
+
+  try {
+    // One multi-location update prevents a half-written graduation batch.
+    await update(ref(db), updates);
+
+    const changedById=new Map(archivedLearners.map(item=>[item.id,item.archiveRecord]));
+    const nextRoster=roster.map(student => {
+      const archived=changedById.get(String(student.id));
+      return archived ? {...student,graduated:true,graduationStatus:"graduated",graduationYear,classOf,graduatedAt:now} : student;
+    });
+    allStudents=nextRoster;
+    window.allStudents=nextRoster;
+    if (typeof applyStudentFilters === "function") applyStudentFilters();
+    if (typeof updateDashboardFromStudents === "function") updateDashboardFromStudents();
+    if (window.Swal) await Swal.fire({icon:"success",title:"Learners archived",html:`<b>${archivedLearners.length}</b> learner(s) archived as <b>Class of ${String(classOf).replace(/[&<>"']/g," ")}</b> (${graduationYear}).<br><small>The original learner IDs and associated school records remain intact.</small>`});
+    window.rasmToggleGraduatedArchive(true);
+  } catch (error) {
+    console.error("Learner graduation archive failed:",error);
+    if (window.Swal) await Swal.fire({icon:"error",title:"Graduation was not completed",text:error?.message || "The database update failed. No success was reported; check permissions and connection, then retry."});
+    else alert("Graduation was not completed. Check the connection and permissions, then retry.");
+  }
+};
+
+window.rasmLoadGraduatedArchive = async function () {
+  const status=document.getElementById("rasmGraduatedArchiveStatus");
+  const tbody=document.getElementById("rasmGraduatedArchiveRows");
+  const yearSelect=document.getElementById("rasmGraduatedYearFilter");
+  if (!tbody) return;
+  const schoolId=String(window.schoolId || sessionStorage.getItem("schoolId") || localStorage.getItem("schoolId") || localStorage.getItem("currentSchoolId") || "").trim();
+  if (!schoolId) { if(status)status.textContent="School context missing. Please sign in again."; return; }
+  if(status)status.textContent="Loading graduated learners…";
+  tbody.innerHTML='<tr><td colspan="7" style="padding:14px;text-align:center;">Loading archive…</td></tr>';
+  try {
+    const snap=await get(schoolRef("graduatedLearners"));
+    const records=[];
+    const years=[];
+    if(snap.exists()) snap.forEach(yearNode=>{
+      const year=String(yearNode.key || ""); years.push(year);
+      yearNode.forEach(child=>{
+        const value=child.val() || {};
+        records.push({...value,id:String(value.sourceStudentId || child.key),graduationYear:String(value.graduationYear || year)});
+      });
+    });
+    years.sort((a,b)=>b.localeCompare(a));
+    const prior=yearSelect?.value || "";
+    if(yearSelect){
+      yearSelect.innerHTML='<option value="">All graduation years</option>'+years.map(y=>`<option value="${String(y).replace(/[^0-9]/g,"")}">${String(y).replace(/[^0-9]/g,"")}</option>`).join("");
+      if(years.includes(prior))yearSelect.value=prior;
+    }
+    window.__rasmGraduatedArchiveRecords=records;
+    window.rasmRenderGraduatedArchive();
+    if(status)status.textContent=`${records.length} graduated learner record(s) loaded across ${years.length} graduation year(s).`;
+  } catch(error){
+    console.error("Could not load graduated learner archive:",error);
+    tbody.innerHTML='<tr><td colspan="7" style="padding:14px;text-align:center;color:#b91c1c;">Archive could not be loaded. Check your connection and school permissions.</td></tr>';
+    if(status)status.textContent="Archive load failed. No records have been changed.";
+  }
+};
+
+window.rasmRenderGraduatedArchive = function () {
+  const tbody=document.getElementById("rasmGraduatedArchiveRows");
+  if(!tbody)return;
+  const all=Array.isArray(window.__rasmGraduatedArchiveRecords)?window.__rasmGraduatedArchiveRecords:[];
+  const year=String(document.getElementById("rasmGraduatedYearFilter")?.value || "");
+  const q=String(document.getElementById("rasmGraduatedSearch")?.value || "").trim().toLowerCase();
+  const rows=all.filter(item=>(!year || String(item.graduationYear)===year) && (!q || [item.name,item.admissionNo,item.adm,item.grade,item.class,item.classOf,item.assessmentNumber].join(" ").toLowerCase().includes(q)))
+    .sort((a,b)=>String(b.graduationYear).localeCompare(String(a.graduationYear)) || String(a.name||"").localeCompare(String(b.name||"")));
+  if(!rows.length){tbody.innerHTML='<tr><td colspan="7" style="padding:14px;text-align:center;color:#64748b;">No archived graduates match this filter.</td></tr>';return;}
+  const esc=value=>String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  tbody.innerHTML=rows.map(item=>{
+    const id=String(item.id || item.sourceStudentId || "");
+    const date=item.archivedAt ? new Date(Number(item.archivedAt)).toLocaleDateString() : "—";
+    return `<tr style="border-top:1px solid #e2e8f0;"><td style="padding:9px;font-weight:700;">${esc(item.name || "Unnamed learner")}</td><td style="padding:9px;">${esc(item.admissionNo || item.adm || "—")}</td><td style="padding:9px;">${esc(item.lastGrade || item.grade || item.class || "—")}</td><td style="padding:9px;">${esc(item.graduationYear || "—")}</td><td style="padding:9px;">${esc(item.classOf || "—")}</td><td style="padding:9px;">${esc(date)}</td><td style="padding:9px;white-space:nowrap;"><button type="button" onclick="rasmOpenGraduatedLearner('${esc(id)}')" style="padding:7px 9px;border:0;border-radius:6px;background:#1d4ed8;color:#fff;font-weight:700;cursor:pointer;">View learner</button></td></tr>`;
+  }).join("");
+};
+
+window.rasmOpenGraduatedLearner = function (studentId) {
+  const id=String(studentId || "");
+  const roster=Array.isArray(window.allStudents)?window.allStudents:[];
+  const learner=roster.find(item=>String(item.id)===id);
+  if(learner && typeof window.showLearnerDetails==="function"){
+    window.showLearnerDetails(id);
+    return;
+  }
+  if(window.Swal) Swal.fire({icon:"warning",title:"Original learner record not loaded",text:"The archive entry exists, but the original learner record is not in the current roster. Refresh the learner register and try again."});
+};
+
 // ======================================================
 // 👨‍🎓 SHOW LEARNER DETAILS
 // ======================================================
@@ -73450,9 +73688,13 @@ function applyStudentFilters() {
     const grade = normalize(gradeEl?.value);
     const gender = normalize(genderEl?.value);
 
-    const students = (typeof allStudents !== "undefined" && Array.isArray(allStudents))
+    const allLoadedStudents = (typeof allStudents !== "undefined" && Array.isArray(allStudents))
         ? allStudents
         : (Array.isArray(window.allStudents) ? window.allStudents : []);
+    // Graduates stay in the canonical school roster so existing fee, exam,
+    // library and other modules can continue resolving their original IDs.
+    // They are simply removed from the active registration view.
+    const students = allLoadedStudents.filter(student => !window.rasmIsGraduatedLearner(student));
 
     let filtered = students;
 
