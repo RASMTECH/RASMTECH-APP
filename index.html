@@ -10240,7 +10240,12 @@ function toggleStudentRegistrationForm(){
     </select>
     <input id="rasmGraduatedSearch" type="search" oninput="rasmSearchGraduatedArchive()" placeholder="Search name, admission or class…" style="padding:9px;border:1px solid #cbd5e1;border-radius:7px;min-width:220px;flex:1;">
     <button type="button" onclick="rasmSearchGraduatedArchive()" style="padding:9px 13px;border:0;border-radius:7px;background:#1d4ed8;color:#fff;font-weight:700;cursor:pointer;">↻ Refresh archive</button>
+    <button type="button" onclick="rasmExportGraduationBackup()" style="padding:9px 13px;border:0;border-radius:7px;background:#0f766e;color:#fff;font-weight:700;cursor:pointer;">⬇️ Download archive backup</button>
+    <button type="button" onclick="document.getElementById('rasmGraduationRestoreFile').click()" style="padding:9px 13px;border:0;border-radius:7px;background:#475569;color:#fff;font-weight:700;cursor:pointer;">♻️ Restore archive backup</button>
+    <button type="button" onclick="rasmReconcileGraduationOperations()" style="padding:9px 13px;border:0;border-radius:7px;background:#7c3aed;color:#fff;font-weight:700;cursor:pointer;">🔎 Reconcile interrupted graduations</button>
+    <input id="rasmGraduationRestoreFile" type="file" accept="application/json,.json" style="display:none" onchange="rasmRestoreGraduationBackup(this.files&&this.files[0])">
   </div>
+  <div id="rasmGraduationOpsStatus" role="status" style="font-size:12px;color:#475569;margin:4px 0 8px;">Archive health and backup status will appear here.</div>
   <div id="rasmGraduatedArchiveStatus" role="status" style="font-size:12px;color:#475569;margin:6px 0;">Open the archive to load saved graduates.</div>
   <div style="overflow:auto;max-height:420px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;">
     <table style="width:100%;border-collapse:collapse;min-width:720px;font-size:13px;">
@@ -18734,6 +18739,8 @@ import {
   orderByChild,
   orderByKey,
   startAfter,
+  startAt,
+  endAt,
   limitToFirst,
   equalTo,
   limitToLast,
@@ -63832,6 +63839,169 @@ window.rasmGraduationErrorMessage = function (error, fallback) {
   return message.slice(0,300);
 };
 
+// Stage 2–5: indexed archive lookup, durable operation records, backup/restore and diagnostics.
+window.rasmGraduationSearchTokens = function (value) {
+  const normalized=String(value||"").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+  return [...new Set(normalized.split(/\s+/).filter(Boolean).flatMap(word=>word.length>2?[word.slice(0,2),word]:[word]))];
+};
+window.rasmBuildGraduationIndexUpdates = function (sid, record) {
+  const id=String(record?.sourceStudentId||record?.id||"").trim();
+  if(!sid||!id||/[.#$\[\]/]/.test(id)) throw new Error("Invalid learner ID while building graduation indexes.");
+  const updates={};
+  const year=String(record.graduationYear||"").trim();
+  if(year){updates[`schools/${sid}/graduatedLearnersYears/${year}/${id}`]=true;updates[`schools/${sid}/graduatedLearnersYearCatalog/${year}`]=true;}
+  const searchable=[record.name,record.admissionNo,record.lastGrade,record.classOf,record.graduationYear,id].join(" ");
+  for(const token of window.rasmGraduationSearchTokens(searchable)) updates[`schools/${sid}/graduatedLearnersSearch/${token}/${id}`]=true;
+  return updates;
+};
+window.rasmWriteGraduationOperation = async function (sid, operationId, patch) {
+  if(!sid||!operationId||!auth.currentUser?.uid) throw new Error("Graduation operation identity is unavailable.");
+  const base=`schools/${sid}/graduationOperations/${operationId}`;
+  const currentUser=auth.currentUser.uid;
+  await update(ref(db),{
+    [`${base}/updatedAt`]:Date.now(),
+    [`${base}/updatedByUid`]:currentUser,
+    ...Object.fromEntries(Object.entries(patch||{}).map(([key,value])=>[`${base}/${key}`,value])),
+    [`schools/${sid}/graduationAuditLogs/${operationId}_${Date.now()}`]:{operationId,actorUid:currentUser,action:String(patch?.status||"progress"),at:Date.now(),schoolId:sid,summary:String(patch?.summary||"").slice(0,300)}
+  });
+};
+window.rasmGraduationHealthStatus = async function (sid) {
+  const el=document.getElementById("rasmGraduationOpsStatus"); if(!el)return;
+  try {
+    const [metaSnap,opsSnap]=await Promise.all([
+      get(ref(db,`schools/${sid}/graduatedLearnersIndex/__meta`)),
+      get(query(ref(db,`schools/${sid}/graduationOperations`),orderByKey(),limitToLast(5)))
+    ]);
+    const meta=metaSnap.val()||{}; const ops=opsSnap.val()||{};
+    const pending=Object.values(ops).filter(x=>x&&["running","partial","recovery_required"].includes(String(x.status||""))).length;
+    el.textContent=`Archive health · index migration v${Number(meta.migrationVersion||0)} ${meta.migrationStatus|| (meta.legacyMigrationComplete===true?"complete":"pending")} · migration exceptions ${Number(meta.migrationExceptionCount||0)} · recent operations ${Object.keys(ops).length} · recent recovery flags ${pending} · last index update ${meta.updatedAt?new Date(meta.updatedAt).toLocaleString():"not recorded"}.`;
+  } catch(error) { el.textContent=`Archive diagnostics unavailable: ${window.rasmGraduationErrorMessage(error,"check Firebase permissions")}`; }
+};
+window.rasmReadAllGraduationKeys = async function (path, pageSize=200) {
+  const output={}; let cursor=null;
+  while(true){
+    const constraints=[orderByKey()]; if(cursor)constraints.push(startAfter(cursor)); constraints.push(limitToFirst(pageSize+1));
+    const snap=await get(query(ref(db,path),...constraints)); const rows=[];
+    if(snap.exists())snap.forEach(child=>rows.push({key:String(child.key),value:child.val()}));
+    const more=rows.length>pageSize; const page=rows.slice(0,pageSize);
+    for(const row of page)output[row.key]=row.value;
+    if(!more||!page.length)break; cursor=page[page.length-1].key;
+  }
+  return output;
+};
+window.rasmExportGraduationBackup = async function () {
+  const sid=window.rasmGetActiveGraduationSchool(); let verified;
+  try {
+    verified=await window.rasmVerifyGraduationAdmin(sid);
+    if(!window.confirm("Download a school-scoped JSON backup of the graduated learner archive, indexes, learner history index and graduation operation/audit records? Store it securely."))return;
+    const status=document.getElementById("rasmGraduationOpsStatus"); if(status)status.textContent="Checking archive migration before backup…";
+    const migrationSnap=await get(ref(db,`schools/${sid}/graduatedLearnersIndex/__meta`)); const migrationMeta=migrationSnap.val()||{};
+    if(Number(migrationMeta.migrationVersion||0)<4||migrationMeta.legacyMigrationComplete!==true||migrationMeta.migrationStatus==="completed_with_exceptions")throw new Error("Archive migration is pending or has unresolved duplicate/conflict records. Resolve the migration exceptions before creating a production backup.");
+    if(status)status.textContent="Creating paginated archive backup…";
+    const archiveIndex=await window.rasmReadAllGraduationKeys(`schools/${sid}/graduatedLearnersIndex`);
+    const archiveByYear={};
+    const yearKeys=[...new Set(Object.values(archiveIndex).filter(value=>value&&typeof value==="object").map(value=>String(value.graduationYear||"")).filter(year=>/^\d{4}$/.test(year)))];
+    for(const year of yearKeys) archiveByYear[year]=await window.rasmReadAllGraduationKeys(`schools/${sid}/graduatedLearners/${year}`);
+    const history=await window.rasmReadAllGraduationKeys(`schools/${sid}/learnerHistoryIndex`);
+    const operations=await window.rasmReadAllGraduationKeys(`schools/${sid}/graduationOperations`);
+    const audit=await window.rasmReadAllGraduationKeys(`schools/${sid}/graduationAuditLogs`);
+    if(sid!==window.rasmGetActiveGraduationSchool()||verified.uid!==auth.currentUser?.uid)throw new Error("School session changed while creating the backup.");
+    const payload={format:"RASM360_GRADUATION_BACKUP",schemaVersion:1,schoolId:sid,createdAt:Date.now(),createdByUid:verified.uid,graduatedLearners:archiveByYear,graduatedLearnersIndex:archiveIndex,learnerHistoryIndex:history,graduationOperations:operations,graduationAuditLogs:audit};
+    const blob=new Blob([JSON.stringify(payload)],{type:"application/json"});
+    if(blob.size>100*1024*1024)throw new Error("This archive backup exceeds the 100 MB browser restore limit. Use a controlled server-side backup process for this school size.");
+    const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download=`RASM360_Graduation_Backup_${sid}_${new Date().toISOString().slice(0,10)}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500);
+    if(status)status.textContent=`Backup downloaded · ${Object.keys(archiveIndex).filter(k=>k!=="__meta").length} indexed learner(s) · ${Object.keys(operations).length} operation record(s).`;
+  } catch(error){console.error("Graduation backup failed:",error);if(window.Swal)await Swal.fire("Backup failed",window.rasmGraduationErrorMessage(error,"Could not create archive backup."),"error");}
+};
+window.rasmRestoreGraduationBackup = async function (file) {
+  if(!file)return; const sid=window.rasmGetActiveGraduationSchool(); let verified;
+  try {
+    verified=await window.rasmVerifyGraduationAdmin(sid);
+    if(file.size>100*1024*1024)throw new Error("Backup exceeds the 100 MB browser restore limit. Restore it through a controlled server-side import instead.");
+    const payload=JSON.parse(await file.text());
+    if(payload.format!=="RASM360_GRADUATION_BACKUP"||payload.schemaVersion!==1)throw new Error("This is not a supported RASM 360 graduation backup.");
+    if(String(payload.schoolId)!==sid)throw new Error("Backup school ID does not match the currently signed-in school. Restore blocked.");
+    const confirmed=window.confirm(`Merge ${Object.keys(payload.graduatedLearnersIndex||{}).filter(k=>k!=="__meta").length} archive index entries from this backup into school ${sid}? Existing database records will be preserved; only missing records will be restored.`);
+    if(!confirmed)return;
+    let count=0, skipped=0; const queue=[]; const derivedUpdates={};
+    const flush=async()=>{
+      if(sid!==window.rasmGetActiveGraduationSchool()||verified.uid!==auth.currentUser?.uid)throw new Error("School session changed during restore.");
+      if(queue.length){
+        const batch=queue.splice(0,25);
+        const results=await Promise.all(batch.map(item=>runTransaction(ref(db,item.path),current=>current==null?item.value:undefined)));
+        results.forEach(result=>{if(result.committed)count++;else skipped++;});
+      }
+      if(Object.keys(derivedUpdates).length){await update(ref(db),derivedUpdates);for(const key of Object.keys(derivedUpdates))delete derivedUpdates[key];}
+    };
+    const enqueue=(path,value)=>{queue.push({path,value});};
+    const roots=["graduatedLearnersIndex","learnerHistoryIndex","graduationOperations","graduationAuditLogs"];
+    for(const key of roots){
+      for(const [id,value] of Object.entries(payload[key]||{})){
+        if(!id||/[.#$\[\]/]/.test(id))continue;
+        enqueue(`schools/${sid}/${key}/${id}`,value);
+        if(key==="graduatedLearnersIndex"&&id!=="__meta"&&value&&typeof value==="object"){
+          Object.assign(derivedUpdates,window.rasmBuildGraduationIndexUpdates(sid,value));
+        }
+        if(queue.length>=25)await flush();
+      }
+    }
+    for(const [year,records] of Object.entries(payload.graduatedLearners||{})){
+      if(!/^\d{4}$/.test(year))continue;
+      for(const [id,value] of Object.entries(records||{})){
+        if(!id||/[.#$\[\]/]/.test(id))continue;
+        enqueue(`schools/${sid}/graduatedLearners/${year}/${id}`,value);
+        enqueue(`schools/${sid}/students/${id}`,value);
+        if(queue.length>=25)await flush();
+      }
+    }
+    await flush();
+    if(sid!==window.rasmGetActiveGraduationSchool()||verified.uid!==auth.currentUser?.uid)throw new Error("School session changed after restore.");
+    await update(ref(db),{[`schools/${sid}/graduationAuditLogs/restore_${Date.now()}`]:{action:"backup_restore_merge",actorUid:verified.uid,schoolId:sid,at:Date.now(),backupCreatedAt:Number(payload.createdAt||0),restoredCount:count,skippedExistingCount:skipped}});
+    delete window.__rasmArchiveSchoolState[sid];window.__rasmArchivePageState[sid]={page:1,cursors:[null],hasMore:false,records:[]};
+    try{sessionStorage.removeItem(window.__rasmGraduatedArchiveCacheKey(sid));}catch(_){}
+    await window.rasmLoadGraduatedArchive(true); await window.rasmGraduationHealthStatus(sid);
+    if(window.Swal)await Swal.fire("Restore merge finished",`${count} missing database records restored; ${skipped} existing records preserved. Search/year indexes were rebuilt from the backup index. Verify archive counts and linked history before relying on this restore.`,"success");
+  } catch(error){console.error("Graduation backup restore failed:",error);if(window.Swal)await Swal.fire("Restore incomplete",`${window.rasmGraduationErrorMessage(error,"Backup restore failed.")} Some earlier records may have been restored. Check the archive and operation log before retrying.`,"error");}
+  finally{const input=document.getElementById("rasmGraduationRestoreFile");if(input)input.value="";}
+};
+
+window.rasmReconcileGraduationOperations = async function () {
+  const sid=window.rasmGetActiveGraduationSchool(); let verified;
+  try{
+    verified=await window.rasmVerifyGraduationAdmin(sid);
+    const status=document.getElementById("rasmGraduationOpsStatus"); if(status)status.textContent="Checking recent interrupted graduation operations…";
+    const snap=await get(query(ref(db,`schools/${sid}/graduationOperations`),orderByKey(),limitToLast(50)));
+    const operations=[]; if(snap.exists())snap.forEach(child=>operations.push({id:String(child.key),value:child.val()||{}}));
+    const candidates=operations.filter(item=>["running","partial","recovery_required"].includes(String(item.value.status||"")));
+    const report=[];
+    for(const item of candidates){
+      if(sid!==window.rasmGetActiveGraduationSchool()||verified.uid!==auth.currentUser?.uid)throw new Error("School session changed during reconciliation.");
+      const op=item.value, ids=Array.isArray(op.selectedLearnerIds)?op.selectedLearnerIds.map(String):[];
+      if(!ids.length){report.push(`${item.id}: no learner ID list; manual review required`);continue;}
+      const year=String(op.graduationYear||""); let committed=0; const missing=[];
+      for(let offset=0;offset<ids.length;offset+=25){
+        const group=ids.slice(offset,offset+25);
+        const checks=await Promise.all(group.map(async id=>{
+          const [studentSnap,archiveSnap,indexSnap]=await Promise.all([
+            get(ref(db,`schools/${sid}/students/${id}`)),
+            get(ref(db,`schools/${sid}/graduatedLearners/${year}/${id}`)),
+            get(ref(db,`schools/${sid}/graduatedLearnersIndex/${id}`))
+          ]);
+          const student=studentSnap.val()||{}, archive=archiveSnap.val()||{}, index=indexSnap.val()||{};
+          return studentSnap.exists()&&archiveSnap.exists()&&indexSnap.exists()&&student.graduated===true&&String(student.graduationYear||"")===year&&archive.graduationOperationId===item.id&&String(index.sourceStudentId||index.id||"")===id;
+        }));
+        checks.forEach((ok,i)=>{if(ok)committed++;else missing.push(group[i]);});
+      }
+      const nextStatus=committed===ids.length?"reconciled":"partial";
+      await window.rasmWriteGraduationOperation(sid,item.id,{status:nextStatus,reconciledAt:Date.now(),reconciledCount:committed,missingCount:missing.length,missingLearnerIds:missing.slice(0,500),summary:`Reconciliation: ${committed}/${ids.length} learners verified; ${missing.length} require review.`});
+      report.push(`${item.id}: ${committed}/${ids.length} verified; ${missing.length} need review`);
+    }
+    if(status)status.textContent=candidates.length?`Reconciliation finished for ${candidates.length} operation(s). ${report.join(" · ")}`:"No interrupted graduation operations were found in the latest 50 records.";
+    if(window.Swal)await Swal.fire({title:"Graduation reconciliation",icon:"info",html:`<div style="text-align:left;max-height:55vh;overflow:auto;">${report.length?report.map(x=>`<p>${String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</p>`).join(""):"No interrupted operations found in the latest 50 records."}<p>Reconciliation does not retry or change learner records. Review missing learners before starting a new graduation batch.</p></div>`});
+    await window.rasmGraduationHealthStatus(sid);
+  }catch(error){console.error("Graduation reconciliation failed:",error);if(window.Swal)await Swal.fire("Reconciliation failed",window.rasmGraduationErrorMessage(error,"Could not reconcile recent operations."),"error");}
+};
+
 window.__rasmGraduatedArchiveCacheKey = function (schoolId) {
   return "rasm360_graduated_archive_v3_" + encodeURIComponent(String(schoolId || ""));
 };
@@ -63930,6 +64100,8 @@ window.rasmLoadGraduatedArchive = async function (forceRefresh) {
   window.__rasmArchiveRefreshPromises = window.__rasmArchiveRefreshPromises || Object.create(null);
   if (window.__rasmArchiveRefreshPromises[promiseKey] && !forceRefresh) return window.__rasmArchiveRefreshPromises[promiseKey];
   const task = (async () => {
+    let migrationLockRef=null;
+    const migrationLockToken=`migration-${verified.uid}-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
     try {
       // Resumable migration: page legacy years and learner rows, checkpoint
       // after every bounded batch, and certify completion only after every page
@@ -63937,23 +64109,36 @@ window.rasmLoadGraduatedArchive = async function (forceRefresh) {
       const metaRef = ref(db, `schools/${sid}/graduatedLearnersIndex/__meta`);
       const metaSnap = await get(metaRef);
       const meta = metaSnap.exists() ? (metaSnap.val() || {}) : {};
-      const migrationVersion = 3;
+      const migrationVersion = 4;
       if (Number(meta.migrationVersion || 0) < migrationVersion || meta.legacyMigrationComplete !== true) {
+        migrationLockRef=ref(db,`schools/${sid}/graduationMigrationLock`);
+        const migrationClaim=await runTransaction(migrationLockRef,current=>{
+          if(current?.status==="processing"&&Number(current.leaseUntil||0)>Date.now()&&current.token!==migrationLockToken)return;
+          return {status:"processing",uid:verified.uid,token:migrationLockToken,startedAt:Date.now(),leaseUntil:Date.now()+180000};
+        });
+        if(!migrationClaim.committed)throw new Error("Another administrator is already migrating this school archive. Wait for that migration to finish, then refresh.");
         const archiveRoot = ref(db, `schools/${sid}/graduatedLearners`);
-        const yearSnap = await get(query(archiveRoot, orderByKey(), limitToFirst(1001)));
-        const years = [];
-        if (yearSnap.exists()) yearSnap.forEach(child => { years.push(String(child.key)); });
-        if (years.length >= 1001) throw new Error("The archive contains more than 1,000 graduation-year groups. Migration paused safely; increase the year-page limit before continuing.");
+        const years = []; let yearCursor=null;
+        while(true){
+          if(migrationLockRef){const renewed=await runTransaction(migrationLockRef,current=>current?.token===migrationLockToken?{...current,leaseUntil:Date.now()+180000}:undefined);if(!renewed.committed)throw new Error("Archive migration lock ownership was lost. Migration stopped safely.");}
+          const yearConstraints=[orderByKey()]; if(yearCursor)yearConstraints.push(startAfter(yearCursor)); yearConstraints.push(limitToFirst(201));
+          const yearSnap=await get(query(archiveRoot,...yearConstraints)); const yearRows=[];
+          if(yearSnap.exists())yearSnap.forEach(child=>yearRows.push(String(child.key)));
+          const hasMoreYears=yearRows.length>200; const pageYears=yearRows.slice(0,200); years.push(...pageYears);
+          if(!hasMoreYears||!pageYears.length)break; yearCursor=pageYears[pageYears.length-1];
+        }
         let resumeYear = String(meta.migrationCursorYear || "");
         let resumeId = String(meta.migrationCursorId || "");
         let migratedCount = Number(meta.migratedRecordCount || 0);
         let duplicateCount = Number(meta.migrationDuplicateCount || 0);
+        let invalidCount = Number(meta.migrationInvalidCount || 0);
         for (const year of years) {
           if (resumeYear && year < resumeYear) continue;
           const yearRef = ref(db, `schools/${sid}/graduatedLearners/${year}`);
           let cursor = year === resumeYear ? (resumeId || null) : null;
           while (true) {
             if (window.rasmGetActiveGraduationSchool() !== sid || auth.currentUser?.uid !== verified.uid) throw new Error("School session changed during archive migration.");
+            if(migrationLockRef){const renewed=await runTransaction(migrationLockRef,current=>current?.token===migrationLockToken?{...current,leaseUntil:Date.now()+180000}:undefined);if(!renewed.committed)throw new Error("Archive migration lock ownership was lost. Migration stopped safely.");}
             const constraints = [orderByKey()];
             if (cursor) constraints.push(startAfter(cursor));
             constraints.push(limitToFirst(201));
@@ -63966,21 +64151,18 @@ window.rasmLoadGraduatedArchive = async function (forceRefresh) {
             const indexUpdates = {};
             const existingChecks = await Promise.all(batch.map(async row => {
               const value=row.value;
-              const id=String(value.sourceStudentId||value.id||row.key||"");
+              let id=String(value.sourceStudentId||value.id||row.key||"");
+              if (!id || /[.#$\[\]/]/.test(id)) id=String(row.key||"");
               if (!id || /[.#$\[\]/]/.test(id)) return {row,id,invalid:true};
               const snap=await get(ref(db,`schools/${sid}/graduatedLearnersIndex/${id}`));
               return {row,id,snap};
             }));
+            let batchIndexedCount=0;
             for (const check of existingChecks) {
-              if (check.invalid) continue;
+              if (check.invalid) { invalidCount++; continue; }
               const {row,id,snap}=check;
               const value=row.value;
-              if (snap.exists()) {
-                const existingValue=snap.val()||{};
-                if (String(existingValue.graduationYear||"") && String(existingValue.graduationYear)!==String(value.graduationYear||year)) duplicateCount++;
-                continue;
-              }
-              indexUpdates[`schools/${sid}/graduatedLearnersIndex/${id}`] = {
+              const normalizedRecord={
                 id, sourceStudentId:id,
                 name:String(value.name || value.studentName || value.fullName || value.learnerName || ""),
                 admissionNo:String(value.admissionNo || value.admissionNumber || value.adm || value.admNo || ""),
@@ -63990,25 +64172,33 @@ window.rasmLoadGraduatedArchive = async function (forceRefresh) {
                 sourceStudentPath:String(value.sourceStudentPath || `schools/${sid}/students/${id}`),
                 archiveVersion:Number(value.archiveVersion || 1)
               };
+              if (snap.exists()) {
+                const existingValue=snap.val()||{};
+                if (String(existingValue.graduationYear||"") && String(existingValue.graduationYear)!==String(value.graduationYear||year)) { duplicateCount++; continue; }
+                Object.assign(normalizedRecord,existingValue);
+              } else indexUpdates[`schools/${sid}/graduatedLearnersIndex/${id}`]=normalizedRecord;
+              batchIndexedCount++;
+              Object.assign(indexUpdates,window.rasmBuildGraduationIndexUpdates(sid,normalizedRecord));
             }
             if (Object.keys(indexUpdates).length) {
               await update(ref(db), indexUpdates);
-              const verification = await Promise.all(Object.entries(indexUpdates).map(async ([path,expected]) => {
-                const check=await get(ref(db,path));
-                const actual=check.val()||{};
+              const primaryIndexWrites=Object.entries(indexUpdates).filter(([path])=>path.includes("/graduatedLearnersIndex/"));
+              const verification = await Promise.all(primaryIndexWrites.map(async ([path,expected]) => {
+                const check=await get(ref(db,path)); const actual=check.val()||{};
                 return check.exists() && String(actual.sourceStudentId||actual.id||"")===String(expected.sourceStudentId) && String(actual.graduationYear||"")===String(expected.graduationYear||"");
               }));
               if (verification.some(ok=>!ok)) throw new Error(`Archive index migration verification failed in ${year}; the checkpoint was not advanced and will retry on refresh.`);
             }
-            migratedCount += Object.keys(indexUpdates).length;
+            migratedCount += batchIndexedCount;
             cursor = batch[batch.length-1].key;
             await update(metaRef, {
-              migrationVersion:2,
+              migrationVersion:3,
               legacyMigrationComplete:false,
               migrationCursorYear:year,
               migrationCursorId:cursor,
               migratedRecordCount:migratedCount,
               migrationDuplicateCount:duplicateCount,
+              migrationInvalidCount:invalidCount,
               migrationUpdatedAt:Date.now()
             });
             if (!hasMoreRows) break;
@@ -64023,6 +64213,9 @@ window.rasmLoadGraduatedArchive = async function (forceRefresh) {
           migrationCompletedAt:Date.now(),
           migratedRecordCount:migratedCount,
           migrationDuplicateCount:duplicateCount,
+          migrationInvalidCount:invalidCount,
+          migrationExceptionCount:duplicateCount+invalidCount,
+          migrationStatus:(duplicateCount+invalidCount)>0?"completed_with_exceptions":"complete",
           migrationCursorYear:null,
           migrationCursorId:null
         });
@@ -64050,7 +64243,9 @@ window.rasmLoadGraduatedArchive = async function (forceRefresh) {
       if (hasMore && records.length) pageState.cursors[page] = String(records[records.length - 1].id);
       const currentYearSelect = document.getElementById("rasmGraduatedYearFilter");
       if (currentYearSelect && page === 1) {
-        const years = [...new Set(records.map(item => String(item.graduationYear || "")).filter(Boolean))].sort((a,b)=>b.localeCompare(a));
+        let years = [...new Set(records.map(item => String(item.graduationYear || "")).filter(Boolean))];
+        try { const yearIndexSnap=await get(query(ref(db,`schools/${sid}/graduatedLearnersYearCatalog`),orderByKey(),limitToFirst(1001))); if(yearIndexSnap.exists()){const indexedYears=[];yearIndexSnap.forEach(child=>{if(/^\d{4}$/.test(String(child.key)))indexedYears.push(String(child.key));});if(indexedYears.length<=1000)years=indexedYears;} } catch(yearError){console.warn("Graduation year index unavailable; using years on the current page only:",yearError);}
+        years.sort((a,b)=>b.localeCompare(a));
         const prior = currentYearSelect.value;
         currentYearSelect.innerHTML = '<option value="">All graduation years</option>' + years.map(y => `<option value="${String(y).replace(/[^0-9]/g,"")}">${String(y).replace(/[^0-9]/g,"")}</option>`).join("");
         if (years.includes(prior)) currentYearSelect.value = prior;
@@ -64060,6 +64255,7 @@ window.rasmLoadGraduatedArchive = async function (forceRefresh) {
       window.__rasmSaveGraduatedArchiveCache(sid,records,{page,cursors:pageState.cursors,hasMore});
       window.rasmRenderGraduatedArchive();
       if (status) status.textContent = `Page ${page} loaded from Firebase · ${records.length} record(s)${hasMore ? " · more records available" : " · end of archive"}.`;
+      window.rasmGraduationHealthStatus(sid).catch(()=>{});
       return records;
     } catch (error) {
       console.error("Graduated archive page load failed:", error);
@@ -64069,7 +64265,10 @@ window.rasmLoadGraduatedArchive = async function (forceRefresh) {
         if (status) status.textContent = `Archive refresh failed: ${window.rasmGraduationErrorMessage(error,"Archive could not be refreshed.")}.`;
       }
       return null;
-    } finally { delete window.__rasmArchiveRefreshPromises[promiseKey]; }
+    } finally {
+      if(migrationLockRef){try{await runTransaction(migrationLockRef,current=>current?.token===migrationLockToken?null:undefined);}catch(lockError){console.warn("Could not release owned archive migration lock:",lockError);}}
+      delete window.__rasmArchiveRefreshPromises[promiseKey];
+    }
   })();
   window.__rasmArchiveRefreshPromises[promiseKey] = task;
   return task;
@@ -64079,56 +64278,43 @@ window.__rasmArchiveSearchTimer = window.__rasmArchiveSearchTimer || null;
 window.rasmSearchGraduatedArchive = function () {
   if (window.__rasmArchiveSearchTimer) clearTimeout(window.__rasmArchiveSearchTimer);
   window.__rasmArchiveSearchTimer = setTimeout(async () => {
-    const sid = window.rasmGetActiveGraduationSchool();
-    const input = document.getElementById("rasmGraduatedSearch");
-    const term = String(input?.value || "").trim().toLowerCase();
-    const year = String(document.getElementById("rasmGraduatedYearFilter")?.value || "");
-    if (!term && !year) {
-      const state = window.__rasmArchivePageState[sid];
-      if (state) delete state.searchResults;
-      window.rasmResetGraduatedArchivePage();
-      window.rasmLoadGraduatedArchive(true);
-      return;
-    }
-    const tbody = document.getElementById("rasmGraduatedArchiveRows");
-    const status = document.getElementById("rasmGraduatedArchiveStatus");
-    if (status) status.textContent = "Searching every archive page…";
-    if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="padding:14px;text-align:center;color:#64748b;">Searching complete archive…</td></tr>';
-    try {
-      const matches = [];
-      const pageSize = 200;
-      let cursor = null;
-      while (true) {
-        if (sid !== window.rasmGetActiveGraduationSchool()) return;
-        const constraints = [orderByKey()];
-        if (cursor) constraints.push(startAfter(cursor));
-        constraints.push(limitToFirst(pageSize + 2));
-        const snap = await get(query(ref(db, `schools/${sid}/graduatedLearnersIndex`), ...constraints));
-        const rows = [];
-        if (snap.exists()) snap.forEach(child => { if (child.key !== "__meta") rows.push({key:String(child.key),value:child.val()||{}}); });
-        const hasMore = rows.length > pageSize;
-        for (const row of rows.slice(0,pageSize)) {
-          const item = {...row.value,id:String(row.value.sourceStudentId||row.value.id||row.key),sourceStudentId:String(row.value.sourceStudentId||row.value.id||row.key)};
-          const text = [item.name,item.admissionNo,item.lastGrade,item.classOf,item.graduationYear,item.id].join(" ").toLowerCase();
-          if ((!year || String(item.graduationYear||"") === year) && (!term || text.includes(term))) matches.push(item);
-        }
-        if (!hasMore || !rows.length) break;
-        cursor = rows[pageSize-1].key;
+    const sid=window.rasmGetActiveGraduationSchool(); const input=document.getElementById("rasmGraduatedSearch");
+    const term=String(input?.value||"").trim().toLowerCase(); const year=String(document.getElementById("rasmGraduatedYearFilter")?.value||"");
+    if(!term&&!year){const state=window.__rasmArchivePageState[sid];if(state)delete state.searchResults;window.rasmResetGraduatedArchivePage();window.rasmLoadGraduatedArchive(true);return;}
+    const tbody=document.getElementById("rasmGraduatedArchiveRows"),status=document.getElementById("rasmGraduatedArchiveStatus");
+    if(status)status.textContent="Searching the school-scoped archive indexes…";
+    if(tbody)tbody.innerHTML='<tr><td colspan="7" style="padding:14px;text-align:center;color:#64748b;">Searching archive indexes…</td></tr>';
+    try{
+      let candidateIds=null;
+      if(term){
+        const firstToken=term.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim().split(/\s+/)[0]||"";
+        if(firstToken.length<2)throw new Error("Enter at least two letters or digits to search the indexed archive.");
+        const prefix=firstToken.slice(0,2);
+        const snap=await get(query(ref(db,`schools/${sid}/graduatedLearnersSearch/${prefix}`),orderByKey(),limitToFirst(5001)));
+        const ids=[];if(snap.exists())snap.forEach(child=>ids.push(String(child.key)));
+        if(ids.length>5000)throw new Error("This search matches more than 5,000 learners. Add more characters to narrow the search.");
+        candidateIds=new Set(ids);
       }
-      const state = window.__rasmArchivePageState[sid] || {page:1,cursors:[null],hasMore:false,records:[]};
-      state.page = 1;
-      state.searchResults = matches;
-      state.records = matches.slice(0,Number(window.__rasmArchivePageSize||100));
-      state.hasMore = matches.length > Number(window.__rasmArchivePageSize||100);
-      window.__rasmArchivePageState[sid] = state;
-      window.__rasmGraduatedArchiveRecords = state.records;
-      window.rasmRenderGraduatedArchive();
-      if (status) status.textContent = `Complete archive search finished · ${matches.length} matching record(s) across all pages.`;
-    } catch (error) {
-      console.error("Complete archive search failed:",error);
-      if (status) status.textContent = `Archive search failed: ${String(error?.message||error).slice(0,160)}.`;
-    }
-  }, 300);
+      let ids=[];
+      if(year){
+        const yearSnap=await get(query(ref(db,`schools/${sid}/graduatedLearnersYears/${year}`),orderByKey(),limitToFirst(10001)));
+        if(yearSnap.exists())yearSnap.forEach(child=>ids.push(String(child.key)));
+        if(ids.length>10000)throw new Error("This graduation year contains more than 10,000 learners. Narrow the search term.");
+        if(candidateIds)ids=ids.filter(id=>candidateIds.has(id));
+      }else if(candidateIds)ids=[...candidateIds];
+      else ids=[];
+      const matches=[]; const needle=term.normalize("NFKC").toLowerCase().trim();
+      for(let offset=0;offset<ids.length;offset+=100){
+        if(sid!==window.rasmGetActiveGraduationSchool())return;
+        const batch=ids.slice(offset,offset+100);
+        const rows=await Promise.all(batch.map(id=>get(ref(db,`schools/${sid}/graduatedLearnersIndex/${id}`))));
+        rows.forEach((snap,i)=>{if(!snap.exists())return;const value=snap.val()||{};const item={...value,id:String(value.sourceStudentId||value.id||batch[i]),sourceStudentId:String(value.sourceStudentId||value.id||batch[i])};const text=[item.name,item.admissionNo,item.lastGrade,item.classOf,item.graduationYear,item.id].join(" ").toLowerCase();if(!needle||text.includes(needle))matches.push(item);});
+      }
+      if(sid!==window.rasmGetActiveGraduationSchool())return;
+      const state=window.__rasmArchivePageState[sid]||{page:1,cursors:[null],hasMore:false,records:[]};state.page=1;state.searchResults=matches;state.records=matches.slice(0,Number(window.__rasmArchivePageSize||100));state.hasMore=matches.length>Number(window.__rasmArchivePageSize||100);window.__rasmArchivePageState[sid]=state;window.__rasmGraduatedArchiveRecords=state.records;window.rasmRenderGraduatedArchive();
+      if(status)status.textContent=`Indexed archive search complete · ${matches.length} match(es).`;
+    }catch(error){console.error("Indexed graduation archive search failed:",error);if(status)status.textContent=`Archive search failed: ${window.rasmGraduationErrorMessage(error,"Try a more specific search.")}`;}
+  },300);
 };
 
 window.rasmChangeGraduatedArchivePage = function (delta) {
@@ -64162,7 +64348,7 @@ window.rasmIndexLearnerHistoryRecord = async function (schoolId, learnerId, modu
   // indexes subsequent records, while a new learner remains uncertified until
   // the complete legacy source scan below succeeds.
   await update(ref(db,`schools/${sid}/learnerHistoryIndex/${lid}/__meta`),{
-    schemaVersion:2,
+    schemaVersion:3,
     [`${mod}LastRecordIndexedAt`]:Date.now(),
     updatedAt:Date.now()
   });
@@ -64240,7 +64426,7 @@ window.rasmViewGraduatedSchoolHistory = async function (studentId) {
     indexed = snap.exists() ? (snap.val()||{}) : {};
     // Old per-record `${module}Indexed` flags were written after a single
     // record and are not proof of full coverage. Require explicit audit status.
-    indexComplete = Number(indexed.__meta?.schemaVersion||0) >= 2 && indexed.__meta?.coverageStatus === "complete";
+    indexComplete = Number(indexed.__meta?.schemaVersion||0) >= 3 && indexed.__meta?.coverageStatus === "complete";
   } catch (error) { console.warn("History index read failed; scanning legacy sources:",error); }
   const results = Object.fromEntries(modules.map(module=>[module,[]]));
   modules.forEach(module => { const bucket=indexed[module]||{}; Object.entries(bucket).forEach(([key,value])=>{if(value && typeof value==="object")results[module].push({path:`learnerHistoryIndex/${id}/${module}/${key}`,data:value});}); });
@@ -64264,7 +64450,8 @@ window.rasmViewGraduatedSchoolHistory = async function (studentId) {
           if(!snap.exists())continue;
           const root=snap.val();
           const walk=(node,nodePath,depth=0)=>{
-            if(!node||typeof node!=="object"||depth>9)return;
+            if(!node||typeof node!=="object")return;
+            if(depth>9){depthLimitReached=true;return;}
             let matched=false;
             for(const [key,value] of Object.entries(node)){
               if(value && typeof value === "object")continue;
@@ -64289,13 +64476,15 @@ window.rasmViewGraduatedSchoolHistory = async function (studentId) {
     }
     // A learner's four-module coverage is certified only after every legacy
     // path was read successfully. Failed reads leave the index uncertified.
-    if (failed === 0 && sid === window.rasmGetActiveGraduationSchool() && verified.uid === auth.currentUser?.uid) {
+    if (failed === 0 && !depthLimitReached && sid === window.rasmGetActiveGraduationSchool() && verified.uid === auth.currentUser?.uid) {
       const coverageUpdates = {};
       for (const group of groups) coverageUpdates[`${group.module}Complete`] = true;
-      coverageUpdates.schemaVersion = 2;
+      coverageUpdates.schemaVersion = 3;
       coverageUpdates.coverageStatus = "complete";
       coverageUpdates.coverageVerifiedAt = Date.now();
       await update(ref(db,`schools/${sid}/learnerHistoryIndex/${id}/__meta`),coverageUpdates);
+    } else if (depthLimitReached && sid === window.rasmGetActiveGraduationSchool() && verified.uid === auth.currentUser?.uid) {
+      await update(ref(db,`schools/${sid}/learnerHistoryIndex/${id}/__meta`),{schemaVersion:3,coverageStatus:"partial",coverageReason:"legacy_scan_depth_limit",coverageCheckedAt:Date.now()});
     }
   }
   if (sid !== window.rasmGetActiveGraduationSchool() || verified.uid !== auth.currentUser?.uid) return;
@@ -64338,6 +64527,7 @@ window.rasmGraduateSelectedLearners = async function () {
     if(sid!==window.rasmGetActiveGraduationSchool()||verified.uid!==auth.currentUser?.uid)throw new Error("School session changed. Please sign in again.");
     const operationId = crypto?.randomUUID ? crypto.randomUUID() : `grad-${verified.uid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     window.__rasmGraduationOperation = {id:operationId,schoolId:sid,uid:verified.uid,startedAt:Date.now()};
+    await window.rasmWriteGraduationOperation(sid,operationId,{status:"running",startedAt:Date.now(),actorUid:verified.uid,selectedCount:eligibleIds.length,selectedLearnerIds:eligibleIds,graduationYear:year,classOf,committedCount:0,failedCount:0,summary:"Graduation operation started."});
     // Acquire leases in bounded parallel groups to avoid serial round trips.
     // The lease remains per learner and the transaction still enforces ownership.
     for (let offset=0; offset<eligibleIds.length; offset+=50) {
@@ -64365,31 +64555,36 @@ window.rasmGraduateSelectedLearners = async function () {
       if (renewalPromise) return renewalPromise;
       renewalPromise = (async () => {
         if (sid !== window.rasmGetActiveGraduationSchool() || auth.currentUser?.uid !== verified.uid) throw new Error("Administrator session changed; graduation was stopped.");
-        for (const lock of acquiredLocks) {
-          const renewed = await runTransaction(lock.ref, current => {
-            if (current?.operationId !== operationId || current?.uid !== verified.uid || current?.status !== "processing") return;
-            return {...current, leaseUntil:Date.now()+120000};
-          });
-          if (!renewed.committed || renewed.snapshot?.val()?.operationId !== operationId) throw new Error(`Graduation lock ownership was lost for learner ${lock.id}.`);
+        for(let offset=0;offset<acquiredLocks.length;offset+=50){
+          const group=acquiredLocks.slice(offset,offset+50);
+          const results=await Promise.all(group.map(async lock=>({lock,renewed:await runTransaction(lock.ref,current=>{
+            if(current?.operationId!==operationId||current?.uid!==verified.uid||current?.status!=="processing")return;
+            return {...current,leaseUntil:Date.now()+120000};
+          })})));
+          for(const {lock,renewed} of results)if(!renewed.committed||renewed.snapshot?.val()?.operationId!==operationId)throw new Error(`Graduation lock ownership was lost for learner ${lock.id}.`);
         }
       })().finally(() => { renewalPromise = null; });
       return renewalPromise;
     };
     leaseTimer=setInterval(()=>renew().catch(error=>{console.error("Graduation lease renewal failed:",error);window.__rasmGraduationLeaseError=error;if(leaseTimer)clearInterval(leaseTimer);}),30000);
     const snapshots=[];
-    for(const id of eligibleIds){
+    for(let offset=0;offset<eligibleIds.length;offset+=50){
       if(window.__rasmGraduationLeaseError)throw window.__rasmGraduationLeaseError;
-      const snap=await get(ref(db,`schools/${sid}/students/${id}`));
-      if(!snap.exists())throw new Error(`Learner ${id} no longer exists. Nothing was archived.`);
-      const current=snap.val()||{};
-      if(window.rasmIsGraduatedLearner(current))throw new Error(`Learner ${id} has already been graduated. No learners were archived.`);
-      snapshots.push({id,current});
+      const group=eligibleIds.slice(offset,offset+50);
+      const groupSnaps=await Promise.all(group.map(id=>get(ref(db,`schools/${sid}/students/${id}`))));
+      for(let i=0;i<group.length;i++){
+        const id=group[i],snap=groupSnaps[i];
+        if(!snap.exists())throw new Error(`Learner ${id} no longer exists. Nothing was archived.`);
+        const current=snap.val()||{};
+        if(window.rasmIsGraduatedLearner(current))throw new Error(`Learner ${id} has already been graduated. No learners were archived.`);
+        snapshots.push({id,current});
+      }
     }
     const archivedAt=Date.now();
     // Commit bounded batches. Each batch is verified from Firebase before the
     // next batch starts; a failure reports a partial operation rather than a
     // false all-or-nothing success claim.
-    const batchSize = 100;
+    const batchSize = 25;
     let committedCount = 0;
     for (let offset=0; offset<snapshots.length; offset+=batchSize) {
       if (window.__rasmGraduationLeaseError) throw window.__rasmGraduationLeaseError;
@@ -64405,7 +64600,9 @@ window.rasmGraduateSelectedLearners = async function () {
         batchUpdates[`schools/${sid}/students/${id}/classOf`]=classOf;
         batchUpdates[`schools/${sid}/students/${id}/graduatedAt`]=archivedAt;
         batchUpdates[`schools/${sid}/graduatedLearners/${year}/${id}`]=record;
-        batchUpdates[`schools/${sid}/graduatedLearnersIndex/${id}`]={id,sourceStudentId:id,name:String(current.name||current.studentName||current.fullName||current.learnerName||""),admissionNo:String(current.admissionNo||current.admissionNumber||current.adm||current.admNo||""),lastGrade:record.lastGrade,graduationYear:year,classOf,archivedAt,graduated:true,sourceStudentPath:record.sourceStudentPath,archiveVersion:2};
+        const indexRecord={id,sourceStudentId:id,name:String(current.name||current.studentName||current.fullName||current.learnerName||""),admissionNo:String(current.admissionNo||current.admissionNumber||current.adm||current.admNo||""),lastGrade:record.lastGrade,graduationYear:year,classOf,archivedAt,graduated:true,sourceStudentPath:record.sourceStudentPath,archiveVersion:2};
+        batchUpdates[`schools/${sid}/graduatedLearnersIndex/${id}`]=indexRecord;
+        Object.assign(batchUpdates,window.rasmBuildGraduationIndexUpdates(sid,indexRecord));
       }
       await update(ref(db),batchUpdates);
       const checks = await Promise.all(batchSnapshots.map(async ({id}) => {
@@ -64417,6 +64614,7 @@ window.rasmGraduateSelectedLearners = async function () {
       const failedIds=batchSnapshots.filter((_,i)=>!checks[i]).map(item=>item.id);
       if (failedIds.length) throw new Error(`Post-write verification failed for ${failedIds.length} learner(s): ${failedIds.slice(0,8).join(", ")}. Some earlier batches may already be committed; refresh the archive before retrying.`);
       committedCount += batchSnapshots.length;
+      await window.rasmWriteGraduationOperation(sid,operationId,{status:"running",committedCount,lastCommittedBatch:Math.floor(offset/batchSize)+1,lastCommittedAt:Date.now(),summary:`Verified ${committedCount} of ${snapshots.length} learners.`});
     }
     if (committedCount !== snapshots.length) throw new Error("Graduation verification did not cover every selected learner.");
     const changed=new Map(snapshots.map(({id,current})=>[id,{...current,graduated:true,graduationStatus:"graduated",graduationYear:year,classOf,graduatedAt:archivedAt}]));
@@ -64426,10 +64624,14 @@ window.rasmGraduateSelectedLearners = async function () {
     try{sessionStorage.removeItem(window.__rasmGraduatedArchiveCacheKey(sid));}catch(_){}
     if(typeof applyStudentFilters==="function")applyStudentFilters();
     if(typeof updateDashboardFromStudents==="function")updateDashboardFromStudents();
+    await window.rasmWriteGraduationOperation(sid,operationId,{status:"completed",committedCount,completedAt:Date.now(),summary:`Successfully archived ${committedCount} learner(s).`});
     if(window.Swal)await Swal.fire({icon:"success",title:"Learners archived",text:`${snapshots.length} learner(s) archived successfully as Class of ${classOf} (${year}). Original student records and linked records remain intact.`});
     window.rasmToggleGraduatedArchive(true);
   } catch(error){
     console.error("Graduation operation failed:",error);
+    if(window.__rasmGraduationOperation?.id&&verified?.schoolId){
+      try{await window.rasmWriteGraduationOperation(verified.schoolId,window.__rasmGraduationOperation.id,{status:"recovery_required",failedAt:Date.now(),error:String(error?.message||error).slice(0,500),summary:"Operation interrupted or failed. Reconcile committed learner records before retrying."});}catch(logError){console.error("Could not persist graduation failure ledger:",logError);}
+    }
     const userMessage=window.rasmGraduationErrorMessage(error,"Graduation not completed. Refresh the archive to confirm the database state before retrying.");
     if(window.Swal)await Swal.fire({icon:"error",title:"Graduation not completed",text:userMessage});
     else alert(userMessage);
