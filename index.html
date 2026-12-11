@@ -10079,6 +10079,27 @@ function toggleStudentRegistrationForm(){
 >
     🔀 Assign to New Grade
 </button>
+    <!-- LEARNER REGISTRATION LIST ACTIONS -->
+    <button type="button" onclick="rasmGraduateSelectedLearners()"
+      style="padding:10px 14px;border-radius:8px;background:#047857;color:#fff;border:0;font-weight:700;cursor:pointer;">
+      🎓 Graduate Selected
+    </button>
+    <button type="button" onclick="rasmToggleGraduatedArchive()"
+      style="padding:10px 14px;border-radius:8px;background:#475569;color:#fff;border:0;font-weight:700;cursor:pointer;">
+      🗄️ Graduated Learners Archive
+    </button>
+    <button type="button" onclick="generateParentList()" class="primary"
+      style="padding:10px 14px;border-radius:8px;cursor:pointer;">
+      👨‍👩‍👧 Parent List
+    </button>
+    <button type="button" onclick="generateClassList()" class="primary"
+      style="padding:10px 14px;border-radius:8px;cursor:pointer;">
+      📋 Class List
+    </button>
+    <button type="button" onclick="generateStationeryList()" class="primary"
+      style="padding:10px 14px;border-radius:8px;background:#15803d;color:#fff;cursor:pointer;">
+      ✏️ Generate Stationery List
+    </button>
   </div>
 
 
@@ -10092,55 +10113,6 @@ function toggleStudentRegistrationForm(){
       align-items:center;
     "
   >
-
-    <!-- GRADUATION AND ARCHIVE CONTROLS -->
-    <button type="button" onclick="rasmGraduateSelectedLearners()"
-      style="padding:9px 13px;border-radius:8px;font-size:13px;background:#047857;color:#fff;border:0;font-weight:800;cursor:pointer;">
-      🎓 Graduate Selected
-    </button>
-    <button type="button" onclick="rasmToggleGraduatedArchive()"
-      style="padding:9px 13px;border-radius:8px;font-size:13px;background:#475569;color:#fff;border:0;font-weight:800;cursor:pointer;">
-      🗄️ Graduated Learners Archive
-    </button>
-
-    <!-- PARENT LIST -->
-    <button
-      onclick="generateParentList()"
-      class="primary"
-      style="
-        padding:9px 13px;
-        border-radius:8px;
-        font-size:13px;
-      "
-    >
-      👨‍👩‍👧 Parent List
-    </button>
-
-
-    <!-- CLASS LIST -->
-    <button
-      onclick="generateClassList()"
-      class="primary"
-      style="
-        padding:9px 13px;
-        border-radius:8px;
-        font-size:13px;
-      "
-    >
-      📋 Class List
-    </button>
-
-
-    <!-- STATIONERY LIST: immediately after Class List -->
-    <button
-      type="button"
-      onclick="generateStationeryList()"
-      class="primary"
-      style="padding:9px 13px;border-radius:8px;font-size:13px;background:#15803d;"
-    >
-      ✏️ Generate Stationery List
-    </button>
-
 
     <!-- ================= LEARNER NAME SEARCH ================= -->
     <input
@@ -10263,11 +10235,11 @@ function toggleStudentRegistrationForm(){
     <button type="button" onclick="rasmToggleGraduatedArchive(false)" style="border:0;border-radius:7px;padding:8px 12px;background:#e2e8f0;color:#334155;font-weight:700;cursor:pointer;">Close</button>
   </div>
   <div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;">
-    <select id="rasmGraduatedYearFilter" onchange="rasmRenderGraduatedArchive()" style="padding:9px;border:1px solid #cbd5e1;border-radius:7px;min-width:150px;">
+    <select id="rasmGraduatedYearFilter" onchange="rasmSearchGraduatedArchive()" style="padding:9px;border:1px solid #cbd5e1;border-radius:7px;min-width:150px;">
       <option value="">All graduation years</option>
     </select>
-    <input id="rasmGraduatedSearch" type="search" oninput="rasmRenderGraduatedArchive()" placeholder="Search name, admission or class…" style="padding:9px;border:1px solid #cbd5e1;border-radius:7px;min-width:220px;flex:1;">
-    <button type="button" onclick="rasmLoadGraduatedArchive()" style="padding:9px 13px;border:0;border-radius:7px;background:#1d4ed8;color:#fff;font-weight:700;cursor:pointer;">↻ Refresh archive</button>
+    <input id="rasmGraduatedSearch" type="search" oninput="rasmSearchGraduatedArchive()" placeholder="Search name, admission or class…" style="padding:9px;border:1px solid #cbd5e1;border-radius:7px;min-width:220px;flex:1;">
+    <button type="button" onclick="rasmSearchGraduatedArchive()" style="padding:9px 13px;border:0;border-radius:7px;background:#1d4ed8;color:#fff;font-weight:700;cursor:pointer;">↻ Refresh archive</button>
   </div>
   <div id="rasmGraduatedArchiveStatus" role="status" style="font-size:12px;color:#475569;margin:6px 0;">Open the archive to load saved graduates.</div>
   <div style="overflow:auto;max-height:420px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;">
@@ -10275,6 +10247,11 @@ function toggleStudentRegistrationForm(){
       <thead><tr style="background:#e2e8f0;text-align:left;"><th style="padding:9px;">Learner</th><th style="padding:9px;">Admission No.</th><th style="padding:9px;">Last Grade</th><th style="padding:9px;">Graduated</th><th style="padding:9px;">Class of</th><th style="padding:9px;">Archived on</th><th style="padding:9px;">Records</th></tr></thead>
       <tbody id="rasmGraduatedArchiveRows"><tr><td colspan="7" style="padding:14px;text-align:center;color:#64748b;">Archive not loaded.</td></tr></tbody>
     </table>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;">
+    <button type="button" onclick="rasmChangeGraduatedArchivePage(-1)" style="padding:7px 11px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;">← Previous</button>
+    <span id="rasmGraduatedArchivePageStatus" style="font-size:12px;color:#475569;">Page 1</span>
+    <button type="button" onclick="rasmChangeGraduatedArchivePage(1)" style="padding:7px 11px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;">Next →</button>
   </div>
 </div>
 
@@ -18755,6 +18732,9 @@ import {
   onChildRemoved as firebaseSdkOnChildRemoved,
   query,
   orderByChild,
+  orderByKey,
+  startAfter,
+  limitToFirst,
   equalTo,
   limitToLast,
   get as firebaseSdkGet,
@@ -19277,7 +19257,7 @@ window.rasmGet = firebaseGet;
     const tracker = window.__RASM_WRITE_TRACKER; tracker?.begin("set");
     let outcome = "success";
     try {
-      try { return await firebaseSet(firebaseRef, value); }
+      try { const result = await firebaseSet(firebaseRef, value); if (typeof window.rasmAutoIndexModuleWrite === "function") queueMicrotask(() => window.rasmAutoIndexModuleWrite(firebaseRef, "set").catch(err => console.warn("Automatic learner history indexing skipped:", err))); return result; }
       catch (err) {
         if (isTransientNetworkError(err) && await queueWrite("set", firebaseRef, value)) { outcome = "queued"; return { __rasmQueued:true }; }
         outcome = "error"; throw err;
@@ -19290,7 +19270,7 @@ window.rasmGet = firebaseGet;
     const tracker = window.__RASM_WRITE_TRACKER; tracker?.begin("update");
     let outcome = "success";
     try {
-      try { return await firebaseUpdate(firebaseRef, value); }
+      try { const result = await firebaseUpdate(firebaseRef, value); if (typeof window.rasmAutoIndexMultiLocationUpdate === "function") queueMicrotask(() => window.rasmAutoIndexMultiLocationUpdate(firebaseRef, value).catch(err => console.warn("Automatic learner history indexing skipped:", err))); else if (typeof window.rasmAutoIndexModuleWrite === "function") queueMicrotask(() => window.rasmAutoIndexModuleWrite(firebaseRef, "update").catch(err => console.warn("Automatic learner history indexing skipped:", err))); return result; }
       catch (err) {
         if (isTransientNetworkError(err) && await queueWrite("update", firebaseRef, value)) { outcome = "queued"; return { __rasmQueued:true }; }
         outcome = "error"; throw err;
@@ -19303,7 +19283,10 @@ window.rasmGet = firebaseGet;
     const tracker = window.__RASM_WRITE_TRACKER; tracker?.begin("remove");
     let outcome = "success";
     try {
-      try { return await firebaseRemove(firebaseRef); }
+      try {
+        if (typeof window.rasmAutoRemoveModuleHistoryRecord === "function") await window.rasmAutoRemoveModuleHistoryRecord(firebaseRef);
+        return await firebaseRemove(firebaseRef);
+      }
       catch (err) {
         if (isTransientNetworkError(err) && await queueWrite("remove", firebaseRef, null)) { outcome = "queued"; return { __rasmQueued:true }; }
         outcome = "error"; throw err;
@@ -20448,6 +20431,17 @@ window.logout = async function () {
     // =========================
     window.schoolId = null;
     window.currentUser = null;
+    // Graduation archive data is school-scoped and may contain learner PII.
+    // Clear this browser session's archive cache on logout.
+    try {
+      Object.keys(sessionStorage).filter(key => key.startsWith("rasm360_graduated_archive_v3_")).forEach(key => sessionStorage.removeItem(key));
+    } catch (_) {}
+    window.__rasmGraduatedArchiveRecords = [];
+    window.__rasmArchiveDisplayedSchoolId = "";
+    const archiveRows = document.getElementById("rasmGraduatedArchiveRows");
+    if (archiveRows) archiveRows.innerHTML = '<tr><td colspan="7" style="padding:14px;text-align:center;color:#64748b;">Archive not loaded.</td></tr>';
+    window.__rasmArchiveSchoolState = Object.create(null);
+    window.__rasmArchivePageBySchool = Object.create(null);
 
     window.allStudents = [];
     window.allLoadedLearners = [];
@@ -63671,31 +63665,24 @@ batch.forEach((data, index) => {
 }
 
 window.updateStudentField = async function(studentId, field, value) {
-
-    try {
-
-        rasmBackgroundUpdate(
-            schoolRef(`students/${studentId}`),
-            {
-                [field]: value.trim(),
-                updatedAt: Date.now()
-            }
-        );
-
-        console.log(`${field} updated`);
-
-    } catch (err) {
-
-        console.error(err);
-
-        Swal.fire(
-            "Error",
-            "Unable to save changes.",
-            "error"
-        );
-
-    }
-
+  const id = String(studentId || "").trim();
+  const allowedFields = new Set(["parentPhone", "birthCert", "admissionNo"]);
+  if (!id || /[.#$\[\]/]/.test(id) || !allowedFields.has(String(field))) {
+    throw new Error("Invalid learner field update.");
+  }
+  try {
+    // Await the actual Firebase write: the background helper returns a Promise.
+    await window.rasmBackgroundUpdate(
+      schoolRef(`students/${id}`),
+      { [field]: String(value ?? "").trim(), updatedAt: Date.now() }
+    );
+    console.log(`${field} updated`);
+    return true;
+  } catch (err) {
+    console.error("Learner field update failed:", err);
+    if (window.Swal) await Swal.fire("Error", "Unable to save changes. Check your connection and permissions.", "error");
+    throw err;
+  }
 };
 
 /* =========================================================
@@ -63718,178 +63705,78 @@ window.rasmToggleGraduatedArchive = function (forceOpen) {
   if (open) window.rasmLoadGraduatedArchive();
 };
 
-window.rasmGraduateSelectedLearners = async function () {
-  const role = String(window.currentUserRole || window.userRole || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
-  if (!["admin", "superadmin", "schooladmin", "administrator"].includes(role)) {
-    if (window.Swal) await Swal.fire({icon:"warning",title:"Administrator access required",text:"Only an authorised school administrator can graduate learners."});
-    else alert("Only an authorised school administrator can graduate learners.");
-    return;
-  }
+window.__rasmGraduationBusy = window.__rasmGraduationBusy || false;
+window.__rasmArchiveSchoolState = window.__rasmArchiveSchoolState || Object.create(null);
+window.__rasmArchiveRefreshPromises = window.__rasmArchiveRefreshPromises || Object.create(null);
+window.__rasmArchivePageBySchool = window.__rasmArchivePageBySchool || Object.create(null);
 
-  const selectedIds = [...document.querySelectorAll("#learnersList .studentCheckbox:checked")]
-    .map(box => String(box.dataset.id || box.getAttribute("data-id") || "").trim())
-    .filter(Boolean);
-  const uniqueIds = [...new Set(selectedIds)];
-  if (!uniqueIds.length) {
-    if (window.Swal) await Swal.fire({icon:"info",title:"Select learners first",text:"Tick the learners you want to graduate in the Registered Learners table."});
-    else alert("Select at least one learner first.");
-    return;
-  }
-
-  const roster = Array.isArray(window.allStudents) ? window.allStudents : [];
-  const selected = uniqueIds.map(id => roster.find(item => String(item.id) === id)).filter(Boolean);
-  const alreadyGraduated = selected.filter(window.rasmIsGraduatedLearner);
-  const eligible = selected.filter(item => !window.rasmIsGraduatedLearner(item));
-  if (!eligible.length) {
-    if (window.Swal) await Swal.fire({icon:"info",title:"Already archived",text:"All selected learners are already marked as graduated."});
-    return;
-  }
-
-  const currentYear = new Date().getFullYear();
-  let graduationYear = String(currentYear);
-  let classOf = String(currentYear);
-  if (window.Swal) {
-    const result = await Swal.fire({
-      title:"Graduate selected learners",
-      html:`<div style="text-align:left;font-size:13px;color:#475569;margin-bottom:10px;">${eligible.length} learner(s) will be archived. Their original student records and linked school records will remain in place.</div>
-        <label for="rasmGradYear" style="display:block;text-align:left;font-weight:700;margin:8px 0 4px;">Year of graduation</label>
-        <input id="rasmGradYear" class="swal2-input" type="number" min="1900" max="2100" value="${currentYear}" style="width:80%;margin:0 auto;">
-        <label for="rasmGradClassOf" style="display:block;text-align:left;font-weight:700;margin:12px 0 4px;">Class of</label>
-        <input id="rasmGradClassOf" class="swal2-input" type="text" maxlength="40" value="${currentYear}" style="width:80%;margin:0 auto;">`,
-      icon:"question",showCancelButton:true,confirmButtonText:"Archive graduates",confirmButtonColor:"#047857",
-      preConfirm:() => {
-        const y=String(document.getElementById("rasmGradYear")?.value || "").trim();
-        const c=String(document.getElementById("rasmGradClassOf")?.value || "").trim();
-        if (!/^\d{4}$/.test(y) || Number(y)<1900 || Number(y)>2100) { Swal.showValidationMessage("Enter a valid graduation year."); return false; }
-        if (!c) { Swal.showValidationMessage("Enter the graduating class, for example 2026."); return false; }
-        return {year:y,classOf:c};
-      }
-    });
-    if (!result.isConfirmed || !result.value) return;
-    graduationYear=result.value.year;
-    classOf=result.value.classOf;
-  } else {
-    const answer=prompt("Enter graduation year (YYYY):",String(currentYear));
-    if (!answer) return;
-    if (!/^\d{4}$/.test(answer) || Number(answer)<1900 || Number(answer)>2100) { alert("Enter a valid four-digit year."); return; }
-    graduationYear=answer;
-    classOf=prompt("Enter class of (e.g. 2026):",answer) || answer;
-  }
-
-  const schoolId=String(window.schoolId || sessionStorage.getItem("schoolId") || localStorage.getItem("schoolId") || localStorage.getItem("currentSchoolId") || "").trim();
-  if (!schoolId) {
-    if (window.Swal) await Swal.fire({icon:"error",title:"School context missing",text:"Please sign in again before archiving learners."});
-    return;
-  }
-  const now=Date.now();
-  const updates={};
-  const archivedLearners=[];
-  eligible.forEach(student => {
-    const id=String(student.id || "").trim();
-    if (!id || /[.#$\[\]/]/.test(id)) return;
-    const original={...student};
-    const archiveRecord={
-      ...original,
-      id,
-      sourceStudentId:id,
-      sourceStudentPath:`schools/${schoolId}/students/${id}`,
-      graduated:true,
-      graduationStatus:"graduated",
-      graduationYear,
-      classOf,
-      lastGrade:String(student.grade || student.class || "").trim(),
-      archivedAt:now,
-      archiveVersion:1,
-      linkedRecordsPreserved:true
-    };
-    updates[`schools/${schoolId}/students/${id}/graduated`]=true;
-    updates[`schools/${schoolId}/students/${id}/graduationStatus`]="graduated";
-    updates[`schools/${schoolId}/students/${id}/graduationYear`]=graduationYear;
-    updates[`schools/${schoolId}/students/${id}/classOf`]=classOf;
-    updates[`schools/${schoolId}/students/${id}/graduatedAt`]=now;
-    updates[`schools/${schoolId}/graduatedLearners/${graduationYear}/${id}`]=archiveRecord;
-    archivedLearners.push({id,archiveRecord});
-  });
-  if (!archivedLearners.length) {
-    if (window.Swal) await Swal.fire({icon:"error",title:"No valid learner IDs",text:"The selected learner records did not contain valid database IDs."});
-    return;
-  }
-
+/* Superseded legacy implementation removed; hardened implementation below is authoritative. */
+/* Superseded legacy implementation removed; hardened implementation below is authoritative. */
+/* Superseded legacy implementation removed; hardened implementation below is authoritative. */
+/* Superseded legacy implementation removed; hardened implementation below is authoritative. */
+/* =========================================================
+   GRADUATED LEARNER — READ-ONLY LIFETIME SCHOOL HISTORY
+   Reads existing module paths only. It does not move, rewrite or delete
+   module data, and it keeps the original learner ID as the primary key.
+========================================================= */
+/* Superseded legacy implementation removed; hardened implementation below is authoritative. */
+window.rasmAutoIndexMultiLocationUpdate = async function (firebaseRef, values) {
   try {
-    // One multi-location update prevents a half-written graduation batch.
-    await update(ref(db), updates);
-
-    const changedById=new Map(archivedLearners.map(item=>[item.id,item.archiveRecord]));
-    const nextRoster=roster.map(student => {
-      const archived=changedById.get(String(student.id));
-      return archived ? {...student,graduated:true,graduationStatus:"graduated",graduationYear,classOf,graduatedAt:now} : student;
-    });
-    allStudents=nextRoster;
-    window.allStudents=nextRoster;
-    if (typeof applyStudentFilters === "function") applyStudentFilters();
-    if (typeof updateDashboardFromStudents === "function") updateDashboardFromStudents();
-    if (window.Swal) await Swal.fire({icon:"success",title:"Learners archived",html:`<b>${archivedLearners.length}</b> learner(s) archived as <b>Class of ${String(classOf).replace(/[&<>"']/g," ")}</b> (${graduationYear}).<br><small>The original learner IDs and associated school records remain intact.</small>`});
-    window.rasmToggleGraduatedArchive(true);
-  } catch (error) {
-    console.error("Learner graduation archive failed:",error);
-    if (window.Swal) await Swal.fire({icon:"error",title:"Graduation was not completed",text:error?.message || "The database update failed. No success was reported; check permissions and connection, then retry."});
-    else alert("Graduation was not completed. Check the connection and permissions, then retry.");
-  }
-};
-
-window.rasmLoadGraduatedArchive = async function () {
-  const status=document.getElementById("rasmGraduatedArchiveStatus");
-  const tbody=document.getElementById("rasmGraduatedArchiveRows");
-  const yearSelect=document.getElementById("rasmGraduatedYearFilter");
-  if (!tbody) return;
-  const schoolId=String(window.schoolId || sessionStorage.getItem("schoolId") || localStorage.getItem("schoolId") || localStorage.getItem("currentSchoolId") || "").trim();
-  if (!schoolId) { if(status)status.textContent="School context missing. Please sign in again."; return; }
-  if(status)status.textContent="Loading graduated learners…";
-  tbody.innerHTML='<tr><td colspan="7" style="padding:14px;text-align:center;">Loading archive…</td></tr>';
-  try {
-    const snap=await get(schoolRef("graduatedLearners"));
-    const records=[];
-    const years=[];
-    if(snap.exists()) snap.forEach(yearNode=>{
-      const year=String(yearNode.key || ""); years.push(year);
-      yearNode.forEach(child=>{
-        const value=child.val() || {};
-        records.push({...value,id:String(value.sourceStudentId || child.key),graduationYear:String(value.graduationYear || year)});
-      });
-    });
-    years.sort((a,b)=>b.localeCompare(a));
-    const prior=yearSelect?.value || "";
-    if(yearSelect){
-      yearSelect.innerHTML='<option value="">All graduation years</option>'+years.map(y=>`<option value="${String(y).replace(/[^0-9]/g,"")}">${String(y).replace(/[^0-9]/g,"")}</option>`).join("");
-      if(years.includes(prior))yearSelect.value=prior;
+    const baseUrl = new URL(String(firebaseRef?.toString?.() || ""));
+    const basePath = decodeURIComponent(baseUrl.pathname.replace(/^\//, "")).replace(/\.json$/, "").replace(/\/$/, "");
+    const recordPaths = new Set();
+    for (const key of Object.keys(values || {})) {
+      const fullPath = [basePath,key].filter(Boolean).join("/");
+      const parts = fullPath.split("/").filter(Boolean);
+      const aliases = new Set(["transport","library","libraryBorrowings","ict","ictManagement","hostel","hostelAllocations","hostelAttendance","hostelFees","hostelMovements","hostelInventory","hostelIncidents"]);
+      const moduleIndex = parts.findIndex(part=>aliases.has(part));
+      if (moduleIndex < 0) continue;
+      let recordIndex;
+      if (parts[0] === "schools") {
+        recordIndex = moduleIndex + 1;
+        if (parts[moduleIndex] === "ictManagement" && ["equipmentBorrowings","equipment"].includes(parts[moduleIndex+1])) recordIndex = moduleIndex + 2;
+      } else recordIndex = moduleIndex + 2;
+      if (parts.length <= recordIndex) continue;
+      recordPaths.add(parts.slice(0,recordIndex+1).join("/"));
     }
-    window.__rasmGraduatedArchiveRecords=records;
-    window.rasmRenderGraduatedArchive();
-    if(status)status.textContent=`${records.length} graduated learner record(s) loaded across ${years.length} graduation year(s).`;
-  } catch(error){
-    console.error("Could not load graduated learner archive:",error);
-    tbody.innerHTML='<tr><td colspan="7" style="padding:14px;text-align:center;color:#b91c1c;">Archive could not be loaded. Check your connection and school permissions.</td></tr>';
-    if(status)status.textContent="Archive load failed. No records have been changed.";
-  }
+    for (const path of recordPaths) await window.rasmAutoIndexModuleWrite(ref(db,path),"update");
+  } catch(error) { console.warn("Multi-location learner history indexing skipped:",error); }
 };
 
-window.rasmRenderGraduatedArchive = function () {
-  const tbody=document.getElementById("rasmGraduatedArchiveRows");
-  if(!tbody)return;
-  const all=Array.isArray(window.__rasmGraduatedArchiveRecords)?window.__rasmGraduatedArchiveRecords:[];
-  const year=String(document.getElementById("rasmGraduatedYearFilter")?.value || "");
-  const q=String(document.getElementById("rasmGraduatedSearch")?.value || "").trim().toLowerCase();
-  const rows=all.filter(item=>(!year || String(item.graduationYear)===year) && (!q || [item.name,item.admissionNo,item.adm,item.grade,item.class,item.classOf,item.assessmentNumber].join(" ").toLowerCase().includes(q)))
-    .sort((a,b)=>String(b.graduationYear).localeCompare(String(a.graduationYear)) || String(a.name||"").localeCompare(String(b.name||"")));
-  if(!rows.length){tbody.innerHTML='<tr><td colspan="7" style="padding:14px;text-align:center;color:#64748b;">No archived graduates match this filter.</td></tr>';return;}
-  const esc=value=>String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
-  tbody.innerHTML=rows.map(item=>{
-    const id=String(item.id || item.sourceStudentId || "");
-    const date=item.archivedAt ? new Date(Number(item.archivedAt)).toLocaleDateString() : "—";
-    return `<tr style="border-top:1px solid #e2e8f0;"><td style="padding:9px;font-weight:700;">${esc(item.name || "Unnamed learner")}</td><td style="padding:9px;">${esc(item.admissionNo || item.adm || "—")}</td><td style="padding:9px;">${esc(item.lastGrade || item.grade || item.class || "—")}</td><td style="padding:9px;">${esc(item.graduationYear || "—")}</td><td style="padding:9px;">${esc(item.classOf || "—")}</td><td style="padding:9px;">${esc(date)}</td><td style="padding:9px;white-space:nowrap;"><button type="button" onclick="rasmOpenGraduatedLearner('${esc(id)}')" style="padding:7px 9px;border:0;border-radius:6px;background:#1d4ed8;color:#fff;font-weight:700;cursor:pointer;">View learner</button></td></tr>`;
-  }).join("");
+window.rasmAutoRemoveModuleHistoryRecord = async function (firebaseRef) {
+  try {
+    const url = new URL(String(firebaseRef?.toString?.() || ""));
+    const path = decodeURIComponent(url.pathname.replace(/^\//, "")).replace(/\.json$/, "");
+    const parts = path.split("/").filter(Boolean);
+    const aliases = {transport:"Transport",library:"Library",libraryBorrowings:"Library",ict:"ICT",ictManagement:"ICT",hostel:"Hostel",hostelAllocations:"Hostel",hostelAttendance:"Hostel",hostelFees:"Hostel",hostelMovements:"Hostel",hostelInventory:"Hostel",hostelIncidents:"Hostel"};
+    const moduleName = parts.map(part=>aliases[part]).find(Boolean);
+    const sid = parts[0] === "schools" ? parts[1] : (parts.length > 1 ? parts[1] : "");
+    const recordId = parts[parts.length-1];
+    if (!sid || sid !== window.rasmGetActiveGraduationSchool() || !moduleName || !recordId || !auth.currentUser?.uid) return;
+    const snap = await get(ref(db,path));
+    if (!snap.exists()) return;
+    const learnerFields = new Set(["learnerid","studentid","borrowerid","borrowid","learnerkey","studentkey","recipientid","assignedlearnerid","assignedtoid","personid","memberid"]);
+    const updates={};
+    const walk = (node,nodeKey,depth=0) => {
+      if (!node || typeof node !== "object" || depth > 8) return;
+      let learnerId="";
+      for (const [key,value] of Object.entries(node)) {
+        const normalized=key.toLowerCase().replace(/[^a-z0-9]/g,"");
+        if (learnerFields.has(normalized) && (typeof value === "string" || typeof value === "number")) { learnerId=String(value).trim(); break; }
+      }
+      if (learnerId && nodeKey && !/[.#$\[\]/]/.test(learnerId) && !/[.#$\[\]/]/.test(nodeKey)) {
+        updates[`schools/${sid}/learnerHistoryIndex/${learnerId}/${moduleName}/${nodeKey}`]=null;
+        return;
+      }
+      if (Array.isArray(node)) node.forEach((value,index)=>walk(value,String(index),depth+1));
+      else Object.entries(node).forEach(([key,value])=>walk(value,key,depth+1));
+    };
+    walk(snap.val(),recordId);
+    if (Object.keys(updates).length) await update(ref(db),updates);
+  } catch(error) { console.warn("Could not remove deleted module record from learner history index:",error); }
 };
 
+/* Superseded legacy implementation removed; hardened implementation below is authoritative. */
 window.rasmOpenGraduatedLearner = function (studentId) {
   const id=String(studentId || "");
   const roster=Array.isArray(window.allStudents)?window.allStudents:[];
@@ -63898,7 +63785,663 @@ window.rasmOpenGraduatedLearner = function (studentId) {
     window.showLearnerDetails(id);
     return;
   }
-  if(window.Swal) Swal.fire({icon:"warning",title:"Original learner record not loaded",text:"The archive entry exists, but the original learner record is not in the current roster. Refresh the learner register and try again."});
+  const archived=(Array.isArray(window.__rasmGraduatedArchiveRecords)?window.__rasmGraduatedArchiveRecords:[]).find(item=>String(item.id||item.sourceStudentId||"")===id);
+  if(archived && window.Swal) {
+    const esc=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    const rows=Object.entries(archived).filter(([k,v])=>v!==null&&typeof v!=="object"&&v!=="").map(([k,v])=>`<tr><th style="text-align:left;padding:6px;border-bottom:1px solid #e2e8f0;">${esc(k)}</th><td style="padding:6px;border-bottom:1px solid #e2e8f0;">${esc(v)}</td></tr>`).join("");
+    Swal.fire({title:"Archived learner details",html:`<div style="max-height:65vh;overflow:auto;text-align:left;"><table style="width:100%;border-collapse:collapse;font-size:13px;">${rows}</table></div>`,width:"850px",confirmButtonText:"Close"});
+  } else if(window.Swal) Swal.fire({icon:"warning",title:"Original learner record not loaded",text:"No archived learner snapshot is available. Refresh the archive and try again."});
+};
+
+
+/* =========================================================
+   RASM 360 GRADUATION HARDENING — STAGES 1–3
+   Keeps original learner nodes and module records in place.
+   The Firebase Realtime Database rules remain the final security boundary.
+========================================================= */
+window.__rasmGraduationOperation = window.__rasmGraduationOperation || null;
+window.__rasmArchivePageState = window.__rasmArchivePageState || Object.create(null);
+window.__rasmArchivePageSize = 100;
+window.__rasmArchiveCacheTTL = 10 * 60 * 1000;
+
+window.rasmGetActiveGraduationSchool = function () {
+  return String(window.schoolId || sessionStorage.getItem("schoolId") || "").trim();
+};
+
+window.rasmVerifyGraduationAdmin = async function (schoolId) {
+  const sid = String(schoolId || "").trim();
+  const user = auth && auth.currentUser;
+  if (!user?.uid || !sid) throw new Error("Your authenticated school session is missing. Please sign in again.");
+  const profileSnap = await get(ref(db, `users/${user.uid}`));
+  if (!profileSnap.exists()) throw new Error("Your Firebase user profile could not be verified.");
+  const profile = profileSnap.val() || {};
+  const role = String(profile.role || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
+  const profileSchool = String(profile.schoolId || profile.schoolID || profile.school_id || "").trim();
+  const allowed = ["admin", "superadmin", "schooladmin", "administrator"].includes(role);
+  if (!allowed || (role !== "superadmin" && profileSchool !== sid)) {
+    throw new Error("Your Firebase profile does not authorize administrator access to this school.");
+  }
+  return { uid:user.uid, role, schoolId:sid };
+};
+
+window.rasmGraduationErrorMessage = function (error, fallback) {
+  const message = String(error?.message || error || "").trim();
+  if (!message) return fallback || "The graduation/archive operation could not be completed. Please retry.";
+  if (/permission_denied|permission denied|unauthorized|not authorized/i.test(message)) return "Firebase denied this operation. Check the administrator role and school-scoped database rules.";
+  if (/network|offline|disconnected|unavailable|timeout/i.test(message)) return "The database connection was interrupted. Refresh the archive to confirm which changes were saved before retrying.";
+  return message.slice(0,300);
+};
+
+window.__rasmGraduatedArchiveCacheKey = function (schoolId) {
+  return "rasm360_graduated_archive_v3_" + encodeURIComponent(String(schoolId || ""));
+};
+window.__rasmSaveGraduatedArchiveCache = function (schoolId, records, cursorState) {
+  try {
+    sessionStorage.setItem(window.__rasmGraduatedArchiveCacheKey(schoolId), JSON.stringify({
+      savedAt:Date.now(), records:Array.isArray(records) ? records : [], cursorState:cursorState || null
+    }));
+    return true;
+  } catch (error) { console.warn("Graduation archive session cache unavailable:", error); return false; }
+};
+window.__rasmReadGraduatedArchiveCache = function (schoolId) {
+  try {
+    const parsed = JSON.parse(sessionStorage.getItem(window.__rasmGraduatedArchiveCacheKey(schoolId)) || "null");
+    if (!parsed || !Array.isArray(parsed.records) || Date.now() - Number(parsed.savedAt || 0) > window.__rasmArchiveCacheTTL) return null;
+    return parsed;
+  } catch (_) { return null; }
+};
+
+window.rasmResetGraduatedArchivePage = function () {
+  const sid = window.rasmGetActiveGraduationSchool();
+  window.__rasmArchivePageState[sid] = {page:1,cursors:[null],hasMore:false,records:[]};
+};
+
+window.rasmRenderGraduatedArchive = function () {
+  const tbody = document.getElementById("rasmGraduatedArchiveRows");
+  if (!tbody) return;
+  const sid = window.rasmGetActiveGraduationSchool();
+  const state = window.__rasmArchivePageState[sid] || {page:1,cursors:[null],hasMore:false,records:[]};
+  const pageSize = Number(window.__rasmArchivePageSize || 100);
+  const source = Array.isArray(state.searchResults) ? state.searchResults : (Array.isArray(state.records) ? state.records : []);
+  const all = Array.isArray(state.searchResults) ? source.slice(((Number(state.page)||1)-1)*pageSize,(Number(state.page)||1)*pageSize) : source;
+  const year = String(document.getElementById("rasmGraduatedYearFilter")?.value || "");
+  const search = String(document.getElementById("rasmGraduatedSearch")?.value || "").trim().toLowerCase();
+  const rows = Array.isArray(state.searchResults) ? all : all.filter(item => (!year || String(item.graduationYear || "") === year) && (!search || [item.name,item.admissionNo,item.lastGrade,item.classOf].join(" ").toLowerCase().includes(search)));
+  const esc = value => String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="padding:14px;text-align:center;color:#64748b;">No archived graduates match this page/filter.</td></tr>';
+  } else {
+    tbody.innerHTML = rows.map(item => {
+      const id = String(item.id || item.sourceStudentId || "");
+      const date = item.archivedAt ? new Date(Number(item.archivedAt)).toLocaleDateString() : "—";
+      return `<tr style="border-top:1px solid #e2e8f0;"><td style="padding:9px;font-weight:700;">${esc(item.name || "Unnamed learner")}</td><td style="padding:9px;">${esc(item.admissionNo || "—")}</td><td style="padding:9px;">${esc(item.lastGrade || "—")}</td><td style="padding:9px;">${esc(item.graduationYear || "—")}</td><td style="padding:9px;">${esc(item.classOf || "—")}</td><td style="padding:9px;">${esc(date)}</td><td style="padding:9px;white-space:nowrap;"><button type="button" data-rasm-action="open-graduate" data-learner-id="${esc(id)}" style="padding:7px 9px;border:0;border-radius:6px;background:#1d4ed8;color:#fff;font-weight:700;cursor:pointer;">View learner</button> <button type="button" data-rasm-action="view-history" data-learner-id="${esc(id)}" style="padding:7px 9px;border:0;border-radius:6px;background:#0f766e;color:#fff;font-weight:700;cursor:pointer;">Complete school history</button></td></tr>`;
+    }).join("");
+  }
+  tbody.dataset.hasRendered = "1";
+  const pageStatus = document.getElementById("rasmGraduatedArchivePageStatus");
+  if (pageStatus) pageStatus.textContent = Array.isArray(state.searchResults)
+    ? `Search results · page ${state.page || 1} · ${state.searchResults.length} match(es) across the complete archive`
+    : `Page ${state.page || 1} · ${rows.length} record(s) on this page${search || year ? " · current-page filter only; use Search all pages" : ""}`;
+  const prev = document.querySelector('#rasmGraduatedArchivePanel button[onclick="rasmChangeGraduatedArchivePage(-1)"]');
+  const next = document.querySelector('#rasmGraduatedArchivePanel button[onclick="rasmChangeGraduatedArchivePage(1)"]');
+  if (prev) prev.disabled = Number(state.page || 1) <= 1;
+  if (next) next.disabled = !state.hasMore;
+};
+
+// Delegated events keep database identifiers out of executable inline JS.
+(function installGraduatedArchiveDelegation(){
+  const tbody = document.getElementById("rasmGraduatedArchiveRows");
+  if (!tbody || tbody.dataset.rasmDelegationInstalled === "1") return;
+  tbody.dataset.rasmDelegationInstalled = "1";
+  tbody.addEventListener("click", event => {
+    const button = event.target?.closest?.("button[data-rasm-action]");
+    if (!button || !tbody.contains(button)) return;
+    const id = String(button.dataset.learnerId || "");
+    if (!id) return;
+    if (button.dataset.rasmAction === "open-graduate") window.rasmOpenGraduatedLearner(id);
+    if (button.dataset.rasmAction === "view-history") window.rasmViewGraduatedSchoolHistory(id);
+  });
+})();
+
+window.rasmLoadGraduatedArchive = async function (forceRefresh) {
+  const tbody = document.getElementById("rasmGraduatedArchiveRows");
+  const status = document.getElementById("rasmGraduatedArchiveStatus");
+  const sid = window.rasmGetActiveGraduationSchool();
+  if (!tbody) return;
+  if (!sid) { if (status) status.textContent = "School session missing. Sign in again."; return; }
+  let verified;
+  try { verified = await window.rasmVerifyGraduationAdmin(sid); }
+  catch (error) { tbody.innerHTML = '<tr><td colspan="7" style="padding:14px;color:#b91c1c;">Administrator authorization failed. Sign in again or contact your school administrator.</td></tr>'; if(status)status.textContent=error.message; return; }
+  if (verified.schoolId !== window.rasmGetActiveGraduationSchool()) return;
+  if (window.__rasmArchiveDisplayedSchoolId !== sid) {
+    window.__rasmArchiveDisplayedSchoolId = sid;
+    window.__rasmGraduatedArchiveRecords = [];
+    tbody.innerHTML = "<tr><td colspan=\"7\" style=\"padding:14px;text-align:center;color:#64748b;\">Loading this school archive…</td></tr>";
+  }
+  const pageState = window.__rasmArchivePageState[sid] || {page:1,cursors:[null],hasMore:false,records:[]};
+  window.__rasmArchivePageState[sid] = pageState;
+  if (!forceRefresh && pageState.records?.length) { window.__rasmGraduatedArchiveRecords = pageState.records; window.rasmRenderGraduatedArchive(); }
+  else if (!forceRefresh) {
+    const cached = window.__rasmReadGraduatedArchiveCache(sid);
+    if (cached?.records?.length) { pageState.records = cached.records; pageState.page = cached.cursorState?.page || 1; pageState.cursors = cached.cursorState?.cursors || [null]; pageState.hasMore = !!cached.cursorState?.hasMore; window.__rasmGraduatedArchiveRecords = cached.records; window.rasmRenderGraduatedArchive(); }
+  }
+  if (status) status.textContent = "Loading archive page from Firebase…";
+  const promiseKey = `${sid}:${pageState.page || 1}`;
+  window.__rasmArchiveRefreshPromises = window.__rasmArchiveRefreshPromises || Object.create(null);
+  if (window.__rasmArchiveRefreshPromises[promiseKey] && !forceRefresh) return window.__rasmArchiveRefreshPromises[promiseKey];
+  const task = (async () => {
+    try {
+      // Resumable migration: page legacy years and learner rows, checkpoint
+      // after every bounded batch, and certify completion only after every page
+      // has been visited. No whole archive tree is loaded into browser memory.
+      const metaRef = ref(db, `schools/${sid}/graduatedLearnersIndex/__meta`);
+      const metaSnap = await get(metaRef);
+      const meta = metaSnap.exists() ? (metaSnap.val() || {}) : {};
+      const migrationVersion = 3;
+      if (Number(meta.migrationVersion || 0) < migrationVersion || meta.legacyMigrationComplete !== true) {
+        const archiveRoot = ref(db, `schools/${sid}/graduatedLearners`);
+        const yearSnap = await get(query(archiveRoot, orderByKey(), limitToFirst(1001)));
+        const years = [];
+        if (yearSnap.exists()) yearSnap.forEach(child => { years.push(String(child.key)); });
+        if (years.length >= 1001) throw new Error("The archive contains more than 1,000 graduation-year groups. Migration paused safely; increase the year-page limit before continuing.");
+        let resumeYear = String(meta.migrationCursorYear || "");
+        let resumeId = String(meta.migrationCursorId || "");
+        let migratedCount = Number(meta.migratedRecordCount || 0);
+        let duplicateCount = Number(meta.migrationDuplicateCount || 0);
+        for (const year of years) {
+          if (resumeYear && year < resumeYear) continue;
+          const yearRef = ref(db, `schools/${sid}/graduatedLearners/${year}`);
+          let cursor = year === resumeYear ? (resumeId || null) : null;
+          while (true) {
+            if (window.rasmGetActiveGraduationSchool() !== sid || auth.currentUser?.uid !== verified.uid) throw new Error("School session changed during archive migration.");
+            const constraints = [orderByKey()];
+            if (cursor) constraints.push(startAfter(cursor));
+            constraints.push(limitToFirst(201));
+            const rowsSnap = await get(query(yearRef, ...constraints));
+            const rows = [];
+            if (rowsSnap.exists()) rowsSnap.forEach(child => rows.push({key:String(child.key), value:child.val() || {}}));
+            if (!rows.length) break;
+            const hasMoreRows = rows.length > 200;
+            const batch = rows.slice(0,200);
+            const indexUpdates = {};
+            const existingChecks = await Promise.all(batch.map(async row => {
+              const value=row.value;
+              const id=String(value.sourceStudentId||value.id||row.key||"");
+              if (!id || /[.#$\[\]/]/.test(id)) return {row,id,invalid:true};
+              const snap=await get(ref(db,`schools/${sid}/graduatedLearnersIndex/${id}`));
+              return {row,id,snap};
+            }));
+            for (const check of existingChecks) {
+              if (check.invalid) continue;
+              const {row,id,snap}=check;
+              const value=row.value;
+              if (snap.exists()) {
+                const existingValue=snap.val()||{};
+                if (String(existingValue.graduationYear||"") && String(existingValue.graduationYear)!==String(value.graduationYear||year)) duplicateCount++;
+                continue;
+              }
+              indexUpdates[`schools/${sid}/graduatedLearnersIndex/${id}`] = {
+                id, sourceStudentId:id,
+                name:String(value.name || value.studentName || value.fullName || value.learnerName || ""),
+                admissionNo:String(value.admissionNo || value.admissionNumber || value.adm || value.admNo || ""),
+                lastGrade:String(value.lastGrade || value.grade || value.class || ""),
+                graduationYear:String(value.graduationYear || year), classOf:String(value.classOf || ""),
+                archivedAt:Number(value.archivedAt || value.graduatedAt || 0), graduated:true,
+                sourceStudentPath:String(value.sourceStudentPath || `schools/${sid}/students/${id}`),
+                archiveVersion:Number(value.archiveVersion || 1)
+              };
+            }
+            if (Object.keys(indexUpdates).length) {
+              await update(ref(db), indexUpdates);
+              const verification = await Promise.all(Object.entries(indexUpdates).map(async ([path,expected]) => {
+                const check=await get(ref(db,path));
+                const actual=check.val()||{};
+                return check.exists() && String(actual.sourceStudentId||actual.id||"")===String(expected.sourceStudentId) && String(actual.graduationYear||"")===String(expected.graduationYear||"");
+              }));
+              if (verification.some(ok=>!ok)) throw new Error(`Archive index migration verification failed in ${year}; the checkpoint was not advanced and will retry on refresh.`);
+            }
+            migratedCount += Object.keys(indexUpdates).length;
+            cursor = batch[batch.length-1].key;
+            await update(metaRef, {
+              migrationVersion:2,
+              legacyMigrationComplete:false,
+              migrationCursorYear:year,
+              migrationCursorId:cursor,
+              migratedRecordCount:migratedCount,
+              migrationDuplicateCount:duplicateCount,
+              migrationUpdatedAt:Date.now()
+            });
+            if (!hasMoreRows) break;
+          }
+          resumeId = "";
+          resumeYear = "";
+          await update(metaRef, {migrationCursorYear:year,migrationCursorId:"",migrationUpdatedAt:Date.now()});
+        }
+        await update(metaRef, {
+          migrationVersion,
+          legacyMigrationComplete:true,
+          migrationCompletedAt:Date.now(),
+          migratedRecordCount:migratedCount,
+          migrationDuplicateCount:duplicateCount,
+          migrationCursorYear:null,
+          migrationCursorId:null
+        });
+      }
+      if (window.rasmGetActiveGraduationSchool() !== sid || auth.currentUser?.uid !== verified.uid) return null;
+      const page = Math.max(1, Number(pageState.page || 1));
+      const cursor = pageState.cursors[page - 1] || null;
+      const constraints = [orderByKey()];
+      if (cursor) constraints.push(startAfter(cursor));
+      constraints.push(limitToFirst(window.__rasmArchivePageSize + 2));
+      const pageQuery = query(ref(db, `schools/${sid}/graduatedLearnersIndex`), ...constraints);
+      const snap = await get(pageQuery);
+      const raw = [];
+      if (snap.exists()) snap.forEach(child => {
+        if (child.key === "__meta") return;
+        const value = child.val() || {};
+        const id = String(value.sourceStudentId || value.id || child.key || "");
+        if (id) raw.push({...value,id,sourceStudentId:id});
+      });
+      const hasMore = raw.length > window.__rasmArchivePageSize;
+      const records = raw.slice(0, window.__rasmArchivePageSize);
+      pageState.records = records;
+      pageState.hasMore = hasMore;
+      pageState.page = page;
+      if (hasMore && records.length) pageState.cursors[page] = String(records[records.length - 1].id);
+      const currentYearSelect = document.getElementById("rasmGraduatedYearFilter");
+      if (currentYearSelect && page === 1) {
+        const years = [...new Set(records.map(item => String(item.graduationYear || "")).filter(Boolean))].sort((a,b)=>b.localeCompare(a));
+        const prior = currentYearSelect.value;
+        currentYearSelect.innerHTML = '<option value="">All graduation years</option>' + years.map(y => `<option value="${String(y).replace(/[^0-9]/g,"")}">${String(y).replace(/[^0-9]/g,"")}</option>`).join("");
+        if (years.includes(prior)) currentYearSelect.value = prior;
+      }
+      window.__rasmGraduatedArchiveRecords = records;
+      window.__rasmArchiveSchoolState[sid] = {records,updatedAt:Date.now(),page};
+      window.__rasmSaveGraduatedArchiveCache(sid,records,{page,cursors:pageState.cursors,hasMore});
+      window.rasmRenderGraduatedArchive();
+      if (status) status.textContent = `Page ${page} loaded from Firebase · ${records.length} record(s)${hasMore ? " · more records available" : " · end of archive"}.`;
+      return records;
+    } catch (error) {
+      console.error("Graduated archive page load failed:", error);
+      if (window.rasmGetActiveGraduationSchool() === sid) {
+        if (pageState.records?.length) { window.__rasmGraduatedArchiveRecords = pageState.records; window.rasmRenderGraduatedArchive(); }
+        else tbody.innerHTML = '<tr><td colspan="7" style="padding:14px;color:#b91c1c;">Archive could not be loaded. Check your connection and Firebase permissions.</td></tr>';
+        if (status) status.textContent = `Archive refresh failed: ${window.rasmGraduationErrorMessage(error,"Archive could not be refreshed.")}.`;
+      }
+      return null;
+    } finally { delete window.__rasmArchiveRefreshPromises[promiseKey]; }
+  })();
+  window.__rasmArchiveRefreshPromises[promiseKey] = task;
+  return task;
+};
+
+window.__rasmArchiveSearchTimer = window.__rasmArchiveSearchTimer || null;
+window.rasmSearchGraduatedArchive = function () {
+  if (window.__rasmArchiveSearchTimer) clearTimeout(window.__rasmArchiveSearchTimer);
+  window.__rasmArchiveSearchTimer = setTimeout(async () => {
+    const sid = window.rasmGetActiveGraduationSchool();
+    const input = document.getElementById("rasmGraduatedSearch");
+    const term = String(input?.value || "").trim().toLowerCase();
+    const year = String(document.getElementById("rasmGraduatedYearFilter")?.value || "");
+    if (!term && !year) {
+      const state = window.__rasmArchivePageState[sid];
+      if (state) delete state.searchResults;
+      window.rasmResetGraduatedArchivePage();
+      window.rasmLoadGraduatedArchive(true);
+      return;
+    }
+    const tbody = document.getElementById("rasmGraduatedArchiveRows");
+    const status = document.getElementById("rasmGraduatedArchiveStatus");
+    if (status) status.textContent = "Searching every archive page…";
+    if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="padding:14px;text-align:center;color:#64748b;">Searching complete archive…</td></tr>';
+    try {
+      const matches = [];
+      const pageSize = 200;
+      let cursor = null;
+      while (true) {
+        if (sid !== window.rasmGetActiveGraduationSchool()) return;
+        const constraints = [orderByKey()];
+        if (cursor) constraints.push(startAfter(cursor));
+        constraints.push(limitToFirst(pageSize + 2));
+        const snap = await get(query(ref(db, `schools/${sid}/graduatedLearnersIndex`), ...constraints));
+        const rows = [];
+        if (snap.exists()) snap.forEach(child => { if (child.key !== "__meta") rows.push({key:String(child.key),value:child.val()||{}}); });
+        const hasMore = rows.length > pageSize;
+        for (const row of rows.slice(0,pageSize)) {
+          const item = {...row.value,id:String(row.value.sourceStudentId||row.value.id||row.key),sourceStudentId:String(row.value.sourceStudentId||row.value.id||row.key)};
+          const text = [item.name,item.admissionNo,item.lastGrade,item.classOf,item.graduationYear,item.id].join(" ").toLowerCase();
+          if ((!year || String(item.graduationYear||"") === year) && (!term || text.includes(term))) matches.push(item);
+        }
+        if (!hasMore || !rows.length) break;
+        cursor = rows[pageSize-1].key;
+      }
+      const state = window.__rasmArchivePageState[sid] || {page:1,cursors:[null],hasMore:false,records:[]};
+      state.page = 1;
+      state.searchResults = matches;
+      state.records = matches.slice(0,Number(window.__rasmArchivePageSize||100));
+      state.hasMore = matches.length > Number(window.__rasmArchivePageSize||100);
+      window.__rasmArchivePageState[sid] = state;
+      window.__rasmGraduatedArchiveRecords = state.records;
+      window.rasmRenderGraduatedArchive();
+      if (status) status.textContent = `Complete archive search finished · ${matches.length} matching record(s) across all pages.`;
+    } catch (error) {
+      console.error("Complete archive search failed:",error);
+      if (status) status.textContent = `Archive search failed: ${String(error?.message||error).slice(0,160)}.`;
+    }
+  }, 300);
+};
+
+window.rasmChangeGraduatedArchivePage = function (delta) {
+  const sid = window.rasmGetActiveGraduationSchool();
+  const state = window.__rasmArchivePageState[sid] || {page:1,cursors:[null],hasMore:false,records:[]};
+  const next = Math.max(1, Number(state.page || 1) + Number(delta || 0));
+  if (next > state.page && !state.hasMore) return;
+  state.page = next;
+  window.__rasmArchivePageState[sid] = state;
+  if (Array.isArray(state.searchResults)) {
+    state.hasMore = next * Number(window.__rasmArchivePageSize || 100) < state.searchResults.length;
+    state.records = state.searchResults.slice((next-1)*Number(window.__rasmArchivePageSize || 100),next*Number(window.__rasmArchivePageSize || 100));
+    window.rasmRenderGraduatedArchive();
+    return;
+  }
+  state.records = [];
+  window.rasmLoadGraduatedArchive(true);
+};
+
+// Index records written by the common RASM write layer. Only stable learner
+// IDs are indexed; names alone are never used to attach records to a learner.
+window.rasmIndexLearnerHistoryRecord = async function (schoolId, learnerId, moduleName, recordId, record) {
+  const sid=String(schoolId||"").trim(), lid=String(learnerId||"").trim(), mod=String(moduleName||"").trim(), rid=String(recordId||"").trim();
+  if (!sid || !lid || !rid || /[.#$\[\]/]/.test(lid) || /[.#$\[\]/]/.test(rid)) throw new Error("Invalid learner history index key.");
+  if (!["Transport","Library","ICT","Hostel"].includes(mod)) throw new Error("Unsupported learner history module.");
+  const payload={...(record||{}),sourceRecordId:rid,module:mod,indexedAt:Date.now()};
+  await set(ref(db,`schools/${sid}/learnerHistoryIndex/${lid}/${mod}/${rid}`),payload);
+  // A record write proves only that this record was indexed. It must never
+  // certify that the complete module history for this learner was scanned.
+  // Keep an already-certified full scan certified: the common write hook
+  // indexes subsequent records, while a new learner remains uncertified until
+  // the complete legacy source scan below succeeds.
+  await update(ref(db,`schools/${sid}/learnerHistoryIndex/${lid}/__meta`),{
+    schemaVersion:2,
+    [`${mod}LastRecordIndexedAt`]:Date.now(),
+    updatedAt:Date.now()
+  });
+  return true;
+};
+
+window.rasmAutoIndexModuleWrite = async function (firebaseRef, operation) {
+  try {
+    const url = new URL(String(firebaseRef?.toString?.() || ""));
+    const path = decodeURIComponent(url.pathname.replace(/^\//, "")).replace(/\.json$/, "");
+    const parts = path.split("/").filter(Boolean);
+    if (!parts.length || parts.some(part => ["learnerHistoryIndex","graduatedLearners","graduatedLearnersIndex","graduationLocks"].includes(part))) return;
+    const moduleRootKeys = new Set(["transport","library","libraryBorrowings","ict","ictManagement","hostel","hostelAllocations","hostelAttendance","hostelFees","hostelMovements","hostelInventory","hostelIncidents","equipmentBorrowings","equipment"]);
+    if (moduleRootKeys.has(parts[parts.length-1]) || (parts[0] !== "schools" && parts.length <= 2)) return;
+    let sid = "", moduleName = "";
+    const moduleAliases = {transport:"Transport",library:"Library",libraryBorrowings:"Library",ict:"ICT",ictManagement:"ICT",hostel:"Hostel",hostelAllocations:"Hostel",hostelAttendance:"Hostel",hostelFees:"Hostel",hostelMovements:"Hostel",hostelInventory:"Hostel",hostelIncidents:"Hostel"};
+    for (let i=0;i<parts.length;i++) {
+      const alias = moduleAliases[parts[i]];
+      if (!alias) continue;
+      moduleName = alias;
+      if (parts[0] === "schools") sid = parts[1] || "";
+      else if (i+1 < parts.length) sid = parts[i+1];
+      break;
+    }
+    if (!sid || !moduleName || sid !== window.rasmGetActiveGraduationSchool() || !auth.currentUser?.uid) return;
+    const snap = await get(ref(db,path));
+    if (!snap.exists()) return;
+    const root = snap.val();
+    const learnerFields = new Set(["learnerid","studentid","borrowerid","borrowid","learnerkey","studentkey","recipientid","assignedlearnerid","assignedtoid","personid","memberid"]);
+    const found = [];
+    const walk = (node,nodeKey,depth=0) => {
+      if (!node || typeof node !== "object" || depth > 8) return;
+      let learnerId = "";
+      for (const [key,value] of Object.entries(node)) {
+        const normalized = key.toLowerCase().replace(/[^a-z0-9]/g,"");
+        if (learnerFields.has(normalized) && (typeof value === "string" || typeof value === "number")) { learnerId=String(value).trim(); break; }
+      }
+      if (learnerId && nodeKey && !/[.#$\[\]/]/.test(learnerId) && !/[.#$\[\]/]/.test(nodeKey)) { found.push({learnerId,recordId:nodeKey,record:node}); return; }
+      if (Array.isArray(node)) node.forEach((value,index)=>walk(value,String(index),depth+1));
+      else Object.entries(node).forEach(([key,value])=>walk(value,key,depth+1));
+    };
+    if (root && typeof root === "object") {
+      // At a record node, preserve its Firebase key as the source record ID.
+      const last = parts[parts.length-1];
+      walk(root,last,0);
+    }
+    // Do not silently discard records after the first 250. Work in bounded
+    // chunks so a large module write does not create one oversized request.
+    for (let offset=0; offset<found.length; offset+=100) {
+      const batch=found.slice(offset,offset+100);
+      await Promise.all(batch.map(item=>window.rasmIndexLearnerHistoryRecord(sid,item.learnerId,moduleName,item.recordId,item.record)));
+    }
+  } catch (error) {
+    console.error("Automatic learner history index update failed; coverage remains partial:",error);
+    window.__rasmHistoryIndexLastError=String(error?.message||error);
+  }
+};
+
+window.rasmViewGraduatedSchoolHistory = async function (studentId) {
+  const sid = window.rasmGetActiveGraduationSchool();
+  const id = String(studentId || "").trim();
+  if (!sid || !id || /[.#$\[\]/]/.test(id)) { if(window.Swal) await Swal.fire("Learner unavailable","The school session or original learner ID is missing.","error"); return; }
+  let verified;
+  try { verified = await window.rasmVerifyGraduationAdmin(sid); }
+  catch (error) { if(window.Swal) await Swal.fire("Authorization failed",error.message,"error"); return; }
+  if (sid !== window.rasmGetActiveGraduationSchool() || verified.uid !== auth.currentUser?.uid) return;
+  const archive = (Array.isArray(window.__rasmGraduatedArchiveRecords)?window.__rasmGraduatedArchiveRecords:[]).find(item=>String(item.id||item.sourceStudentId||"")===id);
+  const learnerName = String(archive?.name || archive?.studentName || archive?.fullName || "Unknown learner");
+  const admission = String(archive?.admissionNo || archive?.admissionNumber || "");
+  const esc = value => String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  const modules = ["Transport","Library","ICT","Hostel"];
+  let indexed = {}, indexComplete = false;
+  try {
+    const snap = await get(ref(db,`schools/${sid}/learnerHistoryIndex/${id}`));
+    indexed = snap.exists() ? (snap.val()||{}) : {};
+    // Old per-record `${module}Indexed` flags were written after a single
+    // record and are not proof of full coverage. Require explicit audit status.
+    indexComplete = Number(indexed.__meta?.schemaVersion||0) >= 2 && indexed.__meta?.coverageStatus === "complete";
+  } catch (error) { console.warn("History index read failed; scanning legacy sources:",error); }
+  const results = Object.fromEntries(modules.map(module=>[module,[]]));
+  modules.forEach(module => { const bucket=indexed[module]||{}; Object.entries(bucket).forEach(([key,value])=>{if(value && typeof value==="object")results[module].push({path:`learnerHistoryIndex/${id}/${module}/${key}`,data:value});}); });
+  let failed=0, scanned=0;
+  if (!indexComplete) {
+    const groups = [
+      {module:"Transport",paths:[`schools/${sid}/transport`,`transport/${sid}`]},
+      {module:"Library",paths:[`libraryBorrowings/${sid}`,`library/${sid}`]},
+      {module:"ICT",paths:[`ict/${sid}`,`schools/${sid}/ictManagement/equipmentBorrowings`,`schools/${sid}/ictManagement/equipment`,`schools/${sid}/ictManagement`,`schools/${sid}/ict`]},
+      {module:"Hostel",paths:[`schools/${sid}/hostelAllocations`,`schools/${sid}/hostelAttendance`,`schools/${sid}/hostelFees`,`schools/${sid}/hostelMovements`,`schools/${sid}/hostelInventory`,`schools/${sid}/hostelIncidents`,`hostel/${sid}`]}
+    ];
+    const norm = value => String(value??"").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/\s+/g," ");
+    const idKeys = new Set(["learnerid","studentid","borrowerid","borrowid","learnerkey","studentkey","recipientid","assignedlearnerid","assignedtoid","personid","memberid"]);
+    const admKeys = new Set(["admissionno","admissionnumber","borroweradm","borrowernumber","admno","studentno","registrationno","admission","adm"]);
+    const archiveName = norm(learnerName), archiveAdm = norm(admission);
+    const scanGroup = async group => {
+      for (const path of group.paths) {
+        if (sid !== window.rasmGetActiveGraduationSchool() || verified.uid !== auth.currentUser?.uid) throw new Error("School session changed during history retrieval.");
+        try {
+          const snap=await get(ref(db,path)); scanned++;
+          if(!snap.exists())continue;
+          const root=snap.val();
+          const walk=(node,nodePath,depth=0)=>{
+            if(!node||typeof node!=="object"||depth>9)return;
+            let matched=false;
+            for(const [key,value] of Object.entries(node)){
+              if(value && typeof value === "object")continue;
+              const normalized=key.toLowerCase().replace(/[^a-z0-9]/g,"");
+              const v=norm(value);
+              if(idKeys.has(normalized)&&v===norm(id)) matched=true;
+              if(archiveAdm && admKeys.has(normalized)&&v===archiveAdm) matched=true;
+            }
+            if(matched){group._found.push({path:nodePath,data:node});return;}
+            Object.entries(node).forEach(([key,value])=>walk(value,`${nodePath}/${key}`,depth+1));
+          };
+          group._found=group._found||[];
+          Object.entries(root||{}).forEach(([key,value])=>walk(value,`${path}/${key}`,0));
+        } catch(error) { failed++; console.warn("Legacy history source read failed:",path,error); }
+      }
+      return group;
+    };
+    const scannedGroups = await Promise.all(groups.map(scanGroup));
+    for(const group of scannedGroups){
+      const known = new Set(results[group.module].map(item=>item.path));
+      for(const record of group._found||[]) if(!known.has(record.path)) results[group.module].push(record);
+    }
+    // A learner's four-module coverage is certified only after every legacy
+    // path was read successfully. Failed reads leave the index uncertified.
+    if (failed === 0 && sid === window.rasmGetActiveGraduationSchool() && verified.uid === auth.currentUser?.uid) {
+      const coverageUpdates = {};
+      for (const group of groups) coverageUpdates[`${group.module}Complete`] = true;
+      coverageUpdates.schemaVersion = 2;
+      coverageUpdates.coverageStatus = "complete";
+      coverageUpdates.coverageVerifiedAt = Date.now();
+      await update(ref(db,`schools/${sid}/learnerHistoryIndex/${id}/__meta`),coverageUpdates);
+    }
+  }
+  if (sid !== window.rasmGetActiveGraduationSchool() || verified.uid !== auth.currentUser?.uid) return;
+  const total = modules.reduce((sum,module)=>sum+results[module].length,0);
+  const sections = modules.map(module=>{
+    const records=results[module];
+    const rows=records.slice(0,100).map((record,index)=>`<details style="padding:9px 11px;border:1px solid #e2e8f0;border-radius:8px;margin:7px 0;background:#fff;"><summary style="cursor:pointer;font-weight:700;">${index+1}. ${esc(record.data.summary||record.data.type||record.data.bookTitle||record.data.itemName||"Historical record")}</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;background:#f8fafc;padding:9px;border-radius:6px;font-size:11px;">${esc(JSON.stringify(record.data,null,2))}</pre></details>`).join("");
+    return `<section style="margin:13px 0 18px;"><h3 style="margin:0 0 7px;">${module} (${records.length} record(s))</h3>${rows||'<p style="color:#64748b;font-size:13px;">No matched records found in the checked sources.</p>'}${records.length>100?`<p style="font-size:12px;color:#64748b;">Showing first 100 of ${records.length} records.</p>`:""}</section>`;
+  }).join("");
+  const coverage = indexComplete ? "History index metadata confirms all four supported modules have been indexed." : `The per-learner index is not yet certified complete; legacy sources were also checked (${scanned} paths).${failed ? ` ${failed} source read(s) failed, so results may be incomplete.` : " Name-only matches are deliberately excluded to avoid mixing learners with similar names."}`;
+  if(window.Swal) await Swal.fire({title:"Complete School History",html:`<div style="text-align:left;max-height:68vh;overflow:auto;padding:3px 5px;"><b>${esc(learnerName)}</b><br>Admission: ${esc(admission||"—")} · Learner ID: ${esc(id)}<br><b>${total} historical record(s)</b><p style="font-size:12px;color:#64748b;">${esc(coverage)}</p>${sections}<p style="font-size:11px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:9px;">Read-only view. Existing fees, examination results and other learner records are not modified or deleted.</p></div>`,width:"1000px",confirmButtonText:"Close"});
+};
+
+window.rasmGraduateSelectedLearners = async function () {
+  if (window.__rasmGraduationBusy) return;
+  window.__rasmGraduationBusy = true;
+  const acquiredLocks = [];
+  let leaseTimer = null;
+  let verified = null;
+  let renewalPromise = null;
+  try {
+    const sid = window.rasmGetActiveGraduationSchool();
+    verified = await window.rasmVerifyGraduationAdmin(sid);
+    const selectedIds = [...document.querySelectorAll("#learnersList .studentCheckbox:checked")].map(box=>String(box.dataset.id||box.getAttribute("data-id")||"").trim()).filter(Boolean);
+    const uniqueIds = [...new Set(selectedIds)];
+    if(!uniqueIds.length){if(window.Swal)await Swal.fire("Select learners first","Tick at least one learner in the Registered Learners table.","info");return;}
+    const roster = Array.isArray(window.allStudents)?window.allStudents:[];
+    const rosterById = new Map(roster.map(item=>[String(item.id),item]));
+    const missing = uniqueIds.filter(id=>!rosterById.has(id));
+    if(missing.length){if(window.Swal)await Swal.fire("Refresh learner register",`${missing.length} selected learner(s) are no longer in the current roster. Nothing was archived. Refresh the register and select again.`,"warning");return;}
+    const already = uniqueIds.filter(id=>window.rasmIsGraduatedLearner(rosterById.get(id)));
+    const eligibleIds = uniqueIds.filter(id=>!already.includes(id));
+    if(!eligibleIds.length){if(window.Swal)await Swal.fire("Already archived","All selected learners are already marked as graduated.","info");return;}
+    const nowYear = new Date().getFullYear();
+    let year=String(nowYear),classOf=String(nowYear);
+    if(window.Swal){
+      const result=await Swal.fire({title:"Graduate selected learners",html:`<p style="text-align:left;">${eligibleIds.length} learner(s) will be archived. Original learner IDs, fees, examination results and module records will remain in place.</p><label for="rasmGradYear" style="display:block;text-align:left;font-weight:700;">Graduation year</label><input id="rasmGradYear" class="swal2-input" type="number" min="1900" max="2100" value="${nowYear}"><label for="rasmGradClassOf" style="display:block;text-align:left;font-weight:700;">Class of</label><input id="rasmGradClassOf" class="swal2-input" type="text" maxlength="40" value="${nowYear}">`,icon:"question",showCancelButton:true,confirmButtonText:"Archive graduates",preConfirm:()=>{const y=String(document.getElementById("rasmGradYear")?.value||"").trim();const c=String(document.getElementById("rasmGradClassOf")?.value||"").trim();if(!/^\d{4}$/.test(y)||Number(y)<1900||Number(y)>2100){Swal.showValidationMessage("Enter a valid graduation year.");return false;}if(!c){Swal.showValidationMessage("Enter the graduating class.");return false;}return{year:y,classOf:c};}});
+      if(!result.isConfirmed||!result.value)return; year=result.value.year;classOf=result.value.classOf;
+    } else {const answer=prompt("Graduation year (YYYY):",String(nowYear));if(!answer)return;if(!/^\d{4}$/.test(answer)||Number(answer)<1900||Number(answer)>2100)throw new Error("Enter a valid four-digit graduation year.");year=answer;classOf=prompt("Class of:",answer)||answer;}
+    if(sid!==window.rasmGetActiveGraduationSchool()||verified.uid!==auth.currentUser?.uid)throw new Error("School session changed. Please sign in again.");
+    const operationId = crypto?.randomUUID ? crypto.randomUUID() : `grad-${verified.uid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    window.__rasmGraduationOperation = {id:operationId,schoolId:sid,uid:verified.uid,startedAt:Date.now()};
+    // Acquire leases in bounded parallel groups to avoid serial round trips.
+    // The lease remains per learner and the transaction still enforces ownership.
+    for (let offset=0; offset<eligibleIds.length; offset+=50) {
+      const group=eligibleIds.slice(offset,offset+50);
+      const claimResults=await Promise.allSettled(group.map(async id=>{
+        const lockRef=ref(db,`schools/${sid}/graduationLocks/${id}`);
+        const claim=await runTransaction(lockRef,current=>{
+          if(current?.status==="processing" && Number(current.leaseUntil||0)>Date.now()) return;
+          return {status:"processing",uid:verified.uid,operationId,startedAt:Date.now(),leaseUntil:Date.now()+120000};
+        });
+        return {id,lockRef,claim};
+      }));
+      const failedClaims=[];
+      for (let i=0;i<claimResults.length;i++) {
+        const result=claimResults[i];
+        if (result.status === "rejected") { failedClaims.push(group[i]); continue; }
+        const {id,lockRef,claim}=result.value;
+        if (claim.committed) acquiredLocks.push({ref:lockRef,id});
+        else failedClaims.push(id);
+      }
+      if (failedClaims.length) throw new Error(`Could not acquire graduation locks for ${failedClaims.length} learner(s): ${failedClaims.slice(0,8).join(", ")}. No graduation writes were started.`);
+    }
+    const renew = () => {
+      // Single-flight renewal: timer and explicit checkpoints share one promise.
+      if (renewalPromise) return renewalPromise;
+      renewalPromise = (async () => {
+        if (sid !== window.rasmGetActiveGraduationSchool() || auth.currentUser?.uid !== verified.uid) throw new Error("Administrator session changed; graduation was stopped.");
+        for (const lock of acquiredLocks) {
+          const renewed = await runTransaction(lock.ref, current => {
+            if (current?.operationId !== operationId || current?.uid !== verified.uid || current?.status !== "processing") return;
+            return {...current, leaseUntil:Date.now()+120000};
+          });
+          if (!renewed.committed || renewed.snapshot?.val()?.operationId !== operationId) throw new Error(`Graduation lock ownership was lost for learner ${lock.id}.`);
+        }
+      })().finally(() => { renewalPromise = null; });
+      return renewalPromise;
+    };
+    leaseTimer=setInterval(()=>renew().catch(error=>{console.error("Graduation lease renewal failed:",error);window.__rasmGraduationLeaseError=error;if(leaseTimer)clearInterval(leaseTimer);}),30000);
+    const snapshots=[];
+    for(const id of eligibleIds){
+      if(window.__rasmGraduationLeaseError)throw window.__rasmGraduationLeaseError;
+      const snap=await get(ref(db,`schools/${sid}/students/${id}`));
+      if(!snap.exists())throw new Error(`Learner ${id} no longer exists. Nothing was archived.`);
+      const current=snap.val()||{};
+      if(window.rasmIsGraduatedLearner(current))throw new Error(`Learner ${id} has already been graduated. No learners were archived.`);
+      snapshots.push({id,current});
+    }
+    const archivedAt=Date.now();
+    // Commit bounded batches. Each batch is verified from Firebase before the
+    // next batch starts; a failure reports a partial operation rather than a
+    // false all-or-nothing success claim.
+    const batchSize = 100;
+    let committedCount = 0;
+    for (let offset=0; offset<snapshots.length; offset+=batchSize) {
+      if (window.__rasmGraduationLeaseError) throw window.__rasmGraduationLeaseError;
+      await renew();
+      if (sid!==window.rasmGetActiveGraduationSchool() || verified.uid!==auth.currentUser?.uid) throw new Error("School session changed before save. Graduation stopped.");
+      const batchSnapshots=snapshots.slice(offset,offset+batchSize);
+      const batchUpdates={};
+      for (const {id,current} of batchSnapshots) {
+        const record={...current,id,sourceStudentId:id,sourceStudentPath:`schools/${sid}/students/${id}`,graduated:true,graduationStatus:"graduated",graduationYear:year,classOf,lastGrade:String(current.grade||current.class||""),archivedAt,archiveVersion:2,linkedRecordsPreserved:true,archivedByUid:verified.uid,graduationOperationId:operationId};
+        batchUpdates[`schools/${sid}/students/${id}/graduated`]=true;
+        batchUpdates[`schools/${sid}/students/${id}/graduationStatus`]="graduated";
+        batchUpdates[`schools/${sid}/students/${id}/graduationYear`]=year;
+        batchUpdates[`schools/${sid}/students/${id}/classOf`]=classOf;
+        batchUpdates[`schools/${sid}/students/${id}/graduatedAt`]=archivedAt;
+        batchUpdates[`schools/${sid}/graduatedLearners/${year}/${id}`]=record;
+        batchUpdates[`schools/${sid}/graduatedLearnersIndex/${id}`]={id,sourceStudentId:id,name:String(current.name||current.studentName||current.fullName||current.learnerName||""),admissionNo:String(current.admissionNo||current.admissionNumber||current.adm||current.admNo||""),lastGrade:record.lastGrade,graduationYear:year,classOf,archivedAt,graduated:true,sourceStudentPath:record.sourceStudentPath,archiveVersion:2};
+      }
+      await update(ref(db),batchUpdates);
+      const checks = await Promise.all(batchSnapshots.map(async ({id}) => {
+        const paths=[`schools/${sid}/students/${id}`,`schools/${sid}/graduatedLearners/${year}/${id}`,`schools/${sid}/graduatedLearnersIndex/${id}`];
+        const values=await Promise.all(paths.map(path=>get(ref(db,path))));
+        const student=values[0].val()||{}, archive=values[1].val()||{}, index=values[2].val()||{};
+        return values.every(snap=>snap.exists()) && student.graduated===true && String(student.graduationYear)===year && archive.graduationOperationId===operationId && index.sourceStudentId===id && index.graduated===true;
+      }));
+      const failedIds=batchSnapshots.filter((_,i)=>!checks[i]).map(item=>item.id);
+      if (failedIds.length) throw new Error(`Post-write verification failed for ${failedIds.length} learner(s): ${failedIds.slice(0,8).join(", ")}. Some earlier batches may already be committed; refresh the archive before retrying.`);
+      committedCount += batchSnapshots.length;
+    }
+    if (committedCount !== snapshots.length) throw new Error("Graduation verification did not cover every selected learner.");
+    const changed=new Map(snapshots.map(({id,current})=>[id,{...current,graduated:true,graduationStatus:"graduated",graduationYear:year,classOf,graduatedAt:archivedAt}]));
+    const nextRoster=roster.map(student=>changed.has(String(student.id))?{...student,...changed.get(String(student.id))}:student);
+    allStudents=nextRoster;window.allStudents=nextRoster;
+    delete window.__rasmArchiveSchoolState[sid];window.__rasmArchivePageState[sid]={page:1,cursors:[null],hasMore:false,records:[]};
+    try{sessionStorage.removeItem(window.__rasmGraduatedArchiveCacheKey(sid));}catch(_){}
+    if(typeof applyStudentFilters==="function")applyStudentFilters();
+    if(typeof updateDashboardFromStudents==="function")updateDashboardFromStudents();
+    if(window.Swal)await Swal.fire({icon:"success",title:"Learners archived",text:`${snapshots.length} learner(s) archived successfully as Class of ${classOf} (${year}). Original student records and linked records remain intact.`});
+    window.rasmToggleGraduatedArchive(true);
+  } catch(error){
+    console.error("Graduation operation failed:",error);
+    const userMessage=window.rasmGraduationErrorMessage(error,"Graduation not completed. Refresh the archive to confirm the database state before retrying.");
+    if(window.Swal)await Swal.fire({icon:"error",title:"Graduation not completed",text:userMessage});
+    else alert(userMessage);
+  } finally {
+    if(leaseTimer)clearInterval(leaseTimer);
+    for(const lock of acquiredLocks){
+      try{await runTransaction(lock.ref,current=>current?.operationId===window.__rasmGraduationOperation?.id&&current?.uid===verified?.uid?null:undefined);}catch(error){console.warn("Could not release owned graduation lock:",error);}
+    }
+    window.__rasmGraduationOperation=null;
+    window.__rasmGraduationLeaseError=null;
+    window.__rasmGraduationBusy=false;
+  }
 };
 
 // ======================================================
@@ -152471,11 +153014,14 @@ ${headerHtml}
       else { const id=byId('feeBalanceStudent')?.value; matched=learners.filter(s=>String(s.id)===String(id)); }
       if(!matched.length){Swal.close(); if(result)result.innerHTML=''; return Swal.fire('No Learner Found','No learner is linked to that registered phone number. Check the number and try again.','error');}
       const snap=await freshGet(`fees/${year}`), feeRoot=(snap&&typeof snap.val==='function'?snap.val():snap)||{};
-      const feeEntries=Object.entries(feeRoot);
+      const feeByLearnerId=new Map();
+      Object.entries(feeRoot).forEach(([key,fee])=>{
+        const learnerKey=String(fee?.studentId||fee?.learnerId||fee?.student_id||key);
+        if (!feeByLearnerId.has(learnerKey)) feeByLearnerId.set(learnerKey,fee);
+      });
       const money=n=>Number(n||0).toLocaleString('en-KE');
       const cards=matched.map(st=>{
-        const pair=feeEntries.find(([key,f])=>String(f?.studentId||f?.learnerId||f?.student_id||key)===String(st.id));
-        const fee=pair?.[1];
+        const fee=feeByLearnerId.get(String(st.id));
         if(!fee) return `<div style="padding:16px;border:1px solid #fecaca;background:#fff7f7;border-radius:12px;margin:10px 0"><b>${st.name||st.fullName||st.studentName||'Learner'}</b><div>Grade: ${st.grade||'—'}</div><div style="color:#b91c1c;font-weight:700;margin-top:6px">No fee record found for ${year}.</div></div>`;
         const expected=Number(fee.expectedTotal ?? fee.totalFee ?? fee.totalFees ?? 0);
         const paid=Number(fee.totalPaid ?? fee.paid ?? fee.amountPaid ?? 0);
@@ -158836,3 +159382,326 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   window.addEventListener("load", function () { applyInitialVisibility(); installNavigationGuard(); });
 })();
 </script>
+
+<script id="rasm360-fee-balance-graduated-learners-v1">
+(function () {
+  "use strict";
+
+  const byId = id => document.getElementById(id);
+  const clean = value => String(value == null ? "" : value).trim();
+  const escapeHTML = value => clean(value).replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
+  const phoneDigits = value => {
+    let digits = String(value || "").replace(/\D/g, "");
+    if (digits.startsWith("00254")) digits = "0" + digits.slice(5);
+    else if (digits.startsWith("254")) digits = "0" + digits.slice(3);
+    return digits;
+  };
+  const learnerPhones = learner => {
+    const values = [
+      learner?.parentPhone, learner?.parent_phone, learner?.parentPhoneNumber,
+      learner?.parentContact, learner?.parent_contact, learner?.guardianPhone,
+      learner?.guardianPhoneNumber, learner?.guardian_phone, learner?.phone,
+      learner?.parent?.phone, learner?.parent?.phoneNumber, learner?.guardian?.phone,
+      learner?.contacts?.parentPhone, learner?.contacts?.guardianPhone
+    ];
+    return [...new Set(values.map(phoneDigits).filter(Boolean))];
+  };
+  const learnerName = learner => clean(
+    learner?.name || learner?.fullName || learner?.studentName || learner?.learnerName || "Learner"
+  );
+  const isGraduated = learner => !!(learner && (
+    learner.graduated === true ||
+    String(learner.graduationStatus || learner.status || "").trim().toLowerCase() === "graduated"
+  ));
+
+  function getSchoolId() {
+    return clean(window.schoolId || window.currentSchoolId || sessionStorage.getItem("schoolId") ||
+      localStorage.getItem("schoolId") || localStorage.getItem("currentSchoolId"));
+  }
+
+  async function readSchoolPath(path) {
+    const sid = getSchoolId();
+    if (!sid) throw new Error("School context missing. Please sign in again.");
+    let databaseRef;
+    if (typeof window.schoolRef === "function") databaseRef = window.schoolRef(path || "");
+    else if (typeof window.ref === "function" && window.db) databaseRef = window.ref(window.db, `schools/${sid}${path ? "/" + path : ""}`);
+    else throw new Error("School database reference is unavailable.");
+
+    if (typeof window.fastGet === "function") return window.fastGet(databaseRef);
+    if (typeof window.rasmFreshGet === "function") return window.rasmFreshGet(databaseRef);
+    if (typeof window.get === "function") return window.get(databaseRef);
+    throw new Error("Firebase read helper is unavailable.");
+  }
+
+  function normalizeLearners(raw) {
+    if (Array.isArray(raw)) {
+      return raw.filter(item => item && typeof item === "object").map((item, index) => ({
+        ...item, id: clean(item.id || item.studentId || item.learnerId || item.key || index)
+      })).filter(item => item.id);
+    }
+    return Object.entries(raw || {}).filter(([, item]) => item && typeof item === "object").map(([key, item]) => ({
+      ...item, id: clean(item.id || item.studentId || item.learnerId || key)
+    })).filter(item => item.id);
+  }
+
+  async function getFeeCheckerLearners() {
+    let registered = [];
+    try {
+      const studentsSnap = await readSchoolPath("students");
+      registered = normalizeLearners(studentsSnap && typeof studentsSnap.val === "function" ? studentsSnap.val() : studentsSnap);
+      // Keep the existing app cache in step with the authoritative school roster.
+      window.allStudents = registered;
+      try { allStudents = registered; } catch (_) {}
+    } catch (error) {
+      // Parent accounts may have a restricted roster read; use only the already-loaded school-scoped cache.
+      registered = normalizeLearners(window.allStudents || []);
+      if (!registered.length) throw error;
+      console.warn("Fee Checker: using the loaded learner cache because the roster refresh was unavailable.", error);
+    }
+
+    // Graduation snapshots provide a fallback if an older learner is absent from the current roster.
+    // The original learner ID is retained so existing fee/{year}/{learnerId} records still match.
+    let archived = [];
+    try {
+      const archiveSnap = await readSchoolPath("graduatedLearners");
+      const archiveRaw = archiveSnap && typeof archiveSnap.val === "function" ? archiveSnap.val() : archiveSnap;
+      Object.entries(archiveRaw || {}).forEach(([year, yearRecords]) => {
+        Object.entries(yearRecords || {}).forEach(([key, record]) => {
+          if (!record || typeof record !== "object") return;
+          const id = clean(record.sourceStudentId || record.id || key);
+          if (!id) return;
+          archived.push({
+            ...record,
+            id,
+            grade: record.grade || record.lastGrade || record.class || "",
+            graduated: true,
+            graduationStatus: "graduated",
+            graduationYear: clean(record.graduationYear || year),
+            classOf: clean(record.classOf || record.graduationYear || year)
+          });
+        });
+      });
+    } catch (error) {
+      // Existing student records are deliberately retained at graduation, so the live roster remains a valid fallback.
+      console.warn("Fee Checker: graduation snapshot read unavailable; checking retained student records.", error);
+    }
+
+    const byLearnerId = new Map();
+    archived.forEach(learner => byLearnerId.set(String(learner.id), learner));
+    registered.forEach(learner => {
+      const id = String(learner.id);
+      const archivedRecord = byLearnerId.get(id);
+      byLearnerId.set(id, archivedRecord ? {
+        ...archivedRecord,
+        ...learner,
+        id,
+        graduated: isGraduated(learner) || isGraduated(archivedRecord),
+        graduationStatus: isGraduated(learner) || isGraduated(archivedRecord) ? "graduated" : learner.graduationStatus,
+        graduationYear: learner.graduationYear || archivedRecord.graduationYear,
+        classOf: learner.classOf || archivedRecord.classOf,
+        grade: learner.grade || learner.lastGrade || archivedRecord.grade || archivedRecord.lastGrade || ""
+      } : learner);
+    });
+
+    return [...byLearnerId.values()].filter(item => item && item.id);
+  }
+
+  function setHistoricalYearOptions(select, learners) {
+    if (!select) return;
+    const currentYear = new Date().getFullYear();
+    const previous = clean(select.value);
+    const years = new Set();
+    // Retain a long history window so graduates' earlier fee years remain selectable.
+    for (let year = currentYear; year >= Math.max(1980, currentYear - 40); year--) years.add(String(year));
+    learners.forEach(learner => {
+      const graduationYear = Number(learner.graduationYear);
+      if (Number.isInteger(graduationYear) && graduationYear >= 1900 && graduationYear <= currentYear + 1) {
+        for (let year = graduationYear; year >= Math.max(1980, graduationYear - 20); year--) years.add(String(year));
+      }
+    });
+    select.innerHTML = [...years].sort((a, b) => Number(b) - Number(a))
+      .map(year => `<option value="${year}">${year}</option>`).join("");
+    if (previous && years.has(previous)) select.value = previous;
+    else select.value = String(currentYear);
+  }
+
+  window.loadFeeBalanceStudents = async function () {
+    const yearSelect = byId("feeBalanceYear");
+    const gradeSelect = byId("feeBalanceGrade");
+    const studentSelect = byId("feeBalanceStudent");
+    const phoneInput = byId("feeParentPhone");
+    const matchBox = byId("feeBalanceLearnerMatch");
+    if (!yearSelect || !gradeSelect || !studentSelect) return;
+
+    try {
+      const learners = await getFeeCheckerLearners();
+      setHistoricalYearOptions(yearSelect, learners);
+      const grades = [...new Set(learners.map(learner => clean(learner.grade || learner.lastGrade)).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
+      const previousGrade = clean(gradeSelect.value);
+      gradeSelect.innerHTML = '<option value="">All Grades</option>' + grades.map(grade =>
+        `<option value="${escapeHTML(grade)}">${escapeHTML(grade)}</option>`
+      ).join("");
+      if (grades.includes(previousGrade)) gradeSelect.value = previousGrade;
+
+      const renderLearners = () => {
+        const selectedGrade = clean(gradeSelect.value);
+        const filtered = selectedGrade
+          ? learners.filter(learner => clean(learner.grade || learner.lastGrade) === selectedGrade)
+          : learners;
+        studentSelect.innerHTML = '<option value="">Select Learner</option>' + filtered.map(learner => {
+          const name = learnerName(learner);
+          const grade = clean(learner.grade || learner.lastGrade);
+          const archiveLabel = isGraduated(learner)
+            ? ` · GRADUATED ${clean(learner.graduationYear || learner.classOf) ? '· Class of ' + clean(learner.classOf || learner.graduationYear) : ''}`
+            : "";
+          return `<option value="${escapeHTML(learner.id)}">${escapeHTML(name)}${grade ? ' (' + escapeHTML(grade) + ')' : ''}${escapeHTML(archiveLabel)}</option>`;
+        }).join("");
+      };
+      renderLearners();
+      gradeSelect.onchange = renderLearners;
+
+      const updatePhoneMatch = () => {
+        if (!phoneInput || !matchBox) return;
+        const raw = clean(phoneInput.value);
+        const digits = raw.replace(/\D/g, "");
+        if (!digits) { matchBox.style.display = "none"; matchBox.textContent = ""; return; }
+        if (digits.length < 4) {
+          matchBox.style.display = "block";
+          matchBox.textContent = "Continue entering the registered parent phone number…";
+          return;
+        }
+        const exact = learners.filter(learner => learnerPhones(learner).includes(phoneDigits(raw)));
+        matchBox.style.display = "block";
+        if (exact.length === 1) {
+          const learner = exact[0];
+          const learnerGrade = clean(learner.grade || learner.lastGrade);
+          if (learnerGrade && grades.includes(learnerGrade)) gradeSelect.value = learnerGrade;
+          renderLearners();
+          studentSelect.value = String(learner.id);
+          matchBox.style.color = "#065f46";
+          matchBox.textContent = `Learner found: ${learnerName(learner)}${isGraduated(learner) ? ' · Graduated ' + clean(learner.graduationYear || learner.classOf) : ''}`;
+        } else if (exact.length > 1) {
+          matchBox.style.color = "#92400e";
+          matchBox.textContent = "This phone number is linked to: " + exact.map(learner =>
+            `${learnerName(learner)}${isGraduated(learner) ? ' (Graduated ' + clean(learner.graduationYear || learner.classOf) + ')' : ''}`
+          ).join(", ") + ". Select the correct learner from the learner list.";
+        } else {
+          matchBox.style.color = "#b91c1c";
+          matchBox.textContent = digits.length >= 9
+            ? "No learner was found with this registered phone number. Check the number or update the learner contact details."
+            : "No exact match yet. Continue entering the registered phone number.";
+        }
+      };
+      if (phoneInput) {
+        phoneInput.removeEventListener("input", window.__rasmFeePhoneListener || (() => {}));
+        window.__rasmFeePhoneListener = updatePhoneMatch;
+        phoneInput.addEventListener("input", updatePhoneMatch);
+      }
+      updatePhoneMatch();
+    } catch (error) {
+      console.error("Fee Balance Checker learner load failed:", error);
+      gradeSelect.innerHTML = '<option value="">Could not load grades</option>';
+      studentSelect.innerHTML = '<option value="">Could not load learners</option>';
+      if (matchBox) {
+        matchBox.style.display = "block";
+        matchBox.style.color = "#b91c1c";
+        matchBox.textContent = "Learner records could not be loaded. Check your connection and school permissions.";
+      }
+    }
+  };
+
+  window.checkFeeBalance = async function () {
+    const year = clean(byId("feeBalanceYear")?.value);
+    const phone = clean(byId("feeParentPhone")?.value);
+    const result = byId("feeBalanceResult");
+    const role = clean(window.currentUserRole || "").toLowerCase();
+    const selectedId = clean(byId("feeBalanceStudent")?.value);
+    if (!year) return Swal.fire("Academic Year Required", "Please select the academic year.", "warning");
+    if (role === "parent" && !phoneDigits(phone)) return Swal.fire("Phone Required", "Enter your registered parent phone number.", "warning");
+    if (role !== "parent" && !selectedId && !phoneDigits(phone)) {
+      return Swal.fire("Search Required", "Select a learner or enter a parent phone number.", "warning");
+    }
+
+    try {
+      Swal.fire({ title: "Checking fee balance…", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      const learners = await getFeeCheckerLearners();
+      let matched = role === "parent" || phoneDigits(phone)
+        ? learners.filter(learner => learnerPhones(learner).includes(phoneDigits(phone)))
+        : learners.filter(learner => String(learner.id) === selectedId);
+
+      if (!matched.length) {
+        Swal.close();
+        if (result) result.innerHTML = "";
+        return Swal.fire("No Learner Found", "No current or graduated learner is linked to the supplied details.", "error");
+      }
+
+      const feeSnap = await readSchoolPath(`fees/${year}`);
+      const feeRoot = feeSnap && typeof feeSnap.val === "function" ? (feeSnap.val() || {}) : (feeSnap || {});
+      const feeByLearnerId = new Map();
+      Object.entries(feeRoot).forEach(([key, fee]) => {
+        const learnerKey = String(fee?.studentId || fee?.learnerId || fee?.student_id || key);
+        if (!feeByLearnerId.has(learnerKey)) feeByLearnerId.set(learnerKey, fee);
+      });
+      const money = amount => Number(amount || 0).toLocaleString("en-KE");
+      const sumPayments = fee => {
+        let total = 0;
+        const categories = fee && fee.fees && typeof fee.fees === "object" ? Object.values(fee.fees) : [];
+        categories.forEach(list => {
+          if (Array.isArray(list)) list.forEach(payment => { total += Number(payment?.amount) || 0; });
+        });
+        return total;
+      };
+
+      const cards = matched.map(learner => {
+        const id = String(learner.id);
+        const fee = feeByLearnerId.get(id) || null;
+        const name = escapeHTML(learnerName(learner));
+        const grade = escapeHTML(learner.grade || learner.lastGrade || "—");
+        const graduateTag = isGraduated(learner)
+          ? `<span style="display:inline-block;margin-top:7px;padding:4px 8px;border-radius:20px;background:#ede9fe;color:#5b21b6;font-size:12px;font-weight:800;">🎓 GRADUATED · CLASS OF ${escapeHTML(learner.classOf || learner.graduationYear || "—")}</span>`
+          : `<span style="display:inline-block;margin-top:7px;padding:4px 8px;border-radius:20px;background:#dcfce7;color:#166534;font-size:12px;font-weight:800;">REGISTERED LEARNER</span>`;
+
+        if (!fee) {
+          return `<div style="padding:16px;border:1px solid #fecaca;background:#fff7f7;border-radius:12px;margin:10px 0;color:#0f172a"><b>${name}</b><div>Last grade: ${grade}</div>${graduateTag}<div style="color:#b91c1c;font-weight:700;margin-top:8px">No fee record was found for academic year ${escapeHTML(year)}. The learner's other historical years may still have records.</div></div>`;
+        }
+
+        const expectedRaw = fee.expectedTotal ?? fee.totalFee ?? fee.totalFees ?? fee.expected ?? fee.amountExpected;
+        const paidRaw = fee.totalPaid ?? fee.paid ?? fee.amountPaid;
+        const expected = Number(expectedRaw) || 0;
+        const paid = paidRaw !== undefined && paidRaw !== null ? (Number(paidRaw) || 0) : sumPayments(fee);
+        const balance = fee.balance !== undefined && fee.balance !== null
+          ? (Number(fee.balance) || 0)
+          : Math.max(0, expected - paid);
+        const status = balance <= 0 ? "PAID" : paid > 0 ? "PARTIAL" : "OWING";
+        const color = balance <= 0 ? "#15803d" : paid > 0 ? "#b45309" : "#b91c1c";
+        const feeGrade = escapeHTML(fee.grade || fee.class || grade);
+        return `<div style="padding:18px;border:1px solid #dbeafe;background:#fff;border-radius:12px;margin:10px 0;color:#0f172a">
+          <div style="font-size:17px;font-weight:800">${name}</div>
+          <div style="color:#64748b;margin:4px 0 8px">Grade / class on fee record: ${feeGrade} · Academic year: ${escapeHTML(year)}</div>
+          ${graduateTag}
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px">
+            <div style="background:#f8fafc;padding:12px;border-radius:8px">Total expected<br><b>KSh ${money(expected)}</b></div>
+            <div style="background:#f8fafc;padding:12px;border-radius:8px">Total paid<br><b>KSh ${money(paid)}</b></div>
+          </div>
+          <div style="font-size:22px;font-weight:900;color:${color};margin-top:14px">Balance: KSh ${money(balance)}</div>
+          <div style="font-weight:800;color:${color}">${status}</div>
+        </div>`;
+      }).join("");
+
+      Swal.close();
+      if (result) result.innerHTML = `<div style="background:#f8fafc;padding:14px;border-radius:14px;color:#0f172a"><h3 style="margin:0 0 8px">Fee Balance · ${escapeHTML(year)}</h3><p style="margin:0 0 10px;color:#475569">Search includes current learners and the permanent graduation archive.</p>${cards}</div>`;
+    } catch (error) {
+      console.error("Fee Balance Checker historical learner lookup failed:", error);
+      Swal.close();
+      if (result) result.innerHTML = "";
+      Swal.fire("Unable to Check Balance", error?.message || "The learner or fee records could not be loaded. Please try again.", "error");
+    }
+  };
+
+  console.log("✅ RASM 360 Fee Balance Checker now includes graduated learners and historical academic years.");
+})();
+</script>
+
