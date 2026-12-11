@@ -12913,7 +12913,8 @@ document.addEventListener(
     </div>
   </div>
 
-  <div class="rasm-excel-subject-picker">
+  <button type="button" id="rasmBulkSubjectPickerToggle" class="rasm-section-toggle" aria-expanded="false" aria-controls="rasmBulkSubjectPickerPanel">＋ Choose subjects to record</button>
+  <div class="rasm-excel-subject-picker" id="rasmBulkSubjectPickerPanel" hidden>
     <div class="rasm-excel-picker-head">
       <div><h3>Choose subjects to record</h3><p>Selected subjects become individual tabs. Existing saved marks are shown for reference; blank score cells will not change existing marks.</p></div>
       <div class="rasm-excel-picker-actions">
@@ -13098,21 +13099,45 @@ document.addEventListener(
        RASM 360 · KJSEA NINE-SUBJECT POINTS ANALYSIS
        Independent from ordinary marks entry; does not overwrite marks.
   ========================================================== -->
-  <section id="rasmKjseaPanel" style="margin:22px 0;padding:18px;border:1px solid #bfdbfe;border-top:5px solid #1d4ed8;border-radius:14px;background:linear-gradient(145deg,#eff6ff,#ffffff);">
+  <button type="button" id="rasmKjseaPanelToggle" class="rasm-section-toggle rasm-kjsea-toggle" aria-expanded="false" aria-controls="rasmKjseaPanel">＋ Open KJSEA Analysis Tool</button>
+  <section id="rasmKjseaPanel" hidden style="margin:22px 0;padding:18px;border:1px solid #bfdbfe;border-top:5px solid #1d4ed8;border-radius:14px;background:linear-gradient(145deg,#eff6ff,#ffffff);">
     <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;">
-      <div><div style="font-size:11px;font-weight:900;letter-spacing:1px;color:#1d4ed8;">RASM 360 · KJSEA ANALYSIS</div>
-        <h2 style="margin:5px 0;color:#172554;">🎓 KJSEA Nine-Subject Points Entry & Class Analysis</h2>
+      <div><div style="font-size:11px;font-weight:900;letter-spacing:1px;color:#1d4ed8;">RASM 360 · KJSEA ANALYSIS TOOL</div>
+        <h2 style="margin:5px 0;color:#172554;">🎓 KJSEA Analysis Tool</h2>
         <p style="margin:0;color:#475569;font-size:13px;line-height:1.5;">Load a class, enter each learner’s points for the nine subjects, then analyse class and subject performance using the eight CBC levels.</p>
       </div>
       <span style="background:#dbeafe;color:#1e40af;padding:7px 11px;border-radius:20px;font-size:11px;font-weight:900;">POINTS: 1–8</span>
     </div>
     <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:16px 0;padding:12px;background:#fff;border:1px solid #dbeafe;border-radius:10px;">
-      <div><label for="rasmKjseaGrade" style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:5px;">Class / Grade</label><select id="rasmKjseaGrade" style="min-width:170px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;"><option value="">Use selected grade above</option></select></div>
+      <div><label for="rasmKjseaAcademicYear" style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:5px;">Academic Year</label><select id="rasmKjseaAcademicYear" required style="min-width:145px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;"><option value="">Select academic year</option><option value="2020">2020</option><option value="2021">2021</option><option value="2022">2022</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option><option value="2031">2031</option><option value="2032">2032</option><option value="2033">2033</option><option value="2034">2034</option><option value="2035">2035</option></select></div>
+      <div><label for="rasmKjseaGrade" style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:5px;">Class / Grade</label><select id="rasmKjseaGrade" style="min-width:170px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;"><option value="">Select KJSEA grade/class</option></select></div>
       <button type="button" id="rasmKjseaLoad" style="padding:10px 15px;border:0;border-radius:8px;background:#1d4ed8;color:white;font-weight:800;cursor:pointer;">↻ Load Class</button>
       <button type="button" id="rasmKjseaAnalyse" style="padding:10px 15px;border:0;border-radius:8px;background:#047857;color:white;font-weight:800;cursor:pointer;">📊 Analyse Whole Class</button>
       <button type="button" id="rasmKjseaMerit" style="padding:10px 15px;border:0;border-radius:8px;background:#7c3aed;color:white;font-weight:800;cursor:pointer;">🏆 Generate Detailed Merit List</button>
       <button type="button" id="rasmKjseaClear" style="padding:10px 15px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;font-weight:800;cursor:pointer;">Clear Points</button>
-      <span id="rasmKjseaStatus" role="status" aria-live="polite" style="font-size:12px;color:#475569;">Choose a grade and load learners. Points save automatically to Firebase.</span>
+      <span id="rasmKjseaStatus" role="status" aria-live="polite" style="font-size:12px;color:#475569;">Choose a grade from this section’s independent selector. Points and subject names save automatically in this browser only.</span>
+    </div>
+    <div id="rasmKjseaBulkImport" style="margin:14px 0;padding:14px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:11px;">
+      <div style="font-weight:900;color:#115e59;font-size:15px;">📥 Paste or upload whole-class KJSEA results</div>
+      <p style="margin:5px 0 10px;color:#475569;font-size:12px;line-height:1.5;">First choose the Academic Year above. Then paste the class merit-list table (Markdown pipes, CSV or tab-separated text), or upload a .txt, .md or .csv file. Paste either the compact nine-level table or the detailed report containing grade plus nine subject point/level pairs. The system reads the nine CBC levels (EE1–BE1), matches learners across every registered class in that grade level, and saves scores under each learner’s actual class. The system converts each level to points, imports the learners and prepares the class for analysis.</p>
+      <textarea id="rasmKjseaBulkText" rows="7" style="box-sizing:border-box;width:100%;padding:10px;border:1px solid #99f6e4;border-radius:8px;font:12px/1.5 monospace;" placeholder="| 1 | ANN WANJIRU KIMANI | EE2 | EE2 | EE2 | EE2 | EE2 | EE2 | EE2 | ME1 | EE2 | 62 | 6.89 |"></textarea>
+      <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:9px;">
+        <label for="rasmKjseaBulkFile" style="font-size:12px;font-weight:800;color:#115e59;">Choose file</label>
+        <input id="rasmKjseaBulkFile" type="file" accept=".txt,.md,.csv,.tsv,text/plain,text/csv,text/markdown">
+        <button type="button" id="rasmKjseaBulkImportBtn" style="padding:10px 14px;border:0;border-radius:8px;background:#0f766e;color:#fff;font-weight:900;cursor:pointer;">Import Class & Analyse</button>
+        <button type="button" id="rasmKjseaBulkClearBtn" style="padding:10px 13px;border:1px solid #99f6e4;border-radius:8px;background:#fff;color:#115e59;font-weight:800;cursor:pointer;">Clear pasted data</button>
+      </div>
+      <div id="rasmKjseaBulkFeedback" role="status" aria-live="polite" style="margin-top:9px;font-size:12px;color:#475569;">Select the academic year and target class above before importing. Each year is stored separately in this browser and remains separate from ordinary examination marks.</div>
+    </div>
+    <div id="rasmKjseaYearComparisonPanel" style="margin:14px 0;padding:14px;background:#fff;border:1px solid #99f6e4;border-radius:11px;">
+      <div style="font-weight:900;color:#115e59;font-size:15px;">📊 Compare KJSEA subject mean points by academic year</div>
+      <p style="margin:5px 0 10px;color:#475569;font-size:12px;line-height:1.5;">Choose two academic years to generate the school subject mean comparison. The report uses the saved learner points for all classes in each selected year. Older results saved before year selection are kept untouched and are not assigned to a year automatically; import them again under the correct year.</p>
+      <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;">
+        <div><label for="rasmKjseaCompareYearA" style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:5px;">Previous Year</label><select id="rasmKjseaCompareYearA" style="min-width:130px;padding:9px;border:1px solid #cbd5e1;border-radius:8px;"><option value="2020">2020</option><option value="2021">2021</option><option value="2022">2022</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025" selected>2025</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option><option value="2031">2031</option><option value="2032">2032</option><option value="2033">2033</option><option value="2034">2034</option><option value="2035">2035</option></select></div>
+        <div><label for="rasmKjseaCompareYearB" style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:5px;">Current Year</label><select id="rasmKjseaCompareYearB" style="min-width:130px;padding:9px;border:1px solid #cbd5e1;border-radius:8px;"><option value="2020">2020</option><option value="2021">2021</option><option value="2022">2022</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option><option value="2031">2031</option><option value="2032">2032</option><option value="2033">2033</option><option value="2034">2034</option><option value="2035">2035</option></select></div>
+        <button type="button" id="rasmKjseaCompareYearsBtn" style="padding:10px 14px;border:0;border-radius:8px;background:#0f766e;color:#fff;font-weight:900;cursor:pointer;">Generate Subject Mean Comparison</button>
+      </div>
+      <div id="rasmKjseaYearComparisonFeedback" role="status" aria-live="polite" style="margin-top:9px;font-size:12px;color:#475569;"></div>
     </div>
     <div style="margin:12px 0;padding:12px;background:#fff;border:1px solid #dbeafe;border-radius:10px;">
       <b style="display:block;color:#1e3a8a;margin-bottom:8px;">Nine subject names (editable)</b>
@@ -13124,22 +13149,22 @@ document.addEventListener(
     </div>
     <div style="margin-top:14px;padding:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;">
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-        <b style="color:#172554;">🏫 Combined Streams KJSEA</b>
-        <button type="button" id="rasmKjseaCombinedOpen" style="padding:9px 13px;border:0;border-radius:8px;background:#0f766e;color:#fff;font-weight:800;cursor:pointer;">Select Streams for Combined Reports</button>
+        <b style="color:#172554;">🏫 Combined Grades KJSEA</b>
+        <button type="button" id="rasmKjseaCombinedOpen" style="padding:9px 13px;border:0;border-radius:8px;background:#0f766e;color:#fff;font-weight:800;cursor:pointer;">Filter / Merge by Grade</button>
       </div>
       <div id="rasmKjseaCombinedPanel" style="display:none;margin-top:12px;padding:12px;background:#fff;border:1px solid #dbeafe;border-radius:8px;">
-        <div style="font-weight:800;color:#334155;margin-bottom:5px;">Choose the streams to combine</div>
-        <div style="font-size:12px;color:#64748b;margin-bottom:9px;">Select at least two streams. Combined reports read the saved points from Firebase and do not change individual stream records.</div>
-        <div id="rasmKjseaCombinedChoices" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px;"><span style="color:#64748b;font-size:12px;">Open this panel to load available streams.</span></div>
+        <div style="font-weight:800;color:#334155;margin-bottom:5px;">Choose a grade/class or grades/classes</div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:9px;">Select one grade/class for its own report, or select two or more grades/classes to merge. Each grade is processed independently, then the results are combined without changing the original browser-saved class data.</div>
+        <div id="rasmKjseaCombinedChoices" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px;"><span style="color:#64748b;font-size:12px;">Open this panel to load registered grades/classes.</span></div>
         <div style="display:flex;gap:9px;flex-wrap:wrap;">
-          <button type="button" id="rasmKjseaCombinedAnalyse" style="padding:10px 13px;border:0;border-radius:8px;background:#047857;color:#fff;font-weight:800;cursor:pointer;">📊 Generate Combined Analysis</button>
-          <button type="button" id="rasmKjseaCombinedMerit" style="padding:10px 13px;border:0;border-radius:8px;background:#7c3aed;color:#fff;font-weight:800;cursor:pointer;">🏆 Generate Combined Merit List</button>
+          <button type="button" id="rasmKjseaCombinedAnalyse" style="padding:10px 13px;border:0;border-radius:8px;background:#047857;color:#fff;font-weight:800;cursor:pointer;">📊 Generate Grade / Combined Analysis</button>
+          <button type="button" id="rasmKjseaCombinedMerit" style="padding:10px 13px;border:0;border-radius:8px;background:#7c3aed;color:#fff;font-weight:800;cursor:pointer;">🏆 Generate Grade / Combined Merit List</button>
         </div>
         <div id="rasmKjseaCombinedStatus" role="status" aria-live="polite" style="font-size:12px;color:#475569;margin-top:9px;"></div>
       </div>
     </div>
     <div id="rasmKjseaAnalysis" style="display:none;margin-top:16px;"></div>
-    <div style="margin-top:12px;font-size:11px;color:#64748b;line-height:1.5;">CBC point conversion: 8 = EE1 · 7 = EE2 · 6 = ME2 · 5 = ME1 · 4 = AE2 · 3 = AE1 · 2 = BE2 · 1 = BE1. KJSEA points and subject names are saved automatically to this school’s Firebase database. Reopen this section, select the same grade and load the class to continue where you stopped. Ordinary examination marks remain separate.</div>
+    <div style="margin-top:12px;font-size:11px;color:#64748b;line-height:1.5;">KJSEA 8-point scale: EE1 = 8 · EE2 = 7 · ME1 = 6 · ME2 = 5 · AE1 = 4 · AE2 = 3 · BE1 = 2 · BE2 = 1. KJSEA points and subject names are saved in this browser only (not Firebase). Reopen this browser, select the same academic year and grade, then load the class to continue. Results from different years are stored separately. Data will not automatically sync to another device or browser. Ordinary examination marks remain separate.</div>
   </section>
   <style>
     #rasmKjseaPanel input,#rasmKjseaPanel select,#rasmKjseaPanel button{font:inherit;}
@@ -13163,45 +13188,359 @@ document.addEventListener(
   (function(){
     'use strict';
     const $=id=>document.getElementById(id);
-    const labels={8:'EE1',7:'EE2',6:'ME2',5:'ME1',4:'AE2',3:'AE1',2:'BE2',1:'BE1'};
+    const labels={8:'EE1',7:'EE2',6:'ME1',5:'ME2',4:'AE1',3:'AE2',2:'BE1',1:'BE2'};
     const defaults=['English','Kiswahili','Maths','Integrated Science','Agriculture','Social Studies','Religious Education','Creative Arts & Sports','Pre-Technical Studies'];
     let learners=[];
     let activeGradeKey='';
     const saveTimers=new Map();
-    const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const schoolId=()=>String(window.schoolId||sessionStorage.getItem('schoolId')||localStorage.getItem('schoolId')||window.currentSchoolId||'').trim();
-    function subjectNames(){return [...document.querySelectorAll('#rasmKjseaSubjectNames input')].map((el,i)=>{const name=el.value.trim()||`Subject ${i+1}`;return /^mathematics$/i.test(name)?'Maths':name;});}
-    function schoolCategory(total,count){if(count!==9)return 'Pending';if(total>=61&&total<=72)return 'C1 School';if(total>=41&&total<=60)return 'C2 School';if(total>=21&&total<=40)return 'C3 School';if(total>=1&&total<=20)return 'C4 School';return '—';}
-    function buildSubjects(){const host=$('rasmKjseaSubjectNames');if(!host||host.children.length)return;host.innerHTML=defaults.map((name,i)=>`<label style="font-size:11px;font-weight:800;color:#334155;">Subject ${i+1}<input class="kjsea-subject-name" data-kjsea-subject="${i}" value="${esc(name)}" aria-label="Subject ${i+1} name"></label>`).join('');}
-    function selectedGrade(){return $('rasmKjseaGrade')?.value||$('gradeSelect')?.value||'';}
-    function gradeKey(grade){return String(grade||'').trim().replace(/[.#$\[\]/]/g,'_').replace(/[\s]+/g,'-')||'unassigned';}
-    function kjseaRoot(){const sid=schoolId();if(!sid||!window.db||typeof window.ref!=='function')throw new Error('Firebase database or school session is unavailable. Sign in again.');return `schools/${sid}/kjseaPoints/${activeGradeKey||gradeKey(selectedGrade())}`;}
+    const inFlightSaves=new Map();
+    const kjseaStorageCache=new Map();
+    const KJSEA_PAGE_SIZE=100;
+    let kjseaPage=0;
+    let kjseaRosterCache={schoolId:'',at:0,rows:null,promise:null,source:null};
     function snapValue(snap){return snap&&typeof snap.val==='function'?(snap.exists?.()?snap.val():null):(snap??null);}
-    async function firebaseRead(path){const r=window.ref(window.db,path);const getter=window.rasmFreshGet||window.fastGet||window.get;if(typeof getter!=='function')throw new Error('Firebase read helper is unavailable.');return snapValue(await getter(r));}
-    async function firebaseWrite(path,value){if(typeof window.set!=='function')throw new Error('Firebase save service is unavailable. Please reload the system.');await window.set(window.ref(window.db,path),value);}
-    async function saveSettings(){const root=kjseaRoot();await firebaseWrite(root+'/_settings',{grade:selectedGrade(),subjects:subjectNames(),updatedAt:Date.now(),updatedBy:String(window.currentUser?.uid||window.userUid||window.currentUser?.email||'school-user')});}
-    async function saveLearner(l){if(!l||!l.key)throw new Error('Learner record key is missing; reload the class before saving.');const root=kjseaRoot();const record={learnerKey:l.key,name:l.name,grade:l.grade||selectedGrade(),points:l.points.map(v=>Number.isInteger(v)&&v>=1&&v<=8?v:null),updatedAt:Date.now(),updatedBy:String(window.currentUser?.uid||window.userUid||window.currentUser?.email||'school-user')};await firebaseWrite(root+'/learners/'+l.key,record);}
-    async function saveLearnerNow(l){if(!l)return;const key=l.key;if(saveTimers.has(key)){clearTimeout(saveTimers.get(key));saveTimers.delete(key);}try{$('rasmKjseaStatus').textContent='Saving points to Firebase…';$('rasmKjseaStatus').style.color='#b45309';await saveLearner(l);$('rasmKjseaStatus').textContent='All changes saved permanently to Firebase.';$('rasmKjseaStatus').style.color='#047857';}catch(err){console.error('[KJSEA] Firebase save failed:',err);$('rasmKjseaStatus').textContent='SAVE FAILED: '+(err?.message||String(err))+' — your points remain on screen; edit again after fixing the connection/rules.';$('rasmKjseaStatus').style.color='#b91c1c';if(window.Swal)Swal.fire({icon:'error',title:'KJSEA points were not saved',text:err?.message||'Check your connection and Firebase permissions, then try again.'});}}
-    function scheduleLearnerSave(l){if(!l)return;const key=l.key;if(saveTimers.has(key))clearTimeout(saveTimers.get(key));$('rasmKjseaStatus').textContent='Saving points to Firebase…';$('rasmKjseaStatus').style.color='#b45309';const timer=setTimeout(()=>{saveTimers.delete(key);saveLearnerNow(l);},650);saveTimers.set(key,timer);}
-    async function flushPendingSaves(){const keys=[...saveTimers.keys()];for(const key of keys){const l=learners.find(x=>x.key===key);if(l)await saveLearnerNow(l);else{clearTimeout(saveTimers.get(key));saveTimers.delete(key);}}}
-    function syncGradeOptions(){const target=$('rasmKjseaGrade'),source=$('gradeSelect');if(!target||!source)return;const current=target.value;const opts=[...source.options].filter(o=>o.value).map(o=>({value:o.value,text:o.textContent.trim()}));if(opts.length){target.innerHTML='<option value="">Use selected grade above</option>'+opts.map(o=>`<option value="${esc(o.value)}">${esc(o.text)}</option>`).join('');if(opts.some(o=>o.value===current))target.value=current;}}
-    function renderGrid(){const host=$('rasmKjseaEntryWrap'),names=subjectNames();if(!learners.length){host.innerHTML='<div style="padding:18px;text-align:center;color:#64748b;">No learners loaded. Select a grade and load the class.</div>';return;}host.innerHTML=`<table><thead><tr><th>No.</th><th style="text-align:left;min-width:180px;">Learner Name</th>${names.map(n=>`<th>${esc(n)}<br><small>Points / Level</small></th>`).join('')}<th>Total<br>Points</th><th>Average<br>Points</th><th>School<br>Category</th></tr></thead><tbody>${learners.map((l,i)=>`<tr data-kjsea-row="${i}"><td>${i+1}</td><td style="text-align:left;font-weight:800;">${esc(l.name)}</td>${names.map((n,j)=>`<td><input class="kjsea-point" type="number" min="1" max="8" step="1" inputmode="numeric" data-kjsea-learner="${i}" data-kjsea-subject="${j}" aria-label="${esc(n)} points for ${esc(l.name)}" value="${l.points[j]??''}"><span class="kjsea-level" id="kjsea-level-${i}-${j}">${l.points[j]?labels[l.points[j]]:''}</span></td>`).join('')}<td class="kjsea-total" id="kjsea-total-${i}">—</td><td class="kjsea-average" id="kjsea-average-${i}">—</td><td class="kjsea-category" id="kjsea-category-${i}">Pending</td></tr>`).join('')}</tbody></table>`;updateTotals();}
-    function updateTotals(){learners.forEach((l,i)=>{const vals=l.points.filter(v=>Number.isInteger(v)&&v>=1&&v<=8);const total=vals.reduce((a,b)=>a+b,0);const t=$(`kjsea-total-${i}`),a=$(`kjsea-average-${i}`),c=$(`kjsea-category-${i}`);if(t)t.textContent=vals.length?`${total} / ${vals.length*8}`:'—';if(a)a.textContent=vals.length?(total/vals.length).toFixed(2):'—';if(c)c.textContent=schoolCategory(total,vals.length);});}
-    async function loadClass(){const grade=selectedGrade(),sid=schoolId();if(!grade){if(window.Swal)await Swal.fire({icon:'warning',title:'Select a grade',text:'Choose the class in the normal Marks Entry grade selector or here.'});return;}if(!sid||!window.db||typeof window.ref!=='function'){if(window.Swal)await Swal.fire({icon:'error',title:'Database unavailable',text:'Please sign in again and confirm the school database is ready.'});return;}const btn=$('rasmKjseaLoad');btn.disabled=true;btn.textContent='Loading…';$('rasmKjseaStatus').textContent='Loading registered learners and previously saved KJSEA points…';try{await flushPendingSaves();activeGradeKey=gradeKey(grade);const studentsPath=`schools/${sid}/students`;const studentSnap=await (window.rasmFreshGet?window.rasmFreshGet(window.ref(window.db,studentsPath)):(window.fastGet||window.get)(window.ref(window.db,studentsPath)));const saved=await firebaseRead(kjseaRoot());const savedLearners=saved?.learners||{};if(Array.isArray(saved?._settings?.subjects)&&saved._settings.subjects.length===9){document.querySelectorAll('#rasmKjseaSubjectNames input').forEach((el,i)=>{el.value=saved._settings.subjects[i]||defaults[i];});}else{await saveSettings();}const found=[];if(studentSnap&&typeof studentSnap.forEach==='function')studentSnap.forEach(child=>{const d=child.val()||{};if(String(d.grade||'').trim().toLowerCase().replace(/^grade\s*/,'')!==String(grade).trim().toLowerCase().replace(/^grade\s*/,''))return;const old=savedLearners[child.key]||{};const points=Array.isArray(old.points)?Array.from({length:9},(_,i)=>{const v=Number(old.points[i]);return Number.isInteger(v)&&v>=1&&v<=8?v:null;}):Array(9).fill(null);found.push({key:child.key,name:String(d.name||d.fullName||old.name||'Unknown Learner').trim(),grade:d.grade||grade,points});});found.sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'}));learners=found;renderGrid();$('rasmKjseaAnalysis').style.display='none';const restored=found.filter(l=>l.points.some(v=>v!==null)).length;$('rasmKjseaStatus').textContent=`${found.length} learner(s) loaded for ${grade}. Restored saved points for ${restored} learner(s). New edits save automatically.`;$('rasmKjseaStatus').style.color='#047857';}catch(e){console.error('KJSEA class load failed:',e);$('rasmKjseaStatus').textContent='Could not load class or saved points: '+(e?.message||String(e));$('rasmKjseaStatus').style.color='#b91c1c';if(window.Swal)await Swal.fire({icon:'error',title:'Could not load KJSEA class',text:e?.message||'Please check Firebase connection and rules.'});}finally{btn.disabled=false;btn.textContent='↻ Load Class';}}
+    async function getKjseaRoster(sid,force=false){
+      const now=Date.now();
+      let appRows=Array.isArray(window.allStudents)?window.allStudents:null;
+      if(!force&&kjseaRosterCache.schoolId===sid&&Array.isArray(kjseaRosterCache.rows)&&now-kjseaRosterCache.at<60000&&(kjseaRosterCache.source===appRows||(kjseaRosterCache.source===null&&(!appRows||!appRows.length))))return kjseaRosterCache.rows;
+      if(!force&&kjseaRosterCache.schoolId===sid&&kjseaRosterCache.promise)return kjseaRosterCache.promise;
+      // If the main RASM learner listener is already loading, share that work
+      // rather than launching a second full-school read for this panel.
+      if((!appRows||!appRows.length)&&window.__RASM_STUDENTS_LOAD_PROMISE&&typeof window.__RASM_STUDENTS_LOAD_PROMISE.then==='function'){
+        try{await window.__RASM_STUDENTS_LOAD_PROMISE;appRows=Array.isArray(window.allStudents)?window.allStudents:appRows;}catch(_){}
+      }
+      // Reuse the already-loaded RASM register when it exposes stable learner keys.
+      if(appRows&&appRows.length&&appRows.every(x=>x&&typeof x==='object'&&(x._key||x.key||x.id))){
+        const rows=appRows.map((data,i)=>({key:String(data._key||data.key||data.id||('app_'+i)),data}));
+        kjseaRosterCache={schoolId:sid,at:now,rows,promise:null,source:appRows};return rows;
+      }
+      const getter=window.rasmFreshGet||window.fastGet||window.get;
+      if(typeof getter!=='function')throw new Error('School register read helper is unavailable.');
+      const promise=(async()=>{
+        const snap=await getter(window.ref(window.db,`schools/${sid}/students`));
+        const rows=[];
+        if(snap&&typeof snap.forEach==='function')snap.forEach(child=>rows.push({key:child.key,data:child.val()||{}}));
+        else{const raw=snapValue(snap)||{};Object.keys(raw).forEach(key=>rows.push({key,data:raw[key]||{}}));}
+        kjseaRosterCache={schoolId:sid,at:Date.now(),rows,promise:null,source:null};return rows;
+      })();
+      kjseaRosterCache={schoolId:sid,at:now,rows:null,promise,source:null};
+      try{return await promise;}catch(err){kjseaRosterCache={schoolId:'',at:0,rows:null,promise:null,source:null};throw err;}
+    }
+    const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function safeStorageGet(storageName,key){try{return window[storageName]?.getItem(key)||'';}catch(err){console.warn('[KJSEA] Browser storage read unavailable for',key,err);return '';}}
+    const schoolId=()=>String(window.schoolId||safeStorageGet('sessionStorage','schoolId')||safeStorageGet('localStorage','schoolId')||window.currentSchoolId||'').trim();
+    function subjectNames(){return [...document.querySelectorAll('#rasmKjseaSubjectNames input')].map((el,i)=>{const name=el.value.trim()||`Subject ${i+1}`;return /^mathematics$/i.test(name)?'Maths':name;});}
+    function schoolCategory(total,count){return count===9?'Not assigned by KNEC':'Pending';}
+    function buildSubjects(){const host=$('rasmKjseaSubjectNames');if(!host||host.children.length)return;host.innerHTML=defaults.map((name,i)=>`<label style="font-size:11px;font-weight:800;color:#334155;">Subject ${i+1}<input class="kjsea-subject-name" data-kjsea-subject="${i}" value="${esc(name)}" aria-label="Subject ${i+1} name"></label>`).join('');}
+    function selectedGrade(){return $('rasmKjseaGrade')?.value||'';}
+    function selectedAcademicYear(){return String($('rasmKjseaAcademicYear')?.value||'').trim();}
+    function gradeKey(grade){return String(grade||'').trim().replace(/[.#$\[\]/]/g,'_').replace(/[\s]+/g,'-')||'unassigned';}
+    // Year-scoped browser storage prevents results from different KJSEA cycles being merged.
+    // The older v1 buckets are intentionally left untouched because they have no verified year.
+    function localKjseaKey(grade,year=selectedAcademicYear()){return `rasm360_kjsea_local_v2:${encodeURIComponent(schoolId()||'local-school')}:${String(year||'').trim()}:${gradeKey(grade)}`;}
+    function readLocalKjsea(grade,year=selectedAcademicYear()){
+      if(!/^\d{4}$/.test(String(year||'')))return {grade,year,subjects:defaults.slice(),learners:{}};
+      const prefix=`rasm360_kjsea_local_v2:${encodeURIComponent(schoolId()||'local-school')}:${String(year).trim()}:`;
+      const wanted=normalizeKjseaGrade(grade);const merged={grade,year:String(year),subjects:defaults.slice(),learners:{}};let exact=null;
+      try{
+        for(let i=0;i<localStorage.length;i++){
+          const key=localStorage.key(i);if(!key||!key.startsWith(prefix))continue;
+          const suffix=key.slice(prefix.length);let bucketGrade='';try{bucketGrade=decodeURIComponent(suffix);}catch(_){bucketGrade=suffix;}
+          if(normalizeKjseaGrade(bucketGrade)!==wanted)continue;
+          const data=JSON.parse(localStorage.getItem(key)||'null');if(!data||typeof data!=='object')continue;
+          if(bucketGrade===grade)exact=data;
+          Object.entries(data.learners||{}).forEach(([learnerKey,record])=>{
+            const old=merged.learners[learnerKey];
+            if(!old||Number(record?.updatedAt||0)>=Number(old?.updatedAt||0))merged.learners[learnerKey]=record;
+          });
+          if((!merged.subjects||merged.subjects.every((v,i)=>v===defaults[i]))&&Array.isArray(data.subjects)&&data.subjects.length===9)merged.subjects=data.subjects;
+        }
+        if(exact&&Array.isArray(exact.subjects)&&exact.subjects.length===9)merged.subjects=exact.subjects;
+        return merged;
+      }catch(err){console.error('[KJSEA] Local browser data could not be read:',err);throw new Error('Saved KJSEA data could not be read from this browser. Do not continue with an import or save until browser storage is available. '+(err?.message||String(err)));}
+    }
+    function invalidateKjseaStorageCache(){kjseaStorageCache.clear();}
+    function writeLocalKjsea(grade,data,year=selectedAcademicYear()){if(!/^\d{4}$/.test(String(year||'')))throw new Error('Choose the academic year before saving KJSEA results.');try{data.year=String(year);localStorage.setItem(localKjseaKey(grade,year),JSON.stringify(data));invalidateKjseaStorageCache();return true;}catch(err){console.error('[KJSEA] Browser storage write failed:',err);throw new Error('This browser could not store the KJSEA data. Your changes were not confirmed as saved. Check available browser storage space or export older browser data. '+(err?.message||String(err)));}}
+    function writeLocalKjseaBatch(updates){
+      const prepared=updates.map(({grade,data,year})=>{if(!/^\d{4}$/.test(String(year||'')))throw new Error('Choose the academic year before saving KJSEA results.');const key=localKjseaKey(grade,year);data.year=String(year);return {key,value:JSON.stringify(data)};});
+      const snapshots=new Map();
+      try{
+        prepared.forEach(item=>snapshots.set(item.key,localStorage.getItem(item.key)));
+        prepared.forEach(item=>localStorage.setItem(item.key,item.value));
+        invalidateKjseaStorageCache();
+        return true;
+      }catch(err){
+        const rollbackErrors=[];
+        for(const [key,oldValue] of snapshots){try{if(oldValue===null)localStorage.removeItem(key);else localStorage.setItem(key,oldValue);}catch(rollbackError){rollbackErrors.push(rollbackError);}}
+        invalidateKjseaStorageCache();
+        const suffix=rollbackErrors.length?' Browser rollback was incomplete; export any remaining data immediately.':' Previous bucket contents were restored.';
+        throw new Error('Bulk import could not be fully saved. '+(err?.message||String(err))+suffix);
+      }
+    }
+    function getKjseaYearBuckets(sid,year){
+      const cacheKey=`${sid}|${year}`;if(kjseaStorageCache.has(cacheKey))return kjseaStorageCache.get(cacheKey);
+      const prefix=`rasm360_kjsea_local_v2:${encodeURIComponent(sid)}:${String(year)}:`;const buckets=[];
+      for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key||!key.startsWith(prefix))continue;const raw=localStorage.getItem(key);if(raw===null)continue;let data;try{data=JSON.parse(raw);}catch(err){throw new Error(`Saved KJSEA bucket ${key} contains invalid JSON. Export/repair it before generating reports.`);}if(data&&typeof data==='object'){let grade=key.slice(prefix.length);try{grade=decodeURIComponent(grade);}catch(_){}buckets.push({key,grade,data});}}
+      kjseaStorageCache.set(cacheKey,buckets);return buckets;
+    }
+    async function saveSettings(){const grade=selectedGrade(),year=selectedAcademicYear();if(!grade||!year)return;const data=readLocalKjsea(grade,year);data.grade=grade;data.subjects=subjectNames();writeLocalKjsea(grade,data,year);}
+    async function saveLearner(l){if(!l||!l.key)throw new Error('Learner record key is missing; reload the class before saving.');const grade=l.grade||selectedGrade(),year=String(l.academicYear||selectedAcademicYear());const data=readLocalKjsea(grade,year);data.grade=grade;data.year=year;data.subjects=subjectNames();data.learners=data.learners||{};data.learners[l.key]={learnerKey:l.key,name:l.name,grade,points:l.points.map(v=>Number.isInteger(v)&&v>=1&&v<=8?v:null),imported:!!l.imported,updatedAt:Date.now()};writeLocalKjsea(grade,data,year);}
+    function learnerSaveQueueKey(l){return `${schoolId()}|${String(l?.academicYear||selectedAcademicYear())}|${gradeKey(l?.grade||selectedGrade())}|${String(l?.key||'')}`;}
+    async function saveLearnerNow(l){if(!l)return true;const key=learnerSaveQueueKey(l);const timer=saveTimers.get(key);if(timer)clearTimeout(timer);saveTimers.delete(key);const previous=inFlightSaves.get(key)||Promise.resolve();const current=previous.catch(()=>{}).then(()=>saveLearner(l));inFlightSaves.set(key,current);try{await current;$('rasmKjseaStatus').textContent='Saved in this browser.';$('rasmKjseaStatus').style.color='#047857';return true;}catch(err){console.error('[KJSEA] Browser save failed:',err);$('rasmKjseaStatus').textContent='BROWSER SAVE FAILED — NOT SAVED: '+(err?.message||String(err));$('rasmKjseaStatus').style.color='#b91c1c';if(window.Swal)Swal.fire({icon:'error',title:'KJSEA points were not saved',text:err?.message||'Browser storage is unavailable.'});throw err;}finally{if(inFlightSaves.get(key)===current)inFlightSaves.delete(key);}}
+    function scheduleLearnerSave(l){if(!l)return;const key=learnerSaveQueueKey(l);if(saveTimers.has(key))clearTimeout(saveTimers.get(key));$('rasmKjseaStatus').textContent='Saving in this browser…';$('rasmKjseaStatus').style.color='#b45309';const timer=setTimeout(()=>{saveTimers.delete(key);saveLearnerNow(l).catch(err=>console.error('[KJSEA] Deferred save remains unsaved:',err));},350);saveTimers.set(key,timer);}
+    async function flushPendingSaves(){const keys=[...saveTimers.keys()];const pending=keys.map(key=>{const l=learners.find(x=>learnerSaveQueueKey(x)===key);if(l)return saveLearnerNow(l);const timer=saveTimers.get(key);if(timer)clearTimeout(timer);saveTimers.delete(key);return Promise.resolve(true);});const results=await Promise.allSettled([...pending,...inFlightSaves.values()]);const failures=results.filter(r=>r.status==='rejected');if(failures.length)throw new Error(`${failures.length} pending KJSEA save(s) failed. Resolve the browser storage error before continuing.`);return true;}
+    function syncGradeOptions(){
+      const target=$('rasmKjseaGrade'),source=$('gradeSelect');if(!target)return;
+      const current=target.value;const opts=[];const seen=new Set();
+      [...(source?.options||[])].filter(o=>String(o.value||'').trim()).forEach(o=>{const value=String(o.value).trim(),key=normalizeKjseaGrade(value);if(!seen.has(key)){seen.add(key);opts.push({value,text:String(o.textContent||value).trim()});}});
+      // If the main selector is not populated yet, derive choices from the
+      // already-loaded register. This dropdown then operates independently.
+      if(!opts.length&&Array.isArray(window.allStudents))window.allStudents.forEach((d,i)=>{const value=registeredKjseaGrade(d,'');const key=normalizeKjseaGrade(value);if(value&&!seen.has(key)){seen.add(key);opts.push({value,text:value});}});
+      opts.sort((a,b)=>a.text.localeCompare(b.text,undefined,{numeric:true,sensitivity:'base'}));
+      target.innerHTML='<option value="">Select KJSEA grade/class</option>'+opts.map(o=>`<option value="${esc(o.value)}">${esc(o.text)}</option>`).join('');
+      if(opts.some(o=>o.value===current))target.value=current;
+    }
+    function renderGrid(){const host=$('rasmKjseaEntryWrap'),names=subjectNames();if(!learners.length){host.innerHTML='<div style="padding:18px;text-align:center;color:#64748b;">No learners loaded. Select a grade and load the class.</div>';return;}const pageCount=Math.max(1,Math.ceil(learners.length/KJSEA_PAGE_SIZE));kjseaPage=Math.max(0,Math.min(kjseaPage,pageCount-1));const start=kjseaPage*KJSEA_PAGE_SIZE,end=Math.min(start+KJSEA_PAGE_SIZE,learners.length);const pageRows=learners.slice(start,end);host.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 2px;font-size:12px;color:#475569;"><span>Showing learners ${start+1}–${end} of ${learners.length}</span><span style="display:flex;align-items:center;gap:8px;"><button type="button" data-kjsea-page="prev" ${kjseaPage===0?'disabled':''}>← Previous</button><b>Page ${kjseaPage+1} of ${pageCount}</b><button type="button" data-kjsea-page="next" ${kjseaPage>=pageCount-1?'disabled':''}>Next →</button></span></div><table><thead><tr><th>No.</th><th style="text-align:left;min-width:180px;">Learner Name</th>${names.map(n=>`<th>${esc(n)}<br><small>Points / Level</small></th>`).join('')}<th>Total<br>Points</th><th>Average<br>Points</th><th>KNEC Aggregate<br>Category</th></tr></thead><tbody>${pageRows.map((l,offset)=>{const i=start+offset;return `<tr data-kjsea-row="${i}"><td>${i+1}</td><td style="text-align:left;font-weight:800;">${esc(l.name)}</td>${names.map((n,j)=>`<td><input class="kjsea-point" type="number" min="1" max="8" step="1" inputmode="numeric" data-kjsea-learner="${i}" data-kjsea-subject="${j}" aria-label="${esc(n)} points for ${esc(l.name)}" value="${l.points[j]??''}"><span class="kjsea-level" id="kjsea-level-${i}-${j}">${l.points[j]?labels[l.points[j]]:''}</span></td>`).join('')}<td class="kjsea-total" id="kjsea-total-${i}">—</td><td class="kjsea-average" id="kjsea-average-${i}">—</td><td class="kjsea-category" id="kjsea-category-${i}">Pending</td></tr>`;}).join('')}</tbody></table><div style="display:flex;justify-content:flex-end;gap:8px;padding:8px 2px;"><button type="button" data-kjsea-page="prev" ${kjseaPage===0?'disabled':''}>← Previous</button><button type="button" data-kjsea-page="next" ${kjseaPage>=pageCount-1?'disabled':''}>Next →</button></div>`;updateTotals();}
+    function updateLearnerTotal(i){const l=learners[i];if(!l)return;const vals=l.points.filter(v=>Number.isInteger(v)&&v>=1&&v<=8);const total=vals.reduce((a,b)=>a+b,0);const t=$(`kjsea-total-${i}`),a=$(`kjsea-average-${i}`),c=$(`kjsea-category-${i}`);if(t)t.textContent=vals.length?`${total} / ${vals.length*8}`:'—';if(a)a.textContent=vals.length?(total/vals.length).toFixed(2):'—';if(c)c.textContent=schoolCategory(total,vals.length);}
+    function updateTotals(){const start=kjseaPage*KJSEA_PAGE_SIZE,end=Math.min(start+KJSEA_PAGE_SIZE,learners.length);for(let i=start;i<end;i++)updateLearnerTotal(i);}
+    async function loadClass(){
+      const grade=selectedGrade(),year=selectedAcademicYear(),sid=schoolId();
+      if(!year){if(window.Swal)await Swal.fire({icon:'warning',title:'Select academic year',text:'Choose the year to which these KJSEA results belong before loading or editing points.'});else $('rasmKjseaStatus').textContent='Select the academic year first.';return;}
+      if(!grade){if(window.Swal)await Swal.fire({icon:'warning',title:'Select a grade',text:'Choose the class in the normal Marks Entry grade selector or here.'});return;}
+      if(!sid){if(window.Swal)await Swal.fire({icon:'error',title:'School session unavailable',text:'Please sign in again so browser data can be kept separate for this school.'});return;}
+      const btn=$('rasmKjseaLoad');btn.disabled=true;btn.textContent='Loading…';$('rasmKjseaStatus').textContent='Loading registered learners and previously saved KJSEA points…';
+      try{
+        await flushPendingSaves();
+        activeGradeKey=gradeKey(grade);
+        const roster=await getKjseaRoster(sid);
+        const saved=readLocalKjsea(grade,year);
+        const savedLearners=saved?.learners||{};
+        if(Array.isArray(saved?.subjects)&&saved.subjects.length===9){document.querySelectorAll('#rasmKjseaSubjectNames input').forEach((el,i)=>{el.value=saved.subjects[i]||defaults[i];});}
+        const normalizeName=value=>String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+        const normalizeGrade=value=>normalizeKjseaGrade(value);
+        const streamSpecific=normalizeGrade(grade)!==normalizeGrade(kjseaGradeLevel(grade));
+        const found=[],foundKeys=new Set(),foundNames=new Set();
+        roster.forEach(({key:studentKey,data:d})=>{
+          const actualGrade=registeredKjseaGrade(d,grade);
+          if(normalizeGrade(actualGrade)!==normalizeGrade(grade))return;
+          const old=savedLearners[studentKey]||{};
+          const points=Array.isArray(old.points)?Array.from({length:9},(_,i)=>{const v=Number(old.points[i]);return Number.isInteger(v)&&v>=1&&v<=8?v:null;}):Array(9).fill(null);
+          const name=String(d.name||d.fullName||d.studentName||d.learnerName||old.name||'Unknown Learner').trim();
+          found.push({key:studentKey,name,grade:actualGrade||grade,points,academicYear:year});
+          foundKeys.add(studentKey);if(normalizeName(name))foundNames.add(normalizeName(name));
+        });
+        let skippedUnassigned=0,skippedDuplicates=0;
+        Object.entries(savedLearners).forEach(([key,old])=>{
+          if(!old?.imported||foundKeys.has(key))return;
+          // A whole-grade import has no reliable stream identity until it is
+          // matched to the registered learner. Never leak unmatched grade-9
+          // rows into a stream such as 9B.
+          if(streamSpecific){skippedUnassigned++;return;}
+          if(normalizeGrade(old.grade||'')!==normalizeGrade(grade))return;
+          const name=String(old.name||'Imported Learner').trim();
+          const identity=normalizeName(name);
+          if(identity&&foundNames.has(identity)){skippedDuplicates++;return;}
+          if(identity)foundNames.add(identity);
+          const points=Array.isArray(old.points)?Array.from({length:9},(_,i)=>{const v=Number(old.points[i]);return Number.isInteger(v)&&v>=1&&v<=8?v:null;}):Array(9).fill(null);
+          found.push({key,name,grade:old.grade||grade,points,imported:true,academicYear:year});foundKeys.add(key);
+        });
+        found.sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'}));
+        learners=found;kjseaPage=0;renderGrid();$('rasmKjseaAnalysis').style.display='none';
+        const restored=found.filter(l=>l.points.some(v=>v!==null)).length;
+        const extraNote=skippedUnassigned?` ${skippedUnassigned} unmatched whole-grade import row(s) were excluded because their stream cannot be verified.`:'';
+        const duplicateNote=skippedDuplicates?` ${skippedDuplicates} duplicate imported row(s) were skipped.`:'';
+        $('rasmKjseaStatus').textContent=`${found.length} learner(s) loaded for ${grade} (${year}). Restored saved points for ${restored} learner(s).${extraNote}${duplicateNote} New edits save automatically.`;
+        $('rasmKjseaStatus').style.color='#047857';
+      }catch(e){console.error('KJSEA class load failed:',e);$('rasmKjseaStatus').textContent='Could not load class or browser-saved points: '+(e?.message||String(e));$('rasmKjseaStatus').style.color='#b91c1c';if(window.Swal)await Swal.fire({icon:'error',title:'Could not load KJSEA class',text:e?.message||'Please check that the school register is available and browser storage is enabled.'});}
+      finally{btn.disabled=false;btn.textContent='↻ Load Class';}
+    }
+    function parseCsvRow(line){
+      const cells=[];let value='',quoted=false;
+      for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(quoted&&line[i+1]==='"'){value+='"';i++;}else quoted=!quoted;}else if(ch===','&&!quoted){cells.push(value.trim());value='';}else value+=ch;}
+      if(quoted)throw new Error('Unclosed quoted CSV field.');cells.push(value.trim());return cells;
+    }
+    function parseBulkKjseaText(raw){
+      const levelPoints={EE1:8,EE2:7,ME1:6,ME2:5,AE1:4,AE2:3,BE1:2,BE2:1};
+      const parsed=[],errors=[];
+      String(raw||'').split(/\r?\n/).forEach((line,lineIndex)=>{
+        const trimmed=line.trim();if(!trimmed||/^\|?\s*:?-{2,}/.test(trimmed))return;
+        let cells;
+        if(trimmed.includes('|'))cells=trimmed.replace(/^\|/,'').replace(/\|$/,'').split('|').map(x=>x.trim());
+        else if(trimmed.includes('\t'))cells=trimmed.split('\t').map(x=>x.trim());
+        else if(trimmed.includes(',')){try{cells=parseCsvRow(trimmed);}catch(err){errors.push(`Line ${lineIndex+1}: ${err.message}`);return;}}
+        else return;
+        if(/^rank$/i.test(cells[0]||'')||/^overall rank$/i.test(cells[0]||''))return;
+        if(cells.length<11)return;
+        const rankText=String(cells[0]||'').replace(/[^\d]/g,'');
+        const name=String(cells[1]||'').replace(/\s+/g,' ').trim();if(!name)return;
+        let gradeCells=[];
+        // Full detailed report layout: rank, learner, grade, then nine
+        // point/level pairs (e.g. 7, EE2), followed by totals/averages.
+        if(cells.length>=21&&/^\d+[a-z]+$/i.test(normalizeKjseaGrade(cells[2]||''))){
+          gradeCells=Array.from({length:9},(_,i)=>String(cells[4+i*2]||'').toUpperCase().replace(/\s+/g,''));
+        }
+        // Compact source layout: rank, learner, nine CBC levels.
+        if(gradeCells.length!==9||gradeCells.some(g=>!Object.prototype.hasOwnProperty.call(levelPoints,g))){
+          const compact=cells.slice(2,11).map(x=>String(x||'').toUpperCase().replace(/\s+/g,''));
+          if(compact.length===9&&compact.every(g=>Object.prototype.hasOwnProperty.call(levelPoints,g)))gradeCells=compact;
+        }
+        if(gradeCells.length!==9||gradeCells.some(g=>!Object.prototype.hasOwnProperty.call(levelPoints,g))){
+          errors.push(`Line ${lineIndex+1}: could not find nine valid CBC levels. Detailed tables must include each subject's level (EE1, EE2, ME1, ME2, AE1, AE2, BE1, BE2).`);return;
+        }
+        parsed.push({rank:Number(rankText)||parsed.length+1,name,sourceGrade:cells.length>2?String(cells[2]||'').trim():'',points:gradeCells.map(g=>levelPoints[g]),grades:gradeCells});
+      });
+      return {rows:parsed,errors};
+    }
+    // Treat labels such as 9A and 9B as separate registered classes.
+    // Do not collapse them to Grade 9 or infer that the suffix is a stream.
+    function kjseaGradeLevel(value){const normalized=normalizeKjseaGrade(value);const numeric=normalized.match(/^\d+/);return numeric?numeric[0]:normalized;}
+    function registeredKjseaGrade(data,fallback=''){
+      // Return the actual registered display label (preserving case: 9A,
+      // 8Red), while all comparisons use normalizeKjseaGrade separately.
+      const fields=[data?.grade,data?.gradeName,data?.gradeLevel,data?.currentGrade,data?.form,data?.studentGrade,data?.class,data?.className,data?.gradeStream,data?.stream,data?.streamName,data?.classStream,data?.streamId,data?.section,data?.sectionName,data?.arm,data?.classArm]
+        .map(v=>String(v??'').trim()).filter(Boolean);
+      const tidy=value=>String(value||'').trim().replace(/^grade\s*/i,'').replace(/^(\d+)\s*[-_ ]+\s*([a-z])/i,'$1$2');
+      const full=fields.find(v=>/^\d+[a-z]+$/i.test(normalizeKjseaGrade(v)));
+      if(full)return tidy(full);
+      const numeric=fields.find(v=>/^\d+$/.test(normalizeKjseaGrade(v)));
+      const suffix=fields.find(v=>/^[a-z]+$/i.test(normalizeKjseaGrade(v)));
+      if(numeric&&suffix)return tidy(numeric)+tidy(suffix);
+      const gradeWithNumber=fields.find(v=>/^\d+/.test(normalizeKjseaGrade(v)));
+      if(gradeWithNumber)return tidy(gradeWithNumber);
+      return tidy(fields[0]||fallback)||String(fallback||'');
+    }
+    function kjseaSameGradeLevel(a,b){return kjseaGradeLevel(a)===kjseaGradeLevel(b);}
+    async function importBulkKjsea(){
+      const raw=$('rasmKjseaBulkText')?.value||'';
+      const feedback=$('rasmKjseaBulkFeedback');
+      const grade=selectedGrade(),year=selectedAcademicYear();
+      if(!year){feedback.textContent='Please select the academic year for these results before importing.';feedback.style.color='#b91c1c';return;}
+      if(!grade){feedback.textContent='Please select the whole target grade (for example Grade 9) before importing the whole-grade results.';feedback.style.color='#b91c1c';return;}
+      const result=parseBulkKjseaText(raw);
+      if(!result.rows.length){feedback.textContent='No valid learner rows were found. Check that each row has rank, name, nine subject levels, total and average.';feedback.style.color='#b91c1c';return;}
+      if(!schoolId()){feedback.textContent='School session unavailable. Sign in again before importing.';feedback.style.color='#b91c1c';return;}
+      const btn=$('rasmKjseaBulkImportBtn');btn.disabled=true;btn.textContent='Reading register…';
+      try{
+        await flushPendingSaves();
+        activeGradeKey=gradeKey(grade);
+        const sid=schoolId();
+        feedback.textContent=`Reading the registered learners for Grade ${grade}…`;feedback.style.color='#1d4ed8';
+        const roster=await getKjseaRoster(sid);
+        const cleanName=value=>String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+        // A whole-grade import selected as 9A must search every registered
+        // learner in grade level 9 (9A, 9B, 9C, etc.), never other grade levels.
+        // Match names with omitted middle names while keeping first + surname
+        // agreement as a safe fallback when the register stores two names.
+        const tokenEquivalent=(a,b)=>{
+          if(a===b)return true;
+          const short=a.length<=b.length?a:b,long=a.length<=b.length?b:a;
+          if(short.length===1)return false;
+          if(short.length<5||long.length-short.length>1)return false;
+          // Allow one common typing/transposition error in longer name tokens.
+          if(short.length===long.length){
+            const diff=[];for(let i=0;i<short.length;i++)if(short[i]!==long[i])diff.push(i);
+            if(diff.length===2&&diff[1]===diff[0]+1&&short[diff[0]]===long[diff[1]]&&short[diff[1]]===long[diff[0]])return true;
+            return diff.length===1;
+          }
+          let i=0,j=0,edits=0;while(i<short.length&&j<long.length){if(short[i]===long[j]){i++;j++;}else{edits++;j++;if(edits>1)return false;}}
+          return true;
+        };
+        const nameMatchScore=(left,right)=>{
+          const a=cleanName(left).split(' ').filter(Boolean),b=cleanName(right).split(' ').filter(Boolean);
+          if(a.length<2||b.length<2)return 0;
+          const shorter=a.length<=b.length?a:b,longer=a.length<=b.length?b:a;let cursor=0;
+          for(const token of longer){if(tokenEquivalent(token,shorter[cursor]))cursor++;if(cursor===shorter.length)break;}
+          return cursor===shorter.length?100+shorter.length:0;
+        };
+        const sameLearnerName=(left,right)=>nameMatchScore(left,right)>0;
+        const rosterLearnerName=x=>x.data.name||x.data.fullName||x.data.studentName||x.data.learnerName||[x.data.firstName,x.data.middleName,x.data.lastName].filter(Boolean).join(' ');
+        const targetGradeLevel=kjseaGradeLevel(grade);
+        const selectedGradeKey=normalizeKjseaGrade(grade);
+        // A whole-grade paste selected under 9A must be matched against every
+        // registered class in Grade 9 (9A, 9B, 9C...), not just the selected class.
+        const gradeRoster=roster.filter(x=>{
+          const registeredClass=registeredKjseaGrade(x.data,'');
+          return !!registeredClass&&kjseaGradeLevel(registeredClass)===targetGradeLevel;
+        }).map(x=>{ 
+          const name=rosterLearnerName(x),tokens=cleanName(name).split(' ').filter(Boolean);
+          return {...x,_kjseaName:name,_kjseaTokens:tokens,_kjseaBucket:tokens.length>=2?tokens[0].slice(0,1):''};
+        });
+        // Index once by first-name + surname. Each imported row now checks only
+        // plausible candidates instead of filtering the whole class repeatedly.
+        const rosterNameIndex=new Map();
+        gradeRoster.forEach(x=>{if(!x._kjseaBucket)return;const list=rosterNameIndex.get(x._kjseaBucket)||[];list.push(x);rosterNameIndex.set(x._kjseaBucket,list);});
+        const seen=new Map(),used=new Set(),unmatched=[],ambiguous=[],duplicateImports=[];
+        const uniqueRows=[];const importNameSeen=new Set();
+        result.rows.forEach(r=>{const identity=cleanName(r.name).replace(/ /g,'');if(identity&&importNameSeen.has(identity)){duplicateImports.push(r.name);return;}if(identity)importNameSeen.add(identity);uniqueRows.push(r);});
+        feedback.textContent=`Matching ${uniqueRows.length} unique imported learners against ${gradeRoster.length} registered learners in Grade ${grade}…`;
+        btn.textContent='Matching 0/'+uniqueRows.length+'…';
+        const imported=uniqueRows.map((r,rowIndex)=>{
+          const normalizedImportedName=cleanName(r.name);
+          const importedTokens=normalizedImportedName.split(' ').filter(Boolean);
+          const bucket=importedTokens.length>=2?importedTokens[0].slice(0,1):'';
+          const candidates=bucket?(rosterNameIndex.get(bucket)||[]):[];
+          const exactMatches=candidates.filter(x=>cleanName(x._kjseaName)===normalizedImportedName);
+          const matches=exactMatches.length?exactMatches:candidates.filter(x=>sameLearnerName(x._kjseaName,r.name));
+          if(rowIndex%10===0||rowIndex===uniqueRows.length-1)btn.textContent=`Matching ${rowIndex+1}/${uniqueRows.length}…`;
+          let match=matches.length===1&&!used.has(matches[0].key)?matches[0]:null;
+          if(matches.length>1||(!match&&matches.some(x=>used.has(x.key))))ambiguous.push(r.name);
+          if(match)used.add(match.key); else unmatched.push(r.name);
+          const base=(normalizedImportedName.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,55)||'learner');
+          const fallback='bulk-'+base+(seen.has(base)?'-'+(seen.get(base)+1):'');
+          seen.set(base,(seen.get(base)||0)+1);
+          const key=match?.key||fallback;
+          return {key,name:String(match?.data?.name||match?.data?.fullName||r.name).trim(),grade:registeredKjseaGrade(match?.data,grade),points:r.points.slice(),academicYear:year,sourceRank:r.rank,imported:!match,learnerKey:match?.key||undefined,matchedRegisteredLearner:!!match};
+        });
+        const previousLearners=learners.slice();
+        learners=imported;kjseaPage=0;
+        renderGrid();
+        feedback.textContent=`Matched ${learners.length} imported learners across the registered Grade ${targetGradeLevel} classes. Saving each learner under their actual class…`;
+        btn.textContent='Saving locally…';
+        // Persist each matched learner in the browser bucket for their actual
+        // registered class. Unmatched rows remain in the selected class bucket
+        // and are clearly reported as pending; they are never assigned to 9B by guess.
+        const byClass=new Map();
+        learners.forEach(l=>{const destination=String(l.grade||grade).trim()||grade;const bucket=byClass.get(destination)||[];bucket.push(l);byClass.set(destination,bucket);});
+        const batchUpdates=[];
+        byClass.forEach((classLearners,className)=>{
+          const localData=readLocalKjsea(className,year);localData.grade=className;localData.year=year;localData.subjects=subjectNames();localData.learners=localData.learners||{};
+          classLearners.forEach(l=>{localData.learners[l.key]={learnerKey:l.key,name:l.name,grade:className,points:l.points.slice(),imported:!!l.imported,updatedAt:Date.now()};});
+          batchUpdates.push({grade:className,data:localData,year});
+        });
+        try{writeLocalKjseaBatch(batchUpdates);}catch(storageError){learners=previousLearners;renderGrid();throw storageError;}
+        $('rasmKjseaAnalysis').style.display='none';
+        const matched=learners.length-unmatched.length;
+        const classesScanned=[...new Set(gradeRoster.map(x=>registeredKjseaGrade(x.data,grade)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}));
+        const classCounts=[...byClass.entries()].map(([name,list])=>`${name}: ${list.length}`).join(', ');
+        const note=unmatched.length?`${unmatched.length} name(s) could not be matched and remain pending under ${grade}; review these names before treating the grade report as complete. `:'';
+        const duplicateNote=[ambiguous.length?`Ambiguous registered names need unique learner names/IDs: ${[...new Set(ambiguous)].join(', ')}. `:'',duplicateImports.length?`${duplicateImports.length} duplicate pasted row(s) were removed: ${[...new Set(duplicateImports)].join(', ')}. `:''].join('');
+        feedback.textContent=`Imported ${learners.length} unique learner(s) for ${year}, whole Grade ${targetGradeLevel}; scanned ${gradeRoster.length} registered learner(s) across ${classesScanned.join(', ')||'no classes'}; matched ${matched}. Saved by actual class (${classCounts}). Browser-local only. ${note}${duplicateNote}${result.errors.length?result.errors.length+' invalid row(s) skipped. ':''}Generate the whole Grade ${targetGradeLevel} merit list to combine all these classes.`;
+        feedback.style.color=unmatched.length||ambiguous.length?'#92400e':'#047857';
+        $('rasmKjseaStatus').textContent=`${learners.length} KJSEA result(s) for ${year} saved in this browser across ${classesScanned.join(', ')}. ${matched} matched registered learners.`;
+        $('rasmKjseaStatus').style.color='#047857';
+        if(result.errors.length)console.warn('[KJSEA bulk import] skipped rows:',result.errors);
+        if(unmatched.length)console.warn('[KJSEA bulk import] names not matched to register:',unmatched);
+        if(ambiguous.length)console.warn('[KJSEA bulk import] duplicate registered names:',ambiguous);
+        analyse();
+      }catch(err){
+        console.error('[KJSEA bulk import] failed:',err);
+        feedback.textContent='Import failed: '+(err?.message||String(err))+' Please check browser storage and retry.';
+        feedback.style.color='#b91c1c';
+      }finally{btn.disabled=false;btn.textContent='Import Class & Analyse';}
+    }
     function levelCount(values){const c={EE1:0,EE2:0,ME2:0,ME1:0,AE2:0,AE1:0,BE2:0,BE1:0};values.forEach(v=>{if(labels[v])c[labels[v]]++;});return c;}
 
     function kjseaSchoolReportHeader(title, gradeLabel){
-      let header='';
-      try{
-        if(typeof schoolHeader==='function') header=schoolHeader({});
-        else if(typeof window.getSchoolPrintHeader==='function') header=window.getSchoolPrintHeader(title);
-      }catch(err){console.warn('KJSEA school header fallback:',err);}
-      if(!header){
-        const school=window.currentSchool||window.schoolProfile||{};
-        const logo=school.logo||school.schoolLogo||school.logoUrl||'';
-        header=`<div style="text-align:center;border-bottom:2px solid #111;padding:8px;margin-bottom:10px;">${logo?`<img src="${esc(logo)}" style="width:65px;height:65px;object-fit:contain;">`:''}<h2 style="margin:4px 0;">${esc(school.name||school.schoolName||'SCHOOL NAME')}</h2><div>${esc(school.address||school.schoolAddress||'')}</div><div style="font-weight:bold;font-style:italic;">${esc(school.motto||'')}</div></div>`;
-      }
-      return header+`<div style="text-align:center;font-weight:900;font-size:17px;margin:8px 0 3px;">${esc(title)}</div><div style="text-align:center;font-weight:800;margin-bottom:10px;">${esc(gradeLabel||selectedGrade())}</div>`;
+      // KJSEA reports must use the name saved in the School Profile. Do not
+      // print generic labels such as "School Name" or repeat a report title.
+      const school=(window.currentSchool&&typeof window.currentSchool==='object'?window.currentSchool:null)
+        ||(window.currentSchoolProfile&&typeof window.currentSchoolProfile==='object'?window.currentSchoolProfile:null)
+        ||(window.schoolProfile&&typeof window.schoolProfile==='object'?window.schoolProfile:{});
+      const name=String(school.name||school.schoolName||'').trim();
+      const address=String(school.address||school.schoolAddress||'').trim();
+      const motto=String(school.motto||'').trim();
+      const logo=String(school.logo||school.schoolLogo||school.logoUrl||'').trim();
+      return `<div class="kjsea-report-header" style="text-align:center;border-bottom:2px solid #111;padding:8px;margin-bottom:10px;">${logo?`<img src="${esc(logo)}" alt="School logo" style="width:65px;height:65px;object-fit:contain;">`:''}${name?`<h2 style="margin:4px 0;">${esc(name)}</h2>`:''}${address?`<div>${esc(address)}</div>`:''}${motto?`<div style="font-weight:bold;font-style:italic;">${esc(motto)}</div>`:''}</div>`;
     }
     function printKjseaReport(reportId){
       const report=$(reportId);
@@ -13209,31 +13548,67 @@ document.addEventListener(
         if(window.Swal) Swal.fire({icon:'info',title:'Report not found',text:'Generate the KJSEA report before printing.'});
         return;
       }
-      // Every KJSEA report (individual and combined) uses this one print route.
-      // Refresh the style on EVERY call so a previous report ID cannot remain targeted.
+
+      // Isolate the report in the existing document flow. Using visibility:hidden
+      // on the rest of the page keeps their layout space and can create blank pages.
       let style=document.getElementById('rasmKjseaTargetPrintStyle');
       if(!style){style=document.createElement('style');style.id='rasmKjseaTargetPrintStyle';document.head.appendChild(style);}
       style.textContent=`
         @page{size:A4 landscape;margin:8mm;}
         @media print{
-          body.kjsea-target-print *{visibility:hidden!important;}
-          body.kjsea-target-print #${reportId},
-          body.kjsea-target-print #${reportId} *{visibility:visible!important;}
-          body.kjsea-target-print #${reportId}{position:absolute!important;left:0!important;top:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;overflow:visible!important;background:#fff!important;}
+          body.kjsea-target-print{margin:0!important;padding:0!important;background:#fff!important;}
+          body.kjsea-target-print #${reportId}{position:static!important;left:auto!important;top:auto!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;overflow:visible!important;background:#fff!important;}
           body.kjsea-target-print #${reportId} .kjsea-no-print{display:none!important;}
           body.kjsea-target-print #${reportId} .kjsea-print-scroll{overflow:visible!important;max-width:none!important;}
+          body.kjsea-target-print #${reportId} .kjsea-report-header{break-inside:avoid!important;page-break-inside:avoid!important;break-after:avoid-page!important;page-break-after:avoid!important;}
+          body.kjsea-target-print #${reportId} .kjsea-report-header + *{break-before:avoid-page!important;page-break-before:avoid!important;}
+          /* Summary blocks must be allowed to flow; keeping an entire grid/card
+             unbroken can strand every heading above it on a nearly empty page. */
+          body.kjsea-target-print #${reportId} .kjsea-summary-grid,
+          body.kjsea-target-print #${reportId} .kjsea-summary-card{break-inside:auto!important;page-break-inside:auto!important;}
+          body.kjsea-target-print #${reportId} .kjsea-print-scroll{break-inside:auto!important;page-break-inside:auto!important;}
+          /* Keep section titles with the first content block, not the whole section. */
+          body.kjsea-target-print #${reportId} h3,
+          body.kjsea-target-print #${reportId} h4{break-after:avoid-page!important;page-break-after:avoid!important;break-inside:avoid!important;page-break-inside:avoid!important;}
+          body.kjsea-target-print #${reportId} table{break-inside:auto!important;page-break-inside:auto!important;}
+          body.kjsea-target-print #${reportId} thead{display:table-header-group!important;}
+          body.kjsea-target-print #${reportId} tfoot{display:table-footer-group!important;}
+          body.kjsea-target-print #${reportId} tr{break-inside:avoid!important;page-break-inside:avoid!important;}
           body.kjsea-target-print #${reportId} table{width:100%!important;min-width:0!important;border-collapse:collapse!important;table-layout:auto!important;font-size:8px!important;}
           body.kjsea-target-print #${reportId} th,body.kjsea-target-print #${reportId} td{border:1px solid #222!important;padding:3px 2px!important;color:#000!important;white-space:normal!important;}
           body.kjsea-target-print #${reportId} th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
         }
       `;
+
+      const changed=[];
+      let branch=report;
+      while(branch && branch!==document.body){
+        const parent=branch.parentElement;
+        if(!parent) break;
+        Array.from(parent.children).forEach(sibling=>{
+          if(sibling!==branch){
+            changed.push({element:sibling,style:sibling.getAttribute('style')});
+            sibling.style.setProperty('display','none','important');
+          }
+        });
+        branch=parent;
+      }
+
+      let cleaned=false;
       const cleanup=()=>{
+        if(cleaned) return;
+        cleaned=true;
+        changed.forEach(item=>{
+          if(item.style===null) item.element.removeAttribute('style');
+          else item.element.setAttribute('style',item.style);
+        });
         document.body.classList.remove('kjsea-target-print');
         window.removeEventListener('afterprint',cleanup);
       };
+
       document.body.classList.add('kjsea-target-print');
       window.addEventListener('afterprint',cleanup,{once:true});
-      // Give school-logo images a chance to finish loading before the print dialog opens.
+
       const images=Array.from(report.querySelectorAll('img')).filter(img=>!img.complete);
       Promise.all(images.map(img=>new Promise(resolve=>{
         img.addEventListener('load',resolve,{once:true});
@@ -13244,12 +13619,11 @@ document.addEventListener(
         finally{setTimeout(cleanup,2500);}
       });
     }
-
     function analyse(){
       if(!learners.length){if(window.Swal)Swal.fire({icon:'info',title:'Load a class first',text:'Load the learners before analysing KJSEA points.'});return;}
       const names=subjectNames();
-      const rows=learners.map(l=>{const vals=l.points.filter(v=>Number.isInteger(v)&&v>=1&&v<=8);return {...l,total:vals.reduce((a,b)=>a+b,0),count:vals.length,average:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0};}).filter(l=>l.count>0).sort((a,b)=>b.total-a.total||b.average-a.average||a.name.localeCompare(b.name));
-      let rank=0,last=null;rows.forEach((r,i)=>{if(last===null||r.total!==last)rank=i+1;r.rank=rank;last=r.total;});
+      const rows=learners.map(l=>{const vals=l.points.filter(v=>Number.isInteger(v)&&v>=1&&v<=8);return {...l,total:vals.reduce((a,b)=>a+b,0),count:vals.length,average:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0,complete:vals.length===9};}).filter(l=>l.count>0).sort((a,b)=>Number(b.complete)-Number(a.complete)||b.total-a.total||a.name.localeCompare(b.name));
+      let rank=0,last=null;rows.forEach(r=>{if(!r.complete){r.rank='Pending';return;}if(last===null||r.total!==last)rank++;r.rank=rank;last=r.total;});
       const allPoints=learners.flatMap(l=>l.points.filter(v=>Number.isInteger(v)&&v>=1&&v<=8));
       const classAverage=allPoints.length?allPoints.reduce((a,b)=>a+b,0)/allPoints.length:0;
       const subjectRows=names.map((name,j)=>{const vals=learners.map(l=>l.points[j]).filter(v=>Number.isInteger(v)&&v>=1&&v<=8);return {name,vals,counts:levelCount(vals),average:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0};});
@@ -13257,9 +13631,9 @@ document.addEventListener(
       const host=$('rasmKjseaAnalysis');host.style.display='block';
       host.innerHTML=`<div id="rasmKjseaAnalysisReport" style="background:#fff;padding:14px;border:1px solid #cbd5e1;border-radius:10px;">
         ${kjseaSchoolReportHeader('KJSEA WHOLE-CLASS ANALYSIS')}
-        <h3 style="color:#172554;font-size:18px;margin:0 0 8px;">Class summary</h3>
+        <h3 style="color:#172554;font-size:18px;margin:0 0 8px;">Class summary</h3><p style="font-size:11px;color:#92400e;background:#fff7ed;border:1px solid #fed7aa;padding:8px;border-radius:7px;">School-use analysis only: totals, averages and ranks below are internal comparisons. KNEC states that the nine KJSEA subjects are not combined into an aggregate score; no C1–C4 aggregate category is assigned.</p>
         <div class="kjsea-summary-grid"><div class="kjsea-summary-card"><small>Learners analysed</small><b>${rows.length}</b></div><div class="kjsea-summary-card"><small>Class average points</small><b>${classAverage.toFixed(2)}</b></div><div class="kjsea-summary-card"><small>Complete 9-subject records</small><b>${complete}</b></div><div class="kjsea-summary-card"><small>Points entered</small><b>${filled}/${totalCells}</b></div></div>
-        <h4 style="margin:15px 0 5px;color:#1e3a8a;">Learner ranking</h4><div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table"><thead><tr><th>Rank</th><th style="text-align:left;">Learner</th><th>Subjects entered</th><th>Total points</th><th>Average points</th><th>Mean CBC level</th><th>School category</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.rank}</td><td style="text-align:left;font-weight:800;">${esc(r.name)}</td><td>${r.count}/9</td><td><b>${r.total}</b></td><td>${r.average.toFixed(2)}</td><td>${labels[Math.max(1,Math.min(8,Math.round(r.average)))]||'—'}</td><td><b>${schoolCategory(r.total,r.count)}</b></td></tr>`).join('')||'<tr><td colspan="7">No points have been entered.</td></tr>'}</tbody></table></div>
+        <h4 style="margin:15px 0 5px;color:#1e3a8a;">Internal school comparison (complete records ranked first)</h4><div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table"><thead><tr><th>Rank</th><th style="text-align:left;">Learner</th><th>Subjects entered</th><th>Internal points total</th><th>Internal average</th><th>Mean CBC level</th><th>KNEC aggregate category</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.rank}</td><td style="text-align:left;font-weight:800;">${esc(r.name)}</td><td>${r.count}/9</td><td><b>${r.total}</b></td><td>${r.average.toFixed(2)}</td><td>${labels[Math.max(1,Math.min(8,Math.round(r.average)))]||'—'}</td><td><b>${schoolCategory(r.total,r.count)}</b></td></tr>`).join('')||'<tr><td colspan="7">No points have been entered.</td></tr>'}</tbody></table></div>
         <h4 style="margin:18px 0 5px;color:#1e3a8a;">Subject performance and eight-level distribution</h4><div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table"><thead><tr><th style="text-align:left;">Subject</th><th>Learners scored</th><th>Average points</th><th>EE1</th><th>EE2</th><th>ME2</th><th>ME1</th><th>AE2</th><th>AE1</th><th>BE2</th><th>BE1</th></tr></thead><tbody>${subjectRows.map(r=>`<tr><td style="text-align:left;font-weight:800;">${esc(r.name)}</td><td>${r.vals.length}</td><td>${r.vals.length?r.average.toFixed(2):'—'}</td>${['EE1','EE2','ME2','ME1','AE2','AE1','BE2','BE1'].map(k=>`<td>${r.counts[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
         <div class="kjsea-no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;"><button type="button" id="rasmKjseaPrint" style="padding:10px 15px;border:0;border-radius:8px;background:#334155;color:#fff;font-weight:800;">🖨️ Print KJSEA Analysis</button></div>
       </div>`;
@@ -13272,132 +13646,186 @@ document.addEventListener(
       const rows=learners.map(l=>{const vals=l.points.filter(v=>Number.isInteger(v)&&v>=1&&v<=8);return {...l,total:vals.reduce((a,b)=>a+b,0),count:vals.length,average:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0};})
         .sort((a,b)=>b.total-a.total||b.average-a.average||a.name.localeCompare(b.name,undefined,{sensitivity:'base'}));
       let rank=0,lastTotal=null,lastAverage=null;
-      rows.forEach((r,i)=>{if(r.count===0){r.rank='—';return;}if(lastTotal===null||r.total!==lastTotal||r.average!==lastAverage)rank=i+1;r.rank=rank;lastTotal=r.total;lastAverage=r.average;});
+      rows.sort((a,b)=>Number(b.count===9)-Number(a.count===9)||b.total-a.total||b.average-a.average||a.name.localeCompare(b.name,undefined,{sensitivity:'base'}));
+      rows.forEach(r=>{if(r.count!==9){r.rank=r.count?'Pending':'—';return;}if(lastTotal===null||r.total!==lastTotal||r.average!==lastAverage)rank++;r.rank=rank;lastTotal=r.total;lastAverage=r.average;});
+      const subjectSummaries=names.map((name,j)=>{
+        const values=learners.map(l=>l.points[j]).filter(v=>Number.isInteger(v)&&v>=1&&v<=8);
+        const total=values.reduce((a,b)=>a+b,0);
+        const average=values.length?total/values.length:0;
+        return {name,total,average,count:values.length,level:values.length?(labels[Math.max(1,Math.min(8,Math.round(average)))]||'—'):'—'};
+      });
+      const classPoints=learners.reduce((sum,l)=>sum+l.points.filter(v=>Number.isInteger(v)&&v>=1&&v<=8).reduce((a,b)=>a+b,0),0);
+      const classLearnerAverage=learners.length?classPoints/learners.length:0;
+      const classEntered=learners.reduce((sum,l)=>sum+l.points.filter(v=>Number.isInteger(v)&&v>=1&&v<=8).length,0);
       const host=$('rasmKjseaAnalysis');host.style.display='block';
       host.innerHTML=`<div id="rasmKjseaDetailedMeritReport" style="background:#fff;padding:14px;border:1px solid #cbd5e1;border-radius:10px;">
         ${kjseaSchoolReportHeader('KJSEA DETAILED LEARNER MERIT LIST')}
-        <div style="font-size:11px;color:#64748b;text-align:center;margin:0 0 12px;">Each learner’s points and CBC performance level in all nine subjects</div>
-        <div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table" style="width:100%;"><thead><tr><th>Rank</th><th style="text-align:left;min-width:150px;">Learner Name</th>${names.map(n=>`<th colspan="2" style="min-width:75px;">${esc(n)}</th>`).join('')}<th>Total<br>/72</th><th>Average</th><th>Subjects<br>entered</th><th>School<br>Category</th></tr><tr><th></th><th></th>${names.map(()=>'<th>Points</th><th>Level</th>').join('')}<th></th><th></th><th></th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.rank}</b></td><td style="text-align:left;font-weight:800;">${esc(r.name)}</td>${r.points.map(v=>`<td>${v===null?'—':`<b>${v}</b>`}</td><td>${v===null?'—':`<span style="color:#047857;font-weight:900;">${labels[v]}</span>`}</td>`).join('')}<td><b>${r.count?r.total:'—'}</b></td><td>${r.count?r.average.toFixed(2):'—'}</td><td>${r.count}/9</td><td><b>${schoolCategory(r.total,r.count)}</b></td></tr>`).join('')}</tbody></table></div>
-        <div style="font-size:11px;color:#64748b;margin-top:9px;">Ranking is based on total points. Learners with equal totals are ordered by average points; learners with no points appear at the bottom as unranked. A dash indicates a subject point has not yet been entered.</div>
+        <div style="font-size:11px;color:#64748b;text-align:center;margin:0 0 12px;">Each learner’s points and CBC performance level in all nine subjects. Totals/ranks are internal school comparisons only, not an official KJSEA aggregate; KNEC does not combine the nine subjects into an aggregate score.</div>
+        <div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table" style="width:100%;"><thead><tr><th>Rank</th><th style="text-align:left;min-width:150px;">Learner Name</th>${names.map(n=>`<th colspan="2" style="min-width:75px;">${esc(n)}</th>`).join('')}<th>Internal total<br>/72</th><th>Internal average</th><th>Subjects<br>entered</th><th>KNEC aggregate<br>category</th></tr><tr><th></th><th></th>${names.map(()=>'<th>Points</th><th>Level</th>').join('')}<th></th><th></th><th></th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.rank}</b></td><td style="text-align:left;font-weight:800;">${esc(r.name)}</td>${r.points.map(v=>`<td>${v===null?'—':`<b>${v}</b>`}</td><td>${v===null?'—':`<span style="color:#047857;font-weight:900;">${labels[v]}</span>`}</td>`).join('')}<td><b>${r.count?r.total:'—'}</b></td><td>${r.count?r.average.toFixed(2):'—'}</td><td>${r.count}/9</td><td><b>${schoolCategory(r.total,r.count)}</b></td></tr>`).join('')}
+        <tr style="background:#e0e7ff;font-weight:900;border-top:2px solid #334155;"><td colspan="2" style="text-align:left;">CLASS TOTAL</td>${subjectSummaries.map(x=>`<td><b>${x.count?x.total:'—'}</b></td><td>—</td>`).join('')}<td><b>${classEntered?classPoints:'—'}</b></td><td><b>${learners.length?classLearnerAverage.toFixed(2):'—'}</b></td><td>${classEntered}</td><td>—</td></tr>
+        <tr style="background:#f1f5f9;font-weight:900;"><td colspan="2" style="text-align:left;">CLASS AVERAGE</td>${subjectSummaries.map(x=>`<td><b>${x.count?x.average.toFixed(2):'—'}</b></td><td>${x.level}</td>`).join('')}<td><b>${learners.length?classLearnerAverage.toFixed(2):'—'}</b></td><td><b>${classEntered? (classPoints/classEntered).toFixed(2):'—'}</b></td><td>${learners.length? (classEntered/learners.length).toFixed(2):'—'}/9</td><td>—</td></tr>
+        </tbody></table></div>
+        <div style="font-size:11px;color:#64748b;margin-top:9px;">CLASS TOTAL shows the sum of learner points in each subject. CLASS AVERAGE shows the average points among learners with a score in that subject, together with the equivalent CBC level. Overall class total is the sum of all entered subject points; overall class average is the mean total points per learner. Ranking is based on total points. Learners with no points appear at the bottom as unranked. A dash indicates a subject point has not yet been entered.</div>
         <div class="kjsea-no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;"><button type="button" id="rasmKjseaPrintMerit" style="padding:10px 15px;border:0;border-radius:8px;background:#334155;color:#fff;font-weight:800;">🖨️ Print Detailed Merit List</button></div>
       </div>`;
       $('rasmKjseaPrintMerit')?.addEventListener('click',()=>printKjseaReport('rasmKjseaDetailedMeritReport'));
       host.scrollIntoView({behavior:'smooth',block:'start'});
     }
-    async function clearPoints(){if(!learners.length)return;let confirmed=true;if(window.Swal){const answer=await Swal.fire({icon:'warning',title:'Clear saved KJSEA points?',text:'This will permanently delete the saved nine-subject points for every learner in this grade from Firebase.',showCancelButton:true,confirmButtonText:'Delete saved points',confirmButtonColor:'#dc2626'});confirmed=answer.isConfirmed;}else confirmed=window.confirm('Permanently delete saved KJSEA points for this grade?');if(!confirmed)return;const btn=$('rasmKjseaClear');btn.disabled=true;try{for(const timer of saveTimers.values())clearTimeout(timer);saveTimers.clear();await Promise.all(learners.map(l=>firebaseWrite(kjseaRoot()+'/learners/'+l.key,null)));learners.forEach(l=>l.points=Array(9).fill(null));renderGrid();$('rasmKjseaAnalysis').style.display='none';$('rasmKjseaStatus').textContent='Saved KJSEA points for this grade have been deleted from Firebase.';$('rasmKjseaStatus').style.color='#047857';}catch(e){$('rasmKjseaStatus').textContent='Could not clear all saved points: '+(e?.message||String(e));$('rasmKjseaStatus').style.color='#b91c1c';if(window.Swal)await Swal.fire({icon:'error',title:'Clear failed',text:e?.message||String(e)});}finally{btn.disabled=false;}}
-    function combinedGradeOptions(){
-      const source=$('gradeSelect');
-      const select=$('rasmKjseaGrade');
-      const options=[...(source?.options||[])].filter(o=>String(o.value||'').trim()).map(o=>({value:String(o.value).trim(),label:String(o.textContent||o.value).trim()}));
-      const fallback=[...(select?.options||[])].filter(o=>String(o.value||'').trim()).map(o=>({value:String(o.value).trim(),label:String(o.textContent||o.value).trim()}));
-      const seen=new Set();
-      return (options.length?options:fallback).filter(o=>{const k=o.value.toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});
-    }
+    async function clearPoints(){if(!learners.length)return;let confirmed=true;if(window.Swal){const answer=await Swal.fire({icon:'warning',title:'Clear browser-saved KJSEA points?',text:'This removes the KJSEA points for the currently loaded grade from this browser only. It does not affect Firebase or ordinary examination marks.',showCancelButton:true,confirmButtonText:'Clear browser points',confirmButtonColor:'#dc2626'});confirmed=answer.isConfirmed;}else confirmed=window.confirm('Clear KJSEA points for this grade from this browser?');if(!confirmed)return;const btn=$('rasmKjseaClear');btn.disabled=true;try{for(const timer of saveTimers.values())clearTimeout(timer);saveTimers.clear();const activeWrites=await Promise.allSettled([...inFlightSaves.values()]);if(activeWrites.some(r=>r.status==='rejected'))throw new Error('A pending save failed. Resolve the browser storage problem before clearing points.');learners.forEach(l=>l.points=Array(9).fill(null));const clearYear=String(learners[0]?.academicYear||selectedAcademicYear());const data=readLocalKjsea(selectedGrade(),clearYear);data.learners=data.learners||{};learners.forEach(l=>{if(data.learners[l.key])data.learners[l.key].points=Array(9).fill(null);});writeLocalKjsea(selectedGrade(),data,clearYear);renderGrid();$('rasmKjseaAnalysis').style.display='none';$('rasmKjseaStatus').textContent='KJSEA points cleared from this browser. Firebase was not changed.';$('rasmKjseaStatus').style.color='#047857';}catch(e){$('rasmKjseaStatus').textContent='Could not clear browser points: '+(e?.message||String(e));$('rasmKjseaStatus').style.color='#b91c1c';if(window.Swal)await Swal.fire({icon:'error',title:'Clear failed',text:e?.message||String(e)});}finally{btn.disabled=false;}}
+    function combinedGradeOptions(){const select=$('rasmKjseaGrade');const seen=new Set();return [...(select?.options||[])].filter(o=>String(o.value||'').trim()).map(o=>({value:String(o.value).trim(),label:String(o.textContent||o.value).trim()})).filter(o=>{const k=normalizeKjseaGrade(o.value);if(seen.has(k))return false;seen.add(k);return true;});}
     function refreshCombinedStreamChoices(){
       const host=$('rasmKjseaCombinedChoices');if(!host)return;
       const options=combinedGradeOptions();
-      if(!options.length){host.innerHTML='<span style="color:#b91c1c;font-size:12px;">No grade/stream options are available. Check the normal Marks Entry grade selector.</span>';return;}
+      if(!options.length){host.innerHTML='<span style="color:#b91c1c;font-size:12px;">No grade/class options are available. Check the normal Marks Entry grade selector.</span>';return;}
       const old=new Set([...host.querySelectorAll('input[data-kjsea-combined-grade]:checked')].map(el=>el.value));
       host.innerHTML=options.map(o=>`<label style="display:flex;align-items:center;gap:6px;padding:7px 8px;border:1px solid #e2e8f0;border-radius:7px;font-size:13px;font-weight:700;color:#334155;background:#fff;"><input type="checkbox" data-kjsea-combined-grade value="${esc(o.value)}" ${old.has(o.value)?'checked':''}>${esc(o.label)}</label>`).join('');
     }
     function selectedCombinedGrades(){return [...($('rasmKjseaCombinedChoices')?.querySelectorAll('input[data-kjsea-combined-grade]:checked')||[])].map(el=>el.value);}
-    function normalizeKjseaGrade(value){return String(value||'').trim().toLowerCase().replace(/^grade\s*/,'').replace(/\s+/g,'');}
+    // Canonicalise labels such as "Grade 9 A", "9-A", "9A" to one key.
+    function normalizeKjseaGrade(value){return String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/^grade\s*/,'').replace(/[^a-z0-9]/g,'');}
+    function generateGradeWideKjseaMeritList(){
+      const current=selectedGrade();
+      if(!current){const status=$('rasmKjseaCombinedStatus');if(status)status.textContent='Select a grade/class first (for example 9A) to generate its merit list.';return;}
+      const level=kjseaGradeLevel(current);
+      const checks=[...($('rasmKjseaCombinedChoices')?.querySelectorAll('input[data-kjsea-combined-grade]')||[])];
+      if(!checks.length){refreshCombinedStreamChoices();}
+      const available=[...($('rasmKjseaCombinedChoices')?.querySelectorAll('input[data-kjsea-combined-grade]')||[])];
+      const selectedLevel=kjseaGradeLevel(current);
+      const matching=available.filter(el=>kjseaGradeLevel(el.value)===selectedLevel);
+      if(!matching.length){const status=$('rasmKjseaCombinedStatus');if(status)status.textContent=`No registered classes were found for Grade ${current}. Check the school class register.`;return;}
+      available.forEach(el=>{el.checked=matching.includes(el);});
+      const classNames=matching.map(el=>el.value);
+      const status=$('rasmKjseaCombinedStatus');if(status)status.textContent=`Generating the whole Grade ${selectedLevel} merit list across ${classNames.join(', ')}.`;
+      generateCombinedKjseaReport('merit');
+    }
     async function fetchCombinedKjseaRows(grades){
       const sid=schoolId();
-      if(!sid||!window.db||typeof window.ref!=='function')throw new Error('Firebase database or school session is unavailable. Sign in again.');
-      if(!Array.isArray(grades)||grades.length<2)throw new Error('Select at least two streams before generating a combined report.');
+      if(!sid)throw new Error('School session is unavailable. Sign in again to access this browser’s school-specific KJSEA data.');
+      if(!Array.isArray(grades)||!grades.length)throw new Error('Select at least one grade/class before generating a report.');
       await flushPendingSaves();
-      const studentsPath=`schools/${sid}/students`;
-      const studentGetter=window.rasmFreshGet||window.fastGet||window.get;
-      if(typeof studentGetter!=='function')throw new Error('Firebase read helper is unavailable.');
-      const studentSnap=await studentGetter(window.ref(window.db,studentsPath));
-      const students=[];
-      if(studentSnap&&typeof studentSnap.forEach==='function')studentSnap.forEach(child=>students.push({key:child.key,data:child.val()||{}}));
-      else{
-        const raw=snapValue(studentSnap)||{};
-        Object.keys(raw).forEach(key=>students.push({key,data:raw[key]||{}}));
-      }
-      const combined=[];
-      let commonSubjects=null;
-      const subjectWarnings=[];
-      const streamDiagnostics=[];
-      const cleanIdentity=value=>String(value??'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+      const students=await getKjseaRoster(sid);
+      const combined=[];let commonSubjects=null;const subjectWarnings=[];const streamDiagnostics=[];
+      const cleanIdentity=value=>String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+      const nameTokens=value=>String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().match(/[a-z0-9]+/g)||[];
+      const learnerTokenEquivalent=(a,b)=>{if(a===b)return true;const short=a.length<=b.length?a:b,long=a.length<=b.length?b:a;if(short.length===1)return long.startsWith(short);if(short.length<5||long.length-short.length>1)return false;if(short.length===long.length){const diff=[];for(let i=0;i<short.length;i++)if(short[i]!==long[i])diff.push(i);if(diff.length===2&&diff[1]===diff[0]+1&&short[diff[0]]===long[diff[1]]&&short[diff[1]]===long[diff[0]])return true;return diff.length===1;}let i=0,j=0,edits=0;while(i<short.length&&j<long.length){if(short[i]===long[j]){i++;j++;}else{edits++;j++;if(edits>1)return false;}}return true;};
+      const learnerNameMatchScore=(left,right)=>{const a=nameTokens(left),b=nameTokens(right);if(a.length<2||b.length<2)return 0;const shorter=a.length<=b.length?a:b,longer=a.length<=b.length?b:a;let cursor=0;for(const token of longer){if(learnerTokenEquivalent(token,shorter[cursor]))cursor++;if(cursor===shorter.length)break;}return cursor===shorter.length?100+shorter.length:0;};
       const validPoints=record=>Array.isArray(record?.points)?Array.from({length:9},(_,i)=>{const v=Number(record.points[i]);return Number.isInteger(v)&&v>=1&&v<=8?v:null;}):Array(9).fill(null);
+      const pointCount=record=>validPoints(record).filter(v=>v!==null).length;
       const learnerIds=(key,data)=>[key,data?.id,data?.studentId,data?.learnerId,data?.admissionNo,data?.adm,data?.assessmentNumber,data?.upn].map(cleanIdentity).filter(Boolean);
       const savedIds=(key,record)=>[key,record?.learnerKey,record?.studentId,record?.learnerId,record?.id,record?.admissionNo,record?.adm,record?.assessmentNumber,record?.upn].map(cleanIdentity).filter(Boolean);
-      const learnerName=data=>String(data?.name||data?.fullName||data?.learnerName||[data?.firstName,data?.middleName,data?.lastName].filter(Boolean).join(' ')||'').trim();
+      const learnerName=data=>String(data?.name||data?.fullName||data?.studentName||data?.learnerName||[data?.firstName,data?.middleName,data?.lastName].filter(Boolean).join(' ')||'').trim();
       const savedName=record=>String(record?.name||record?.learnerName||record?.fullName||[record?.firstName,record?.middleName,record?.lastName].filter(Boolean).join(' ')||'').trim();
-      for(const grade of grades){
-        const savedPath=`schools/${sid}/kjseaPoints/${gradeKey(grade)}`;
-        const saved=await firebaseRead(savedPath);
-        const savedLearners=saved?.learners||{};
-        const savedEntries=Object.entries(savedLearners).filter(([,record])=>record&&typeof record==='object');
-        const gradeStudents=students.filter(({data})=>normalizeKjseaGrade(data.grade||data.currentGrade||data.className)===normalizeKjseaGrade(grade));
-        const diagnostic={grade,path:savedPath,savedCount:savedEntries.length,matchedCount:0,pointsCount:0,rosterCount:gradeStudents.length};
-        streamDiagnostics.push(diagnostic);
-        const configured=Array.isArray(saved?._settings?.subjects)&&saved._settings.subjects.length===9?saved._settings.subjects.map((v,i)=>{const n=String(v||defaults[i]).trim()||defaults[i];return /^mathematics$/i.test(n)?'Maths':n;}):null;
-        if(configured){
-          if(!commonSubjects)commonSubjects=configured;
-          else if(configured.some((v,i)=>v.toLowerCase()!==commonSubjects[i].toLowerCase()))subjectWarnings.push(grade);
+      // Search every KJSEA bucket for this school. Earlier imports could be
+      // stored in 9A even when the matched learner belongs to 9B.
+      const reportYear=selectedAcademicYear();if(!/^\d{4}$/.test(reportYear))throw new Error('Select an academic year before generating a grade or combined report.');
+      const allSaved=[];const subjectSources=[];
+      try{
+        getKjseaYearBuckets(sid,reportYear).forEach(({key:storageKey,grade:bucketGrade,data})=>{
+          if(Array.isArray(data.subjects)&&data.subjects.length===9)subjectSources.push({grade:bucketGrade,subjects:data.subjects});
+          Object.entries(data.learners||{}).forEach(([savedKey,record])=>{if(record&&typeof record==='object')allSaved.push({savedKey,record,bucketGrade,storageKey});});
+        });
+      }catch(err){throw new Error('Could not scan this browser’s saved KJSEA records: '+(err?.message||String(err)));}
+      const selectedRoster=students.filter(({data})=>grades.some(g=>normalizeKjseaGrade(registeredKjseaGrade(data,g))===normalizeKjseaGrade(g)));
+      const selectedRosterByGrade=new Map(grades.map(g=>[g,selectedRoster.filter(({data})=>normalizeKjseaGrade(registeredKjseaGrade(data,g))===normalizeKjseaGrade(g))]));
+      const bestSavedForRoster=new Map();
+      allSaved.sort((a,b)=>pointCount(b.record)-pointCount(a.record)||Number(b.record.updatedAt||0)-Number(a.record.updatedAt||0));
+      for(const entry of allSaved){
+        const {savedKey,record}=entry;const ids=savedIds(savedKey,record);const wantedName=savedName(record);
+        let match=selectedRoster.find(student=>student.key===savedKey||learnerIds(student.key,student.data).some(id=>ids.includes(id)));
+        if(!match&&wantedName){
+          const scored=selectedRoster.map(student=>({student,score:learnerNameMatchScore(learnerName(student.data),wantedName)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+          if(scored.length&&(!scored[1]||scored[0].score>scored[1].score))match=scored[0].student;
         }
-        const usedRoster=new Set();
-        // Use the KJSEA records as the source of saved marks. This prevents a
-        // roster-key mismatch from silently dropping valid points from combined reports.
-        savedEntries.forEach(([savedKey,record])=>{
-          const ids=savedIds(savedKey,record);
-          const name=savedName(record);
-          const wantedName=cleanIdentity(name);
-          let match=gradeStudents.find(student=>!usedRoster.has(student.key)&&student.key===savedKey);
-          if(!match)match=gradeStudents.find(student=>!usedRoster.has(student.key)&&learnerIds(student.key,student.data).some(id=>ids.includes(id)));
-          if(!match&&wantedName)match=gradeStudents.find(student=>!usedRoster.has(student.key)&&cleanIdentity(learnerName(student.data))===wantedName);
-          if(match){usedRoster.add(match.key);diagnostic.matchedCount++;}
-          const points=validPoints(record);
-          if(points.some(v=>v!==null))diagnostic.pointsCount++;
-          const data=match?.data||{};
-          combined.push({key:String(record.learnerKey||match?.key||savedKey),name:learnerName(data)||name||'Unknown Learner',grade:String(data.grade||data.currentGrade||record.grade||grade),points,savedRecordMatched:!!match,savedRecordIncluded:true});
-        });
-        // Keep current registered learners visible even when they have not yet
-        // had a KJSEA record saved for this stream.
-        gradeStudents.forEach(({key,data})=>{
-          if(usedRoster.has(key))return;
-          combined.push({key,name:learnerName(data)||'Unknown Learner',grade:String(data.grade||data.currentGrade||grade),points:Array(9).fill(null),savedRecordMatched:false,savedRecordIncluded:false});
-        });
+        if(match){
+          const existing=bestSavedForRoster.get(match.key);
+          if(!existing||pointCount(record)>pointCount(existing.record)||(pointCount(record)===pointCount(existing.record)&&Number(record.updatedAt||0)>Number(existing.record.updatedAt||0)))bestSavedForRoster.set(match.key,{...entry,match,points:validPoints(record)});
+        }
       }
-      if(!combined.length)throw new Error('No registered learners or saved KJSEA records were found in the selected streams. Check the selected stream names and Firebase paths.');
+      for(const grade of grades){
+        const gradeStudents=selectedRosterByGrade.get(grade)||[];
+        const local=readLocalKjsea(grade,reportYear);
+        const configured=subjectSources.find(x=>normalizeKjseaGrade(x.grade)===normalizeKjseaGrade(grade))?.subjects||local.subjects;
+        if(Array.isArray(configured)&&configured.length===9){const names=configured.map((v,i)=>{const n=String(v||defaults[i]).trim()||defaults[i];return /^mathematics$/i.test(n)?'Maths':n;});if(!commonSubjects)commonSubjects=names;else if(names.some((v,i)=>v.toLowerCase()!==commonSubjects[i].toLowerCase()))subjectWarnings.push(grade);}
+        const diagnostic={grade,paths:['All browser KJSEA buckets for this school'],savedCount:gradeStudents.filter(({key})=>bestSavedForRoster.has(key)).length,matchedCount:0,pointsCount:0,rosterCount:gradeStudents.length,unmatchedCount:0};
+        gradeStudents.forEach(({key,data})=>{
+          const saved=bestSavedForRoster.get(key);let points=Array(9).fill(null);
+          if(saved){points=saved.points;diagnostic.matchedCount++;if(points.some(v=>v!==null))diagnostic.pointsCount++;
+            // Copy verified older misplaced records into the correct class bucket;
+            // keep the original bucket as a recovery copy.
+            const actualGrade=registeredKjseaGrade(data,grade);
+            if(actualGrade){try{const corrected=readLocalKjsea(actualGrade,reportYear);corrected.grade=actualGrade;corrected.learners=corrected.learners||{};corrected.learners[key]={learnerKey:key,name:learnerName(data)||savedName(saved.record),grade:actualGrade,points:points.slice(),imported:false,updatedAt:Number(saved.record.updatedAt||Date.now())};writeLocalKjsea(actualGrade,corrected,reportYear);}catch(err){console.warn('[KJSEA] Could not repair class bucket for',learnerName(data),err);}}
+          }
+          combined.push({key,name:learnerName(data)||'Unknown Learner',grade:registeredKjseaGrade(data,grade),points,savedRecordMatched:!!saved,savedRecordIncluded:!!saved});
+        });
+        const includedNames=new Set(gradeStudents.map(x=>cleanIdentity(learnerName(x.data))));
+        // Imported rows which failed the original register match may still be
+        // the same learner as a registered student (e.g. omitted middle name,
+        // apostrophe, or a small spelling variation). Search the ENTIRE same-
+        // grade-level roster before treating such a row as an extra learner.
+        // This prevents a 79-row import becoming 100+ report rows merely by
+        // adding unmatched copies on top of the registered class lists.
+        const sameLevelRoster=students.filter(({data})=>{
+          const actual=registeredKjseaGrade(data,'');
+          return !!actual&&kjseaGradeLevel(actual)===kjseaGradeLevel(grade);
+        });
+        const pendingImportedNames=[];
+        allSaved.forEach(({savedKey,record,bucketGrade})=>{
+          if(!record.imported||normalizeKjseaGrade(record.grade||bucketGrade)!==normalizeKjseaGrade(grade))return;
+          const name=savedName(record),identity=cleanIdentity(name);if(!identity||includedNames.has(identity))return;
+          const recordIds=savedIds(savedKey,record);
+          const linkedById=sameLevelRoster.some(student=>learnerIds(student.key,student.data).some(id=>recordIds.includes(id)));
+          const possibleRegisterMatches=sameLevelRoster.filter(student=>learnerNameMatchScore(learnerName(student.data),name)>0);
+          // If the import name plausibly refers to a registered learner, do
+          // not add a second row. Scores remain pending until that match is
+          // uniquely resolved; they are never assigned to a guessed learner.
+          if(linkedById||possibleRegisterMatches.length){diagnostic.suppressedPossibleDuplicates=(diagnostic.suppressedPossibleDuplicates||0)+1;return;}
+          if(pendingImportedNames.some(existing=>learnerNameMatchScore(existing,name)>0||cleanIdentity(existing)===identity))return;
+          pendingImportedNames.push(name);
+          combined.push({key:savedKey,name:name||'Imported Learner',grade:record.grade||bucketGrade||grade,points:validPoints(record),imported:true,savedRecordMatched:false,savedRecordIncluded:true});diagnostic.unmatchedCount++;diagnostic.savedCount++;
+        });
+        streamDiagnostics.push(diagnostic);
+      }
+      if(!combined.length)throw new Error('No learners were found in the selected grade/class(es). Check the school register and selected grade names.');
       combined.sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'})||a.grade.localeCompare(b.grade,undefined,{numeric:true,sensitivity:'base'}));
       const savedRecordMatches=streamDiagnostics.reduce((n,d)=>n+d.matchedCount,0);
-      const matchedSavedRecords=combined.filter(l=>l.savedRecordIncluded&&l.points.some(v=>v!==null)).length;
+      const matchedSavedRecords=combined.filter(l=>l.savedRecordMatched&&l.points.some(v=>v!==null)).length;
       return {learners:combined,subjects:commonSubjects||defaults.slice(),grades,subjectWarnings,savedRecordMatches,matchedSavedRecords,streamDiagnostics};
     }
     function combinedRowsWithTotals(list){
       const rows=list.map(l=>{const vals=l.points.filter(v=>Number.isInteger(v)&&v>=1&&v<=8);const total=vals.reduce((a,b)=>a+b,0);return {...l,total,count:vals.length,average:vals.length?total/vals.length:0};});
-      rows.sort((a,b)=>b.total-a.total||b.average-a.average||a.name.localeCompare(b.name,undefined,{sensitivity:'base'})||a.grade.localeCompare(b.grade,undefined,{numeric:true,sensitivity:'base'}));
+      rows.sort((a,b)=>Number(b.count===9)-Number(a.count===9)||b.total-a.total||b.average-a.average||a.name.localeCompare(b.name,undefined,{sensitivity:'base'})||a.grade.localeCompare(b.grade,undefined,{numeric:true,sensitivity:'base'}));
       let rank=0,lastTotal=null,lastAverage=null;
-      rows.forEach((r,i)=>{if(r.count===0){r.rank='—';return;}if(lastTotal===null||r.total!==lastTotal||r.average!==lastAverage)rank=i+1;r.rank=rank;lastTotal=r.total;lastAverage=r.average;});
+      rows.forEach(r=>{if(r.count!==9){r.rank=r.count?'Pending':'—';return;}if(lastTotal===null||r.total!==lastTotal||r.average!==lastAverage)rank++;r.rank=rank;lastTotal=r.total;lastAverage=r.average;});
       return rows;
     }
     async function generateCombinedKjseaReport(kind){
       const grades=selectedCombinedGrades();
       const status=$('rasmKjseaCombinedStatus');
       const analyseBtn=$('rasmKjseaCombinedAnalyse'),meritBtn=$('rasmKjseaCombinedMerit');
-      if(grades.length<2){if(status)status.textContent='Please select at least two streams.';if(window.Swal)await Swal.fire({icon:'warning',title:'Select at least two streams',text:'Choose two or more streams to create a combined KJSEA report.'});return;}
+      if(grades.length<1){if(status)status.textContent='Please select at least one grade/class.';if(window.Swal)await Swal.fire({icon:'warning',title:'Select a grade/class',text:'Choose one grade/class for an individual report, or choose multiple grades/classes for a merged report.'});return;}
       if(analyseBtn)analyseBtn.disabled=true;if(meritBtn)meritBtn.disabled=true;
-      if(status)status.textContent='Loading saved KJSEA points from Firebase for all selected streams…';
+      if(status)status.textContent=grades.length===1?'Loading browser-saved KJSEA points for the selected grade/class…':'Merging browser-saved KJSEA points for all selected grades/classes…';
       try{
         const data=await fetchCombinedKjseaRows(grades);
         const rows=combinedRowsWithTotals(data.learners);
         const names=data.subjects;
         const host=$('rasmKjseaAnalysis');host.style.display='block';
-        const gradeLabel='Combined streams: '+grades.join(', ');
-        const warning=data.subjectWarnings.length?`<div style="padding:8px;margin:8px 0;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:7px;font-size:11px;">Subject labels differ in these stream settings: ${esc(data.subjectWarnings.join(', '))}. The combined report uses the subject names saved for the first selected stream with configured subject names. Ensure all streams use the same subject order.</div>`:'';
-        const dataCheck=`<div style="padding:8px;margin:8px 0;background:${data.matchedSavedRecords?'#ecfdf5':'#fff7ed'};border:1px solid ${data.matchedSavedRecords?'#86efac':'#fdba74'};color:${data.matchedSavedRecords?'#166534':'#9a3412'};border-radius:7px;font-size:11px;"><b>Firebase points verification:</b> ${data.matchedSavedRecords} saved learner records with subject points were included; ${data.savedRecordMatches} were matched to the current school register. <div style="margin-top:5px;">${data.streamDiagnostics.map(d=>`${esc(d.grade)}: ${d.savedCount} saved records found, ${d.pointsCount} with points, ${d.matchedCount} matched to ${d.rosterCount} registered learners`).join(' · ')}</div>${data.matchedSavedRecords?'Saved KJSEA points were read directly from the selected stream records and included in this report. Any unmatched saved records are shown using their saved learner name.':'No valid subject points were found in the saved records. Check the points arrays before relying on this report.'}</div>`;
+        const singleStream=grades.length===1;
+        const gradeLabel=`Academic Year ${selectedAcademicYear()} · `+(singleStream?'Grade: '+grades[0]:'Combined grades/classes: '+grades.join(', '));
+        const warning=data.subjectWarnings.length?`<div style="padding:8px;margin:8px 0;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:7px;font-size:11px;">Subject labels differ in these grade/class settings: ${esc(data.subjectWarnings.join(', '))}. The combined report uses the subject names saved for the first selected grade/class with configured subject names. Ensure all streams use the same subject order.</div>`:'';
+        const dataCheck=`<div class="kjsea-no-print" style="padding:8px;margin:8px 0;background:${data.matchedSavedRecords?'#ecfdf5':'#fff7ed'};border:1px solid ${data.matchedSavedRecords?'#86efac':'#fdba74'};color:${data.matchedSavedRecords?'#166534':'#9a3412'};border-radius:7px;font-size:11px;"><b>Browser data verification:</b> ${data.matchedSavedRecords} browser-saved learner records with subject points were included; ${data.savedRecordMatches} were matched to the current school register. <div style="margin-top:5px;">${data.streamDiagnostics.map(d=>`${esc(d.grade)}: ${d.savedCount} saved records found, ${d.pointsCount} with points, ${d.matchedCount} matched to ${d.rosterCount} registered learners`).join(' · ')}</div>${data.matchedSavedRecords?'KJSEA points were read from this browser’s selected grade/class records and matched to registered learners.':'No valid subject points were found in this browser’s saved records. Check that you are using the same browser and school session.'}</div>`;
         if(kind==='merit'){
+          const streamSubjectSummaries=names.map((name,j)=>{const values=data.learners.map(l=>l.points[j]).filter(v=>Number.isInteger(v)&&v>=1&&v<=8);const total=values.reduce((a,b)=>a+b,0);const average=values.length?total/values.length:0;return {name,total,average,count:values.length,level:values.length?(labels[Math.max(1,Math.min(8,Math.round(average)))]||'—'):'—'};});
+          const streamClassPoints=data.learners.reduce((sum,l)=>sum+l.points.filter(v=>Number.isInteger(v)&&v>=1&&v<=8).reduce((a,b)=>a+b,0),0);
+          const streamClassEntered=data.learners.reduce((sum,l)=>sum+l.points.filter(v=>Number.isInteger(v)&&v>=1&&v<=8).length,0);
+          const streamClassLearnerAverage=data.learners.length?streamClassPoints/data.learners.length:0;
+          const streamSummaryRows=singleStream?`<tr style="background:#e0e7ff;font-weight:900;border-top:2px solid #334155;"><td colspan="3" style="text-align:left;">CLASS TOTAL</td>${streamSubjectSummaries.map(x=>`<td><b>${x.count?x.total:'—'}</b></td><td>—</td>`).join('')}<td><b>${streamClassEntered?streamClassPoints:'—'}</b></td><td><b>${data.learners.length?streamClassLearnerAverage.toFixed(2):'—'}</b></td><td>${streamClassEntered}</td><td>—</td></tr><tr style="background:#f1f5f9;font-weight:900;"><td colspan="3" style="text-align:left;">CLASS AVERAGE</td>${streamSubjectSummaries.map(x=>`<td><b>${x.count?x.average.toFixed(2):'—'}</b></td><td>${x.level}</td>`).join('')}<td><b>${data.learners.length?streamClassLearnerAverage.toFixed(2):'—'}</b></td><td><b>${streamClassEntered?(streamClassPoints/streamClassEntered).toFixed(2):'—'}</b></td><td>${data.learners.length?(streamClassEntered/data.learners.length).toFixed(2):'—'}</td><td>—</td></tr>`:'';
           host.innerHTML=`<div id="rasmKjseaCombinedMeritReport" style="background:#fff;padding:14px;border:1px solid #cbd5e1;border-radius:10px;">
-            ${kjseaSchoolReportHeader('KJSEA COMBINED STREAMS DETAILED MERIT LIST',gradeLabel)}
-            <div style="text-align:center;font-size:11px;color:#475569;margin:0 0 10px;">${rows.length} learners from ${grades.length} selected streams · points restored directly from Firebase</div>${warning}${dataCheck}
-            <div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table" style="width:100%;"><thead><tr><th rowspan="2">Rank</th><th rowspan="2" style="text-align:left;min-width:125px;">Learner Name</th><th rowspan="2">Stream</th>${names.map(n=>`<th colspan="2">${esc(n)}</th>`).join('')}<th rowspan="2">Total<br>/72</th><th rowspan="2">Average</th><th rowspan="2">Subjects<br>entered</th><th rowspan="2">School<br>Category</th></tr><tr>${names.map(()=>'<th>Points</th><th>Level</th>').join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.rank}</b></td><td style="text-align:left;font-weight:800;">${esc(r.name)}</td><td>${esc(r.grade)}</td>${r.points.map(v=>`<td>${v===null?'—':`<b>${v}</b>`}</td><td>${v===null?'—':`<span style="color:#047857;font-weight:900;">${labels[v]}</span>`}</td>`).join('')}<td><b>${r.count?r.total:'—'}</b></td><td>${r.count?r.average.toFixed(2):'—'}</td><td>${r.count}/9</td><td><b>${schoolCategory(r.total,r.count)}</b></td></tr>`).join('')||'<tr><td colspan="25">No learner records found.</td></tr>'}</tbody></table></div>
-            <div style="font-size:11px;color:#64748b;margin-top:9px;">Learners are ranked together across all selected streams. Equal totals are ordered by average points. Learners with no entered points remain unranked. A dash means no point has been saved for that subject.</div>
-            <div class="kjsea-no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;"><button type="button" id="rasmKjseaPrintCombinedMerit" style="padding:10px 15px;border:0;border-radius:8px;background:#334155;color:#fff;font-weight:800;">🖨️ Print Combined Merit List</button></div>
+            ${kjseaSchoolReportHeader(singleStream?'KJSEA GRADE DETAILED MERIT LIST':'KJSEA COMBINED GRADES DETAILED MERIT LIST',gradeLabel)}
+            <div style="text-align:center;font-size:11px;color:#475569;margin:0 0 10px;">${rows.length} learners in ${singleStream?'the selected grade/class':' '+grades.length+' selected grades/classes'} · points restored from this browser</div><p style="font-size:11px;color:#92400e;background:#fff7ed;border:1px solid #fed7aa;padding:8px;border-radius:7px;">Internal school comparison only: total-based ranks are not official KJSEA results. KNEC states that the nine subjects are not combined into an aggregate score.</p>${warning}${dataCheck}
+            <div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table" style="width:100%;"><thead><tr><th rowspan="2">Rank</th><th rowspan="2" style="text-align:left;min-width:125px;">Learner Name</th><th rowspan="2">Grade</th>${names.map(n=>`<th colspan="2">${esc(n)}</th>`).join('')}<th rowspan="2">Internal total<br>/72</th><th rowspan="2">Internal average</th><th rowspan="2">Subjects<br>entered</th><th rowspan="2">KNEC aggregate<br>category</th></tr><tr>${names.map(()=>'<th>Points</th><th>Level</th>').join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.rank}</b></td><td style="text-align:left;font-weight:800;">${esc(r.name)}</td><td>${esc(r.grade)}</td>${r.points.map(v=>`<td>${v===null?'—':`<b>${v}</b>`}</td><td>${v===null?'—':`<span style="color:#047857;font-weight:900;">${labels[v]}</span>`}</td>`).join('')}<td><b>${r.count?r.total:'—'}</b></td><td>${r.count?r.average.toFixed(2):'—'}</td><td>${r.count}/9</td><td><b>${schoolCategory(r.total,r.count)}</b></td></tr>`).join('')||'<tr><td colspan="25">No learner records found.</td></tr>'}${streamSummaryRows}</tbody></table></div>
+            <div style="font-size:11px;color:#64748b;margin-top:9px;">${singleStream?'Learners are ranked within this grade/class only.':'Learners are ranked together across all selected grades/classes.'} Equal totals are ordered by average points. Learners with no entered points remain unranked. A dash means no point has been saved for that subject.</div>
+            <div class="kjsea-no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;"><button type="button" id="rasmKjseaPrintCombinedMerit" style="padding:10px 15px;border:0;border-radius:8px;background:#334155;color:#fff;font-weight:800;">🖨️ Print Grade / Combined Merit List</button></div>
           </div>`;
           $('rasmKjseaPrintCombinedMerit')?.addEventListener('click',()=>printKjseaReport('rasmKjseaCombinedMeritReport'));
         }else{
@@ -13407,26 +13835,100 @@ document.addEventListener(
           const complete=data.learners.filter(l=>l.points.every(v=>Number.isInteger(v)&&v>=1&&v<=8)).length;
           const subjectRows=names.map((name,j)=>{const vals=data.learners.map(l=>l.points[j]).filter(v=>Number.isInteger(v)&&v>=1&&v<=8);return {name,vals,counts:levelCount(vals),average:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0};});
           const streamRows=grades.map(grade=>{const list=data.learners.filter(l=>normalizeKjseaGrade(l.grade)===normalizeKjseaGrade(grade));const pts=list.flatMap(l=>l.points.filter(v=>Number.isInteger(v)&&v>=1&&v<=8));return {grade,list,pts,average:pts.length?pts.reduce((a,b)=>a+b,0)/pts.length:0,complete:list.filter(l=>l.points.every(v=>Number.isInteger(v)&&v>=1&&v<=8)).length,scored:list.filter(l=>l.points.some(v=>v!==null)).length};});
-          const categories=['C1 School','C2 School','C3 School','C4 School','Pending'];
-          const categoryCounts=categories.map(category=>({category,count:data.learners.filter(l=>{const vals=l.points.filter(v=>v!==null);return schoolCategory(vals.reduce((a,b)=>a+b,0),vals.length)===category;}).length}));
+          const categoryCounts=[];
           host.innerHTML=`<div id="rasmKjseaCombinedAnalysisReport" style="background:#fff;padding:14px;border:1px solid #cbd5e1;border-radius:10px;">
-            ${kjseaSchoolReportHeader('KJSEA COMBINED STREAMS ANALYSIS',gradeLabel)}${warning}${dataCheck}
-            <h3 style="color:#172554;font-size:17px;margin:0 0 8px;">Combined school summary</h3>
+            ${kjseaSchoolReportHeader(singleStream?'KJSEA GRADE ANALYSIS':'KJSEA COMBINED GRADES ANALYSIS',gradeLabel)}${warning}${dataCheck}
+            <h3 style="color:#172554;font-size:17px;margin:0 0 8px;">${singleStream?'Grade summary':'Combined grades summary'}</h3>
             <div class="kjsea-summary-grid"><div class="kjsea-summary-card"><small>Total learners</small><b>${data.learners.length}</b></div><div class="kjsea-summary-card"><small>Learners with points</small><b>${scored.length}</b></div><div class="kjsea-summary-card"><small>Average points per entered subject</small><b>${classAverage.toFixed(2)}</b></div><div class="kjsea-summary-card"><small>Complete 9-subject records</small><b>${complete}</b></div><div class="kjsea-summary-card"><small>Points entered</small><b>${allPoints.length}/${data.learners.length*9}</b></div></div>
-            <h4 style="margin:16px 0 5px;color:#1e3a8a;">Combined learner ranking</h4><div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table"><thead><tr><th>Overall rank</th><th style="text-align:left;">Learner</th><th>Stream</th><th>Subjects entered</th><th>Total points</th><th>Average points</th><th>Mean CBC level</th><th>School category</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.rank}</td><td style="text-align:left;font-weight:800;">${esc(r.name)}</td><td>${esc(r.grade)}</td><td>${r.count}/9</td><td><b>${r.count?r.total:'—'}</b></td><td>${r.count?r.average.toFixed(2):'—'}</td><td>${r.count?labels[Math.max(1,Math.min(8,Math.round(r.average)))]:'—'}</td><td><b>${schoolCategory(r.total,r.count)}</b></td></tr>`).join('')}</tbody></table></div>
-            <h4 style="margin:16px 0 5px;color:#1e3a8a;">Stream performance comparison</h4><div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table"><thead><tr><th>Stream</th><th>Learners</th><th>Learners with points</th><th>Complete records</th><th>Average points</th></tr></thead><tbody>${streamRows.map(r=>`<tr><td><b>${esc(r.grade)}</b></td><td>${r.list.length}</td><td>${r.scored}</td><td>${r.complete}</td><td>${r.pts.length?r.average.toFixed(2):'—'}</td></tr>`).join('')}</tbody></table></div>
-            <h4 style="margin:16px 0 5px;color:#1e3a8a;">Combined subject performance and eight-level distribution</h4><div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table"><thead><tr><th style="text-align:left;">Subject</th><th>Learners scored</th><th>Average points</th><th>EE1</th><th>EE2</th><th>ME2</th><th>ME1</th><th>AE2</th><th>AE1</th><th>BE2</th><th>BE1</th></tr></thead><tbody>${subjectRows.map(r=>`<tr><td style="text-align:left;font-weight:800;">${esc(r.name)}</td><td>${r.vals.length}</td><td>${r.vals.length?r.average.toFixed(2):'—'}</td>${['EE1','EE2','ME2','ME1','AE2','AE1','BE2','BE1'].map(k=>`<td>${r.counts[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-            <h4 style="margin:16px 0 5px;color:#1e3a8a;">School category distribution</h4><div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table"><thead><tr><th>Category</th><th>Learners</th></tr></thead><tbody>${categoryCounts.map(r=>`<tr><td>${r.category}</td><td>${r.count}</td></tr>`).join('')}</tbody></table></div>
-            <div class="kjsea-no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;"><button type="button" id="rasmKjseaPrintCombinedAnalysis" style="padding:10px 15px;border:0;border-radius:8px;background:#334155;color:#fff;font-weight:800;">🖨️ Print Combined Analysis</button></div>
+            <h4 style="margin:16px 0 5px;color:#1e3a8a;">${singleStream?'Grade internal comparison':'Combined internal comparison'}</h4><div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table"><thead><tr><th>Overall rank</th><th style="text-align:left;">Learner</th><th>Grade</th><th>Subjects entered</th><th>Internal points total</th><th>Internal average</th><th>Mean CBC level</th><th>KNEC aggregate category</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.rank}</td><td style="text-align:left;font-weight:800;">${esc(r.name)}</td><td>${esc(r.grade)}</td><td>${r.count}/9</td><td><b>${r.count?r.total:'—'}</b></td><td>${r.count?r.average.toFixed(2):'—'}</td><td>${r.count?labels[Math.max(1,Math.min(8,Math.round(r.average)))]:'—'}</td><td><b>${schoolCategory(r.total,r.count)}</b></td></tr>`).join('')}</tbody></table></div>
+            ${singleStream?'':`<h4 style="margin:16px 0 5px;color:#1e3a8a;">Grade/class performance comparison</h4><div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table"><thead><tr><th>Grade</th><th>Learners</th><th>Learners with points</th><th>Complete records</th><th>Average points</th></tr></thead><tbody>${streamRows.map(r=>`<tr><td><b>${esc(r.grade)}</b></td><td>${r.list.length}</td><td>${r.scored}</td><td>${r.complete}</td><td>${r.pts.length?r.average.toFixed(2):'—'}</td></tr>`).join('')}</tbody></table></div>`}
+            <h4 style="margin:16px 0 5px;color:#1e3a8a;">${singleStream?'Grade subject performance and eight-level distribution':'Combined subject performance and eight-level distribution'}</h4><div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table"><thead><tr><th style="text-align:left;">Subject</th><th>Learners scored</th><th>Average points</th><th>EE1</th><th>EE2</th><th>ME2</th><th>ME1</th><th>AE2</th><th>AE1</th><th>BE2</th><th>BE1</th></tr></thead><tbody>${subjectRows.map(r=>`<tr><td style="text-align:left;font-weight:800;">${esc(r.name)}</td><td>${r.vals.length}</td><td>${r.vals.length?r.average.toFixed(2):'—'}</td>${['EE1','EE2','ME2','ME1','AE2','AE1','BE2','BE1'].map(k=>`<td>${r.counts[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+            <h4 style="margin:16px 0 5px;color:#1e3a8a;">KJSEA aggregate classification</h4><p style="font-size:11px;color:#92400e;background:#fff7ed;border:1px solid #fed7aa;padding:8px;border-radius:7px;">Not assigned. KNEC Regulation 13.3 states that the nine KJSEA subjects are not combined into an aggregate value/points. The C1–C4 aggregate bands previously used here are therefore not presented as KJSEA categories.</p>
+            <div class="kjsea-no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;"><button type="button" id="rasmKjseaPrintCombinedAnalysis" style="padding:10px 15px;border:0;border-radius:8px;background:#334155;color:#fff;font-weight:800;">🖨️ Print Grade / Combined Analysis</button></div>
           </div>`;
           $('rasmKjseaPrintCombinedAnalysis')?.addEventListener('click',()=>printKjseaReport('rasmKjseaCombinedAnalysisReport'));
         }
-        if(status)status.textContent=`Combined ${kind==='merit'?'merit list':'analysis'} generated from ${data.learners.length} learners across ${grades.length} streams. Included ${data.matchedSavedRecords} saved learner record(s) with subject points; ${data.savedRecordMatches} matched the current school register. Firebase records were not changed.`;
+        if(status)status.textContent=`${singleStream?'Grade-specific':'Combined'} ${kind==='merit'?'merit list':'analysis'} generated for ${grades.join(', ')} with ${data.learners.length} registered learner(s). Browser-saved result records were matched within each exact selected grade/class. Firebase was not used to store KJSEA points.`;
         host.scrollIntoView({behavior:'smooth',block:'start'});
-      }catch(err){console.error('[KJSEA] Combined report failed:',err);if(status)status.textContent='Could not generate combined report: '+(err?.message||String(err));if(window.Swal)await Swal.fire({icon:'error',title:'Combined report could not be generated',text:err?.message||String(err)});}
+      }catch(err){console.error('[KJSEA] Combined report failed:',err);if(status)status.textContent='Could not generate grade report: '+(err?.message||String(err));if(window.Swal)await Swal.fire({icon:'error',title:'Grade report could not be generated',text:err?.message||String(err)});}
       finally{if(analyseBtn)analyseBtn.disabled=false;if(meritBtn)meritBtn.disabled=false;}
     }
-    function install(){buildSubjects();syncGradeOptions();$('gradeSelect')?.addEventListener('change',()=>{syncGradeOptions();if($('rasmKjseaCombinedPanel')?.style.display!=='none')refreshCombinedStreamChoices();});$('rasmKjseaCombinedOpen')?.addEventListener('click',()=>{const panel=$('rasmKjseaCombinedPanel');if(!panel)return;panel.style.display=panel.style.display==='none'?'block':'none';if(panel.style.display==='block')refreshCombinedStreamChoices();});$('rasmKjseaCombinedAnalyse')?.addEventListener('click',()=>generateCombinedKjseaReport('analysis'));$('rasmKjseaCombinedMerit')?.addEventListener('click',()=>generateCombinedKjseaReport('merit'));$('rasmKjseaSubjectNames')?.addEventListener('change',async()=>{if(learners.length){renderGrid();try{await saveSettings();$('rasmKjseaStatus').textContent='Subject names saved to Firebase.';$('rasmKjseaStatus').style.color='#047857';}catch(e){$('rasmKjseaStatus').textContent='Subject names were not saved: '+(e?.message||String(e));$('rasmKjseaStatus').style.color='#b91c1c';}}});$('rasmKjseaGrade')?.addEventListener('change',()=>{if($('rasmKjseaGrade').value)$('rasmKjseaStatus').textContent=`Selected class: ${$('rasmKjseaGrade').value}. Load the class to restore saved points.`;});$('rasmKjseaLoad')?.addEventListener('click',loadClass);$('rasmKjseaAnalyse')?.addEventListener('click',analyse);$('rasmKjseaMerit')?.addEventListener('click',generateDetailedMeritList);$('rasmKjseaClear')?.addEventListener('click',clearPoints);$('rasmKjseaEntryWrap')?.addEventListener('input',e=>{const input=e.target.closest('.kjsea-point');if(!input)return;const i=Number(input.dataset.kjseaLearner),j=Number(input.dataset.kjseaSubject);let v=input.value===''?null:Number(input.value);if(v!==null&&(!Number.isInteger(v)||v<1||v>8)){input.setCustomValidity('Enter a whole number from 1 to 8.');input.reportValidity();input.value='';v=null;}else input.setCustomValidity('');learners[i].points[j]=v;const level=$(`kjsea-level-${i}-${j}`);if(level)level.textContent=v?labels[v]:'';updateTotals();$('rasmKjseaAnalysis').style.display='none';scheduleLearnerSave(learners[i]);});$('rasmKjseaEntryWrap')?.addEventListener('change',e=>{const input=e.target.closest('.kjsea-point');if(!input)return;const l=learners[Number(input.dataset.kjseaLearner)];if(l)saveLearnerNow(l);});}
+    function dedupeKjseaActionButtons(){
+      // Keep one live copy of each KJSEA report action if another script has
+      // inserted/cloned the KJSEA panel more than once. Preserve the first
+      // button and its existing event handler target; remove only duplicates.
+      const panels=Array.from(document.querySelectorAll('#rasmKjseaPanel'));panels.slice(1).forEach(node=>node.remove());
+      ['rasmKjseaCombinedAnalyse','rasmKjseaCombinedMerit','rasmKjseaGradeWideMerit'].forEach(id=>{
+        const matches=Array.from(document.querySelectorAll(`[id="${id}"]`));
+        matches.slice(1).forEach(node=>node.remove());
+      });
+    }
+    async function generateKjseaYearComparison(){
+      const yearA=String($('rasmKjseaCompareYearA')?.value||''),yearB=String($('rasmKjseaCompareYearB')?.value||''),feedback=$('rasmKjseaYearComparisonFeedback');
+      if(!/^\d{4}$/.test(yearA)||!/^\d{4}$/.test(yearB)||yearA===yearB){feedback.textContent='Choose two different academic years.';feedback.style.color='#b91c1c';return;}
+      if(!schoolId()){feedback.textContent='School session unavailable. Sign in again before generating the comparison.';feedback.style.color='#b91c1c';return;}
+      const readYear=year=>{
+        const records=new Map();let names=defaults.slice();
+        getKjseaYearBuckets(schoolId(),year).forEach(({grade:bucketGrade,data})=>{
+          if(Array.isArray(data.subjects)&&data.subjects.length===9&&names.every((v,j)=>v===defaults[j]))names=data.subjects.slice();
+          Object.entries(data.learners||{}).forEach(([keyId,r])=>{
+            if(!r||typeof r!=='object')return;
+            const identity=String(r.learnerKey||keyId||`${r.name||''}|${r.grade||''}`).trim();
+            const points=Array.isArray(r.points)?Array.from({length:9},(_,j)=>{const v=Number(r.points[j]);return Number.isInteger(v)&&v>=1&&v<=8?v:null;}):Array(9).fill(null);
+            const candidate={key:identity,name:String(r.name||r.learnerName||r.fullName||'Unknown Learner').trim(),grade:String(r.grade||data.grade||bucketGrade||'—').trim(),points,updatedAt:Number(r.updatedAt||0)};
+            const old=records.get(identity);if(!old||candidate.updatedAt>=old.updatedAt)records.set(identity,candidate);
+          });
+        });
+        const means=names.map((name,j)=>{const vals=[...records.values()].map(r=>r.points[j]).filter(v=>Number.isInteger(v)&&v>=1&&v<=8);return {name,mean:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null,count:vals.length};});
+        const learners=[...records.values()].map(r=>{const valid=r.points.filter(v=>Number.isInteger(v)&&v>=1&&v<=8),total=valid.reduce((a,b)=>a+b,0);return {...r,total,count:valid.length,category:schoolCategory(total,valid.length)};});
+        const categoryCounts={};
+        const top5=learners.filter(l=>l.count===9).sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name,undefined,{sensitivity:'base'})).slice(0,5);
+        return {means,learners:records.size,hasData:records.size>0,names,categoryCounts,top5};
+      };
+      try{
+        const a=readYear(yearA),b=readYear(yearB);
+        if(!a.hasData||!b.hasData){feedback.innerHTML=`<span style="color:#b91c1c;">Cannot compare yet. Saved year-specific results found: ${yearA}: ${a.learners} learner records; ${yearB}: ${b.learners} learner records. Import each year separately first. Older unlabelled v1 records are not included because their academic year cannot be verified.</span>`;return;}
+        const rows=defaults.map((fallback,j)=>{const rawName=String(a.means[j]?.name||b.means[j]?.name||fallback);const name=/^maths$/i.test(rawName)?'Mathematics':rawName;const x=a.means[j]?.mean,y=b.means[j]?.mean;const change=x===null||y===null?null:y-x;return {name,a:x,b:y,change};});
+        const categoryRows=[];
+        const topRows=(yearData,year)=>yearData.top5.length?yearData.top5.map((l,i)=>`<tr><td>${i+1}</td><td style="text-align:left;font-weight:800;min-width:150px;">${esc(l.name)}</td><td>${esc(l.grade)}</td>${l.points.map(v=>`<td>${v===null?'—':v}</td>`).join('')}<td><b>${l.total}</b></td><td>${l.count}/9</td></tr>`).join(''):`<tr><td colspan="14">No complete nine-subject learner records are available for ${year}.</td></tr>`;
+        const subjectHeaders=(a.names||defaults).map(n=>`<th>${esc(/^maths$/i.test(n)?'Mathematics':n)}</th>`).join('');
+        const report=$('rasmKjseaAnalysis');report.style.display='block';
+        report.innerHTML=`<div id="rasmKjseaYearComparisonReport" style="background:#fff;padding:16px;border:1px solid #cbd5e1;border-radius:10px;max-width:100%;">
+          ${kjseaSchoolReportHeader('KJSEA SUBJECT MEAN SCORE COMPARISON',`${yearA} and ${yearB}`)}
+          <p style="margin:8px 0 14px;color:#334155;font-size:12px;line-height:1.5;">The following table presents a comparison of the school's subject mean points for the ${yearA} and ${yearB} KJSEA results.</p>
+          <h3 style="color:#172554;font-size:17px;margin:0 0 8px;">1. SUBJECT MEAN SCORE COMPARISON</h3>
+          <div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table" style="width:100%;min-width:560px;"><thead><tr><th style="text-align:left;">Subject</th><th>${yearA} Mean</th><th>${yearB} Mean</th><th>Change</th></tr></thead><tbody>${rows.map(r=>`<tr><td style="text-align:left;font-weight:800;">${esc(r.name)}</td><td>${r.a===null?'—':r.a.toFixed(2)}</td><td>${r.b===null?'—':r.b.toFixed(2)}</td><td style="font-weight:900;color:${r.change===null?'#64748b':r.change>0?'#047857':r.change<0?'#b91c1c':'#334155'};">${r.change===null?'—':`${r.change>0?'UP':r.change<0?'DOWN':'NO CHANGE'} ${r.change>0?'+':''}${r.change.toFixed(2)}`}</td></tr>`).join('')}</tbody></table></div>
+          <h3 style="color:#172554;font-size:17px;margin:20px 0 8px;">2. KJSEA AGGREGATE CLASSIFICATION</h3>
+          <p style="margin:0 0 8px;color:#92400e;font-size:11px;background:#fff7ed;border:1px solid #fed7aa;padding:8px;border-radius:7px;">Not assigned. KNEC Regulation 13.3 states that the nine KJSEA subjects are not combined into an aggregate value/points. The former C1–C4 bands are not official KJSEA classifications and are not calculated in this report.</p>
+          <h3 style="color:#172554;font-size:17px;margin:20px 0 8px;">3. TOP 5 COMPLETE RECORDS — ${yearA}</h3>
+          <div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table" style="width:100%;min-width:900px;"><thead><tr><th>Rank</th><th style="text-align:left;">Learner</th><th>Grade</th>${subjectHeaders}<th>Total /72</th><th>Subjects</th></tr></thead><tbody>${topRows(a,yearA)}</tbody></table></div>
+          <h3 style="color:#172554;font-size:17px;margin:20px 0 8px;">4. TOP 5 COMPLETE RECORDS — ${yearB}</h3>
+          <div class="kjsea-print-scroll" style="overflow:auto;"><table class="kjsea-report-table" style="width:100%;min-width:900px;"><thead><tr><th>Rank</th><th style="text-align:left;">Learner</th><th>Grade</th>${subjectHeaders}<th>Total /72</th><th>Subjects</th></tr></thead><tbody>${topRows(b,yearB)}</tbody></table></div>
+          <div style="font-size:11px;color:#64748b;margin-top:10px;">Means use valid learner subject points saved under each selected academic year. Learner records: ${yearA} — ${a.learners}; ${yearB} — ${b.learners}. The top-five tables show complete records using internal total-point comparisons only. KNEC does not combine the nine KJSEA subjects into an aggregate score; these totals/ranks are not official KJSEA results.</div>
+          <div class="kjsea-no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;"><button type="button" id="rasmKjseaPrintYearComparison" style="padding:10px 15px;border:0;border-radius:8px;background:#334155;color:#fff;font-weight:800;">🖨️ Print KJSEA Comparison Report</button></div>
+        </div>`;
+        $('rasmKjseaPrintYearComparison')?.addEventListener('click',()=>printKjseaReport('rasmKjseaYearComparisonReport'));
+        feedback.textContent=`Comparison generated for ${yearA} and ${yearB}.`;feedback.style.color='#047857';report.scrollIntoView({behavior:'smooth',block:'start'});
+      }catch(err){console.error('[KJSEA] Year comparison failed:',err);feedback.textContent='Could not generate comparison: '+(err?.message||String(err));feedback.style.color='#b91c1c';}
+    }
+    function runKjseaRegressionTests(){
+      const checks=[];const assert=(condition,message)=>{if(!condition)throw new Error('KJSEA regression test failed: '+message);checks.push(message);};
+      assert(parseCsvRow('12,\"Wanjiku, Mary\",9A,EE1').length===4,'quoted CSV commas remain within one field');
+      assert(parseCsvRow('12,\"Wanjiku, Mary\",9A,EE1')[1]==='Wanjiku, Mary','quoted learner name is preserved');
+      assert(normalizeKjseaGrade('Grade 9-A')===normalizeKjseaGrade('9A'),'grade stream normalization is stable');
+      assert(schoolCategory(72,9)==='Not assigned by KNEC','KNEC aggregate category is not inferred from nine-subject totals');
+      assert(schoolCategory(30,8)==='Pending','incomplete records remain pending');
+      const ranked=combinedRowsWithTotals([{name:'Partial',grade:'9A',points:[8,null,null,null,null,null,null,null,null]},{name:'Complete',grade:'9A',points:[8,8,8,8,8,8,8,8,8]}]);
+      assert(ranked[0].name==='Complete'&&ranked[0].rank===1,'complete records rank ahead of incomplete records');
+      assert(ranked[1].rank==='Pending','incomplete records are not ranked');
+      const synthetic=Array.from({length:2000},(_,i)=>({name:`Learner ${i+1}`,grade:'9A',points:Array.from({length:9},(_,j)=>((i+j)%8)+1)}));
+      const largeRanked=combinedRowsWithTotals(synthetic);
+      assert(largeRanked.length===2000,'2,000 learner calculation completes without dropping records');
+      assert(Math.ceil(largeRanked.length/KJSEA_PAGE_SIZE)===20,'2,000 learners render as twenty 100-row pages');
+      return checks.length;
+    }
+    function install(){dedupeKjseaActionButtons();buildSubjects();syncGradeOptions();$('rasmKjseaCompareYearsBtn')?.addEventListener('click',generateKjseaYearComparison);$('rasmKjseaAcademicYear')?.addEventListener('change',()=>{const y=selectedAcademicYear();if(y)$('rasmKjseaStatus').textContent=`Academic year ${y} selected. Select a class and load or import results for this year.`;});$('rasmKjseaGrade')?.addEventListener('focus',()=>{if(($('rasmKjseaGrade')?.options?.length||0)<=1)syncGradeOptions();});$('gradeSelect')?.addEventListener('change',()=>{const current=$('rasmKjseaGrade')?.value;syncGradeOptions();if(current)$('rasmKjseaGrade').value=current;if($('rasmKjseaCombinedPanel')?.style.display!=='none')refreshCombinedStreamChoices();});$('rasmKjseaCombinedOpen')?.addEventListener('click',()=>{const panel=$('rasmKjseaCombinedPanel');if(!panel)return;panel.style.display=panel.style.display==='none'?'block':'none';if(panel.style.display==='block'){if(($('rasmKjseaGrade')?.options?.length||0)<=1)syncGradeOptions();refreshCombinedStreamChoices();}});$('rasmKjseaCombinedAnalyse')?.addEventListener('click',()=>generateCombinedKjseaReport('analysis'));$('rasmKjseaCombinedMerit')?.addEventListener('click',()=>generateCombinedKjseaReport('merit'));$('rasmKjseaSubjectNames')?.addEventListener('change',async()=>{if(learners.length)renderGrid();try{await saveSettings();$('rasmKjseaStatus').textContent='Subject names saved in this browser.';$('rasmKjseaStatus').style.color='#047857';}catch(e){$('rasmKjseaStatus').textContent='Subject names were not saved: '+(e?.message||String(e));$('rasmKjseaStatus').style.color='#b91c1c';}});$('rasmKjseaGrade')?.addEventListener('change',()=>{if($('rasmKjseaGrade').value)$('rasmKjseaStatus').textContent=`Selected class: ${$('rasmKjseaGrade').value}. Load the class to restore saved points.`;});$('rasmKjseaLoad')?.addEventListener('click',loadClass);$('rasmKjseaAnalyse')?.addEventListener('click',analyse);$('rasmKjseaBulkImportBtn')?.addEventListener('click',importBulkKjsea);$('rasmKjseaBulkClearBtn')?.addEventListener('click',()=>{$('rasmKjseaBulkText').value='';$('rasmKjseaBulkFile').value='';$('rasmKjseaBulkFeedback').textContent='Paste or upload the whole-class results to begin.';$('rasmKjseaBulkFeedback').style.color='#475569';});$('rasmKjseaBulkFile')?.addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{$('rasmKjseaBulkText').value=await file.text();$('rasmKjseaBulkFeedback').textContent=`Loaded ${file.name}. Review the text, then click Import Class & Analyse.`;$('rasmKjseaBulkFeedback').style.color='#047857';}catch(err){$('rasmKjseaBulkFeedback').textContent='Could not read the selected file: '+(err?.message||String(err));$('rasmKjseaBulkFeedback').style.color='#b91c1c';}});$('rasmKjseaMerit')?.addEventListener('click',generateGradeWideKjseaMeritList);$('rasmKjseaClear')?.addEventListener('click',clearPoints);$('rasmKjseaEntryWrap')?.addEventListener('click',e=>{const pageButton=e.target.closest('[data-kjsea-page]');if(!pageButton||pageButton.disabled)return;kjseaPage=Math.max(0,kjseaPage+(pageButton.dataset.kjseaPage==='next'?1:-1));renderGrid();});$('rasmKjseaEntryWrap')?.addEventListener('input',e=>{const input=e.target.closest('.kjsea-point');if(!input)return;const i=Number(input.dataset.kjseaLearner),j=Number(input.dataset.kjseaSubject);let v=input.value===''?null:Number(input.value);if(v!==null&&(!Number.isInteger(v)||v<1||v>8)){input.setCustomValidity('Enter a whole number from 1 to 8.');input.reportValidity();input.value='';v=null;}else input.setCustomValidity('');learners[i].points[j]=v;const level=$(`kjsea-level-${i}-${j}`);if(level)level.textContent=v?labels[v]:'';updateLearnerTotal(i);$('rasmKjseaAnalysis').style.display='none';scheduleLearnerSave(learners[i]);});$('rasmKjseaEntryWrap')?.addEventListener('change',e=>{const input=e.target.closest('.kjsea-point');if(!input)return;const l=learners[Number(input.dataset.kjseaLearner)];if(l)saveLearnerNow(l);});}
+    try{const passed=runKjseaRegressionTests();console.info(`[KJSEA] ${passed} regression checks passed.`);}catch(testError){console.error(testError);}
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
   })();
   </script>
@@ -157545,6 +158047,46 @@ window.rasmToggleGradeStats = function (forceOpen) {
   } else {
     applySavedState();
   }
+})();
+</script>
+
+
+<style id="rasm360ToggleableSectionsStyle">
+  .rasm-section-toggle{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;box-sizing:border-box;margin:12px 0;padding:12px 15px;border:1px solid #93c5fd;border-left:5px solid #2563eb;border-radius:9px;background:#eff6ff;color:#1e3a8a;font-weight:800;font-size:14px;text-align:left;cursor:pointer;}
+  .rasm-section-toggle:hover{background:#dbeafe;}
+  .rasm-section-toggle:focus-visible{outline:3px solid #60a5fa;outline-offset:2px;}
+  .rasm-section-toggle[aria-expanded="true"]{background:#dbeafe;border-color:#60a5fa;}
+  .rasm-kjsea-toggle{margin-top:18px;}
+  #rasmBulkSubjectPickerPanel[hidden],#rasmKjseaPanel[hidden]{display:none!important;}
+</style>
+<script id="rasm360ToggleableSectionsScript">
+(function(){
+  function setupRasmToggle(buttonId,panelId,openText,closeText){
+    var button=document.getElementById(buttonId);
+    var panel=document.getElementById(panelId);
+    if(!button||!panel||button.dataset.toggleReady==='1') return;
+    button.dataset.toggleReady='1';
+    panel.hidden=true;
+    button.setAttribute('aria-expanded','false');
+    button.textContent='＋ '+openText;
+    button.addEventListener('click',function(){
+      var opening=panel.hidden;
+      panel.hidden=!opening;
+      button.setAttribute('aria-expanded',String(opening));
+      button.textContent=(opening?'− ':'＋ ')+(opening?closeText:openText);
+      if(opening){
+        window.setTimeout(function(){
+          panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+        },40);
+      }
+    });
+  }
+  function init(){
+    setupRasmToggle('rasmBulkSubjectPickerToggle','rasmBulkSubjectPickerPanel','Choose subjects to record','Hide subject selection');
+    setupRasmToggle('rasmKjseaPanelToggle','rasmKjseaPanel','Open KJSEA Analysis Tool','Close KJSEA Analysis Tool');
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
 })();
 </script>
 
