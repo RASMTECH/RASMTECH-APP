@@ -16291,7 +16291,7 @@ margin-bottom:15px;
   <div class="rasm-library-nav">
     <button type="button" class="library-nav-primary" onclick="showLibraryTab('booksTab')">📚 Registered Books</button>
     <button type="button" class="library-nav-success" onclick="showLibraryTab('returnsTab');loadReturnsCenter();">🔄 Circulation &amp; Returns</button>
-    <button type="button" class="library-nav-purple" onclick="generateLibraryCardsByGrade()">🪪 Library Cards</button>
+    <button type="button" class="library-nav-purple" onclick="generateLibraryCardsByGrade()">📋 Borrowing Cards by Grade</button>
   </div>
 
   <div id="booksTab" class="libraryTab">
@@ -99560,1871 +99560,237 @@ window.__libraryListenerStarted = false;
 ========================================================= */
 
 window.generateLibraryCardsByGrade = async function () {
-
-    try {
-
-        // =====================================================
-        // SCHOOL
-        // =====================================================
-
-        const schoolId =
-            window.schoolId ||
-            localStorage.getItem("schoolId");
-
-        if (!schoolId) {
-
-            return Swal.fire(
-                "Session Error",
-                "School ID is missing. Please login again.",
-                "error"
-            );
-
-        }
-
-
-        // =====================================================
-        // CURRENT YEAR
-        // =====================================================
-
-        const currentYear =
-            new Date().getFullYear();
-
-
-        // =====================================================
-        // LOAD BORROWING RECORDS
-        // =====================================================
-
-        openSweetLoader(
-            "Loading library borrowing records..."
-        );
-
-
-        const borrowingSnap =
-            await fastGet(
-                ref(
-                    db,
-                    `libraryBorrowings/${schoolId}`
-                )
-            );
-
-
-        closeSweetLoader();
-
-
-        if (!borrowingSnap.exists()) {
-
-            return Swal.fire(
-                "No Records",
-                "No library borrowing records were found.",
-                "info"
-            );
-
-        }
-
-
-        // =====================================================
-        // NORMALIZE RECORDS
-        // =====================================================
-
-        const borrowingRecords = [];
-
-
-        borrowingSnap.forEach(
-            child => {
-
-                const record =
-                    child.val() || {};
-
-
-                borrowingRecords.push({
-
-                    id:
-                        child.key,
-
-                    bookId:
-                        record.bookId || "",
-
-                    bookTitle:
-                        record.bookTitle ||
-                        "Unknown Book",
-
-                    bookNumber:
-                        record.bookNumber ||
-                        "-",
-
-                    borrowerName:
-                        record.borrowerName ||
-                        "Unknown Learner",
-
-                    borrowerAdm:
-                        record.borrowerAdm ||
-                        "-",
-
-                    borrowerType:
-                        record.borrowerType ||
-                        "Student",
-
-                    grade:
-                        record.grade ||
-                        "",
-
-                    year:
-                        record.year ||
-                        currentYear,
-
-                    borrowDate:
-                        record.borrowDate ||
-                        "-",
-
-                    dueDate:
-                        record.dueDate ||
-                        "-",
-
-                    returned:
-                        record.returned === true,
-
-                    actualReturnDate:
-                        record.actualReturnDate ||
-                        "",
-
-                    createdAt:
-                        Number(
-                            record.createdAt || 0
-                        )
-
-                });
-
-            }
-        );
-
-
-        // =====================================================
-        // AVAILABLE YEARS
-        // =====================================================
-
-        const years = [
-            ...new Set(
-
-                borrowingRecords
-                    .map(
-                        r =>
-                            String(
-                                r.year || ""
-                            )
-                    )
-                    .filter(Boolean)
-
-            )
-        ]
-        .sort(
-            (a,b) =>
-                Number(b) -
-                Number(a)
-        );
-
-
-        if (!years.length) {
-
-            years.push(
-                String(currentYear)
-            );
-
-        }
-
-
-        // =====================================================
-        // AVAILABLE GRADES
-        // =====================================================
-
-        const grades = [
-            ...new Set(
-
-                borrowingRecords
-                    .filter(
-                        r =>
-                            r.borrowerType ===
-                            "Student"
-                    )
-                    .map(
-                        r =>
-                            String(
-                                r.grade || ""
-                            ).trim()
-                    )
-                    .filter(Boolean)
-
-            )
-        ]
-        .sort(
-            (a,b) =>
-                a.localeCompare(b,
-                    undefined,
-                    {
-                        numeric:true
-                    }
-                )
-        );
-
-
-        if (!grades.length) {
-
-            return Swal.fire(
-                "No Grades",
-                "No learner grades were found in the library borrowing records.",
-                "info"
-            );
-
-        }
-
-
-        // =====================================================
-        // BUILD OPTIONS
-        // =====================================================
-
-        const gradeOptions =
-            grades
-                .map(
-                    grade => `
-
-                        <option value="${escapeHtmlSafe(grade)}">
-                            ${escapeHtmlSafe(grade)}
-                        </option>
-
-                    `
-                )
-                .join("");
-
-
-        const yearOptions =
-            years
-                .map(
-                    year => `
-
-                        <option
-                            value="${escapeHtmlSafe(year)}"
-                            ${
-                                String(year) ===
-                                String(currentYear)
-                                ? "selected"
-                                : ""
-                            }
-                        >
-                            ${escapeHtmlSafe(year)}
-                        </option>
-
-                    `
-                )
-                .join("");
-
-
-        // =====================================================
-        // ASK FOR GRADE + YEAR
-        // =====================================================
-
-        const result =
-            await Swal.fire({
-
-                title:
-                    "📚 Generate Library Cards",
-
-                width:
-                    "500px",
-
-                html: `
-
-                    <div
-                        style="
-                            text-align:left;
-                        "
-                    >
-
-                        <!-- GRADE -->
-
-                        <label
-                            style="
-                                display:block;
-                                font-weight:700;
-                                margin-bottom:6px;
-                            "
-                        >
-                            🎓 Select Grade
-                        </label>
-
-
-                        <select
-                            id="libraryCardGrade"
-                            class="swal2-select"
-                            style="
-                                width:100%;
-                                margin:0 0 18px 0;
-                                padding:10px;
-                            "
-                        >
-
-                            <option value="">
-                                Select Grade
-                            </option>
-
-                            ${gradeOptions}
-
-                        </select>
-
-
-                        <!-- YEAR -->
-
-                        <label
-                            style="
-                                display:block;
-                                font-weight:700;
-                                margin-bottom:6px;
-                            "
-                        >
-                            📅 Select Year
-                        </label>
-
-
-                        <select
-                            id="libraryCardYear"
-                            class="swal2-select"
-                            style="
-                                width:100%;
-                                margin:0;
-                                padding:10px;
-                            "
-                        >
-
-                            ${yearOptions}
-
-                        </select>
-
-
-                        <!-- INFORMATION -->
-
-                        <div
-                            style="
-                                margin-top:18px;
-                                padding:12px;
-                                background:#eff6ff;
-                                border:1px solid #bfdbfe;
-                                border-radius:10px;
-                                color:#1e40af;
-                                font-size:13px;
-                                line-height:1.5;
-                            "
-                        >
-
-                            📚 Each learner will receive
-                            <b>one library card</b>
-                            containing all books borrowed
-                            during the selected year.
-
-                            <br><br>
-
-                            📄
-                            <b>
-                                4 learner cards will print
-                                on each A4 page.
-                            </b>
-
-                        </div>
-
-                    </div>
-
-                `,
-
-                showCancelButton:
-                    true,
-
-                confirmButtonText:
-                    "📚 Generate Cards",
-
-                cancelButtonText:
-                    "Cancel",
-
-                confirmButtonColor:
-                    "#2563eb",
-
-                preConfirm: () => {
-
-                    const grade =
-                        document.getElementById(
-                            "libraryCardGrade"
-                        )?.value;
-
-
-                    const year =
-                        document.getElementById(
-                            "libraryCardYear"
-                        )?.value;
-
-
-                    if (!grade) {
-
-                        Swal.showValidationMessage(
-                            "Please select a grade."
-                        );
-
-                        return false;
-
-                    }
-
-
-                    if (!year) {
-
-                        Swal.showValidationMessage(
-                            "Please select a year."
-                        );
-
-                        return false;
-
-                    }
-
-
-                    return {
-
-                        grade,
-
-                        year
-
-                    };
-
-                }
-
-            });
-
-
-        if (
-            !result.isConfirmed
-        ) {
-
-            return;
-
-        }
-
-
-        const selectedGrade =
-            result.value.grade;
-
-
-        const selectedYear =
-            result.value.year;
-
-
-        // =====================================================
-        // FILTER RECORDS
-        // =====================================================
-
-        const filteredRecords =
-            borrowingRecords.filter(
-                record => {
-
-                    return (
-
-                        String(
-                            record.grade || ""
-                        ).trim() ===
-                        String(
-                            selectedGrade
-                        ).trim()
-
-                        &&
-
-                        String(
-                            record.year || ""
-                        ) ===
-                        String(
-                            selectedYear
-                        )
-
-                        &&
-
-                        String(
-                            record.borrowerType ||
-                            "Student"
-                        ).toLowerCase() ===
-                        "student"
-
-                    );
-
-                }
-            );
-
-
-        if (!filteredRecords.length) {
-
-            return Swal.fire({
-
-                icon:
-                    "info",
-
-                title:
-                    "No Borrowing Records",
-
-                html: `
-
-                    No library borrowing records
-                    were found for
-
-                    <b>
-                        ${escapeHtmlSafe(
-                            selectedGrade
-                        )}
-                    </b>
-
-                    in
-
-                    <b>
-                        ${escapeHtmlSafe(
-                            selectedYear
-                        )}
-                    </b>.
-
-                `
-
-            });
-
-        }
-
-
-        // =====================================================
-        // GROUP BY LEARNER
-        // =====================================================
-
-        const learners = {};
-
-
-        filteredRecords.forEach(
-            record => {
-
-                /*
-                 * Admission number is preferred because
-                 * names can sometimes be duplicated.
-                 */
-
-                const learnerKey =
-                    String(
-                        record.borrowerAdm ||
-                        record.borrowerName
-                    )
-                    .trim()
-                    .toLowerCase();
-
-
-                if (
-                    !learners[learnerKey]
-                ) {
-
-                    learners[learnerKey] = {
-
-                        name:
-                            record.borrowerName,
-
-                        adm:
-                            record.borrowerAdm,
-
-                        grade:
-                            record.grade,
-
-                        books: []
-
-                    };
-
-                }
-
-
-                learners[
-                    learnerKey
-                ].books.push(
-                    record
-                );
-
-            }
-        );
-
-
-        // =====================================================
-        // SORT LEARNERS
-        // =====================================================
-
-        const learnerList =
-            Object.values(
-                learners
-            )
-            .sort(
-                (a,b) =>
-                    String(
-                        a.name || ""
-                    )
-                    .localeCompare(
-                        String(
-                            b.name || ""
-                        )
-                    )
-            );
-
-
-        if (!learnerList.length) {
-
-            return Swal.fire(
-                "No Learners",
-                "No learners were found.",
-                "info"
-            );
-
-        }
-
-
-        // =====================================================
-        // SCHOOL INFORMATION
-        // =====================================================
-
-        const schoolName =
-            localStorage.getItem(
-                "schoolName"
-            ) ||
-            "SCHOOL LIBRARY";
-
-
-        const motto =
-            localStorage.getItem(
-                "schoolMotto"
-            ) ||
-            "Knowledge Is Power";
-
-
-        // =====================================================
-        // DATE
-        // =====================================================
-
-        const generatedDate =
-            new Date()
-                .toLocaleDateString();
-
-
-        // =====================================================
-        // BUILD RECEIPT/CARD HTML
-        // =====================================================
-
-        let cardsHTML = "";
-
-
-        learnerList.forEach(
-            (learner, index) => {
-
-                // =============================================
-                // COUNTERS
-                // =============================================
-
-                const totalBooks =
-                    learner.books.length;
-
-
-                const returnedBooks =
-                    learner.books.filter(
-                        b =>
-                            b.returned
-                    ).length;
-
-
-                const activeBooks =
-                    totalBooks -
-                    returnedBooks;
-
-
-                // =============================================
-                // OVERDUE BOOKS
-                // =============================================
-
-                let overdueBooks = 0;
-
-
-                learner.books.forEach(
-                    book => {
-
-                        if (
-                            book.returned
-                        ) {
-
-                            return;
-
-                        }
-
-
-                        if (
-                            !book.dueDate
-                        ) {
-
-                            return;
-
-                        }
-
-
-                        const due =
-                            new Date(
-                                book.dueDate
-                            );
-
-
-                        if (
-                            !Number.isNaN(
-                                due.getTime()
-                            ) &&
-                            due <
-                            new Date()
-                        ) {
-
-                            overdueBooks++;
-
-                        }
-
-                    }
-                );
-
-
-                // =============================================
-                // BOOK ROWS
-                // =============================================
-
-                let booksHTML = "";
-
-
-                learner.books
-                    .sort(
-                        (a,b) => {
-
-                            const dateA =
-                                Number(
-                                    a.createdAt ||
-                                    0
-                                );
-
-
-                            const dateB =
-                                Number(
-                                    b.createdAt ||
-                                    0
-                                );
-
-
-                            return (
-                                dateA -
-                                dateB
-                            );
-
-                        }
-                    )
-                    .forEach(
-                        book => {
-
-                            let statusText =
-                                "📕 Borrowed";
-
-
-                            let statusClass =
-                                "active";
-
-
-                            if (
-                                book.returned
-                            ) {
-
-                                statusText =
-                                    "✅ Returned";
-
-                                statusClass =
-                                    "returned";
-
-                            }
-                            else {
-
-                                if (
-                                    book.dueDate
-                                ) {
-
-                                    const due =
-                                        new Date(
-                                            book.dueDate
-                                        );
-
-
-                                    if (
-                                        !Number.isNaN(
-                                            due.getTime()
-                                        ) &&
-                                        due <
-                                        new Date()
-                                    ) {
-
-                                        statusText =
-                                            "⚠️ OVERDUE";
-
-                                        statusClass =
-                                            "overdue";
-
-                                    }
-
-                                }
-
-                            }
-
-
-                            booksHTML += `
-
-                                <tr>
-
-                                    <td>
-                                        ${escapeHtmlSafe(
-                                            book.bookTitle
-                                        )}
-                                    </td>
-
-                                    <td
-                                        style="
-                                            text-align:center;
-                                        "
-                                    >
-                                        ${escapeHtmlSafe(
-                                            book.bookNumber
-                                        )}
-                                    </td>
-
-                                    <td
-                                        style="
-                                            text-align:center;
-                                        "
-                                    >
-                                        ${escapeHtmlSafe(
-                                            book.borrowDate
-                                        )}
-                                    </td>
-
-                                    <td
-                                        style="
-                                            text-align:center;
-                                        "
-                                    >
-                                        ${escapeHtmlSafe(
-                                            book.dueDate
-                                        )}
-                                    </td>
-
-                                    <td
-                                        class="${statusClass}"
-                                        style="
-                                            text-align:center;
-                                            font-weight:bold;
-                                        "
-                                    >
-                                        ${statusText}
-                                    </td>
-
-                                </tr>
-
-                            `;
-
-                        }
-                    );
-
-
-                // =============================================
-                // CARD
-                // =============================================
-
-                cardsHTML += `
-
-                    <div class="library-card">
-
-                        <!-- HEADER -->
-
-                        <div class="card-header">
-
-                            <div
-                                class="school-name"
-                            >
-                                🏫
-                                ${escapeHtmlSafe(
-                                    schoolName
-                                )}
-                            </div>
-
-
-                            <div
-                                class="motto"
-                            >
-                                ${escapeHtmlSafe(
-                                    motto
-                                )}
-                            </div>
-
-
-                            <div
-                                class="card-title"
-                            >
-                                📚 LIBRARY BORROWING CARD
-                            </div>
-
-                        </div>
-
-
-                        <!-- LEARNER INFORMATION -->
-
-                        <div
-                            class="learner-info"
-                        >
-
-                            <div>
-
-                                <span>
-                                    LEARNER
-                                </span>
-
-                                <b>
-                                    ${escapeHtmlSafe(
-                                        learner.name
-                                    )}
-                                </b>
-
-                            </div>
-
-
-                            <div>
-
-                                <span>
-                                    ADM NO.
-                                </span>
-
-                                <b>
-                                    ${escapeHtmlSafe(
-                                        learner.adm
-                                    )}
-                                </b>
-
-                            </div>
-
-
-                            <div>
-
-                                <span>
-                                    GRADE
-                                </span>
-
-                                <b>
-                                    ${escapeHtmlSafe(
-                                        learner.grade
-                                    )}
-                                </b>
-
-                            </div>
-
-
-                            <div>
-
-                                <span>
-                                    YEAR
-                                </span>
-
-                                <b>
-                                    ${escapeHtmlSafe(
-                                        selectedYear
-                                    )}
-                                </b>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- BOOK TABLE -->
-
-                        <table
-                            class="book-table"
-                        >
-
-                            <thead>
-
-                                <tr>
-
-                                    <th>
-                                        Book
-                                    </th>
-
-                                    <th>
-                                        No.
-                                    </th>
-
-                                    <th>
-                                        Borrowed
-                                    </th>
-
-                                    <th>
-                                        Due
-                                    </th>
-
-                                    <th>
-                                        Status
-                                    </th>
-
-                                </tr>
-
-                            </thead>
-
-
-                            <tbody>
-
-                                ${booksHTML}
-
-                            </tbody>
-
-                        </table>
-
-
-                        <!-- SUMMARY -->
-
-                        <div
-                            class="summary"
-                        >
-
-                            <div>
-
-                                <span>
-                                    📚 Books
-                                </span>
-
-                                <b>
-                                    ${totalBooks}
-                                </b>
-
-                            </div>
-
-
-                            <div>
-
-                                <span>
-                                    ✅ Returned
-                                </span>
-
-                                <b>
-                                    ${returnedBooks}
-                                </b>
-
-                            </div>
-
-
-                            <div>
-
-                                <span>
-                                    📕 Borrowed
-                                </span>
-
-                                <b>
-                                    ${activeBooks}
-                                </b>
-
-                            </div>
-
-
-                            <div>
-
-                                <span>
-                                    ⚠️ Overdue
-                                </span>
-
-                                <b
-                                    class="${
-                                        overdueBooks > 0
-                                            ? "danger"
-                                            : ""
-                                    }"
-                                >
-                                    ${overdueBooks}
-                                </b>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- FOOTER -->
-
-                        <div
-                            class="card-footer"
-                        >
-
-                            <span>
-                                Library Card
-                                #${String(
-                                    index + 1
-                                ).padStart(
-                                    3,
-                                    "0"
-                                )}
-                            </span>
-
-
-                            <span>
-                                Generated:
-                                ${generatedDate}
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                `;
-
-            }
-        );
-
-
-        // =====================================================
-        // OPEN PRINT WINDOW
-        // =====================================================
-
-        const printWindow =
-            window.open(
-                "",
-                "_blank"
-            );
-
-
-        if (!printWindow) {
-
-            return Swal.fire(
-                "Popup Blocked",
-                "Please allow popups to print library cards.",
-                "warning"
-            );
-
-        }
-
-
-        // =====================================================
-        // PRINT DOCUMENT
-        // =====================================================
-
-        printWindow.document.write(`
-
-            <!DOCTYPE html>
-
-            <html>
-
-            <head>
-
-                <title>
-
-                    Library Cards -
-                    ${escapeHtmlSafe(
-                        selectedGrade
-                    )}
-
-                </title>
-
-
-                <style>
-
-                    /* =====================================
-                       A4
-                    ===================================== */
-
-                    @page {margin:
-                            6mm;
-
-                    }
-
-
-                    * {
-
-                        box-sizing:
-                            border-box;
-
-                    }
-
-
-                    html,
-                    body {
-
-                        margin:
-                            0;
-
-                        padding:
-                            0;
-
-                        width:
-                            100%;
-
-                        background:
-                            white;
-
-                        font-family:
-                            Arial,
-                            Helvetica,
-                            sans-serif;
-
-                    }
-
-
-                    /* =====================================
-                       A4 SHEET
-                    ===================================== */
-
-                    .a4-page {
-
-                        width:
-                            198mm;
-
-                        height:
-                            285mm;
-
-                        display:
-                            grid;
-
-                        grid-template-columns:
-                            1fr;
-
-                        grid-template-rows:
-                            repeat(4, 1fr);
-
-                        page-break-after:
-                            always;
-
-                    }
-
-
-                    .a4-page:last-child {
-
-                        page-break-after:
-                            auto;
-
-                    }
-
-
-                    /* =====================================
-                       LIBRARY CARD
-                    ===================================== */
-
-                    .library-card {
-
-                        width:
-                            100%;
-
-                        height:
-                            100%;
-
-                        padding:
-                            5mm 7mm;
-
-                        border:
-                            1px dashed #555;
-
-                        overflow:
-                            hidden;
-
-                        display:
-                            flex;
-
-                        flex-direction:
-                            column;
-
-                        background:
-                            #fff;
-
-                    }
-
-
-                    /* =====================================
-                       HEADER
-                    ===================================== */
-
-                    .school-name {
-
-                        text-align:
-                            center;
-
-                        font-size:
-                            14px;
-
-                        font-weight:
-                            800;
-
-                        white-space:
-                            nowrap;
-
-                        overflow:
-                            hidden;
-
-                        text-overflow:
-                            ellipsis;
-
-                    }
-
-
-                    .motto {
-
-                        text-align:
-                            center;
-
-                        font-size:
-                            8px;
-
-                        color:
-                            #64748b;
-
-                        margin-top:
-                            1px;
-
-                    }
-
-
-                    .card-title {
-
-                        text-align:
-                            center;
-
-                        font-size:
-                            9px;
-
-                        font-weight:
-                            800;
-
-                        margin-top:
-                            3px;
-
-                        text-decoration:
-                            underline;
-
-                    }
-
-
-                    /* =====================================
-                       LEARNER INFO
-                    ===================================== */
-
-                    .learner-info {
-
-                        display:
-                            grid;
-
-                        grid-template-columns:
-                            2.2fr 1fr 1fr 1fr;
-
-                        gap:
-                            5px;
-
-                        margin-top:
-                            5px;
-
-                        padding:
-                            5px;
-
-                        border:
-                            1px solid #cbd5e1;
-
-                        border-radius:
-                            5px;
-
-                        background:
-                            #f8fafc;
-
-                    }
-
-
-                    .learner-info div {
-
-                        min-width:
-                            0;
-
-                    }
-
-
-                    .learner-info span {
-
-                        display:
-                            block;
-
-                        font-size:
-                            6.5px;
-
-                        color:
-                            #64748b;
-
-                        font-weight:
-                            700;
-
-                    }
-
-
-                    .learner-info b {
-
-                        display:
-                            block;
-
-                        font-size:
-                            8px;
-
-                        margin-top:
-                            1px;
-
-                        overflow:
-                            hidden;
-
-                        white-space:
-                            nowrap;
-
-                        text-overflow:
-                            ellipsis;
-
-                    }
-
-
-                    /* =====================================
-                       BOOK TABLE
-                    ===================================== */
-
-                    .book-table {
-
-                        width:
-                            100%;
-
-                        border-collapse:
-                            collapse;
-
-                        margin-top:
-                            5px;
-
-                        font-size:
-                            7px;
-
-                    }
-
-
-                    .book-table th,
-                    .book-table td {
-
-                        border:
-                            1px solid #94a3b8;
-
-                        padding:
-                            2px 3px;
-
-                    }
-
-
-                    .book-table th {
-
-                        background:
-                            #1e293b;
-
-                        color:
-                            white;
-
-                        font-size:
-                            6.5px;
-
-                    }
-
-
-                    .book-table td:first-child {
-
-                        font-weight:
-                            600;
-
-                        max-width:
-                            75px;
-
-                        overflow:
-                            hidden;
-
-                        text-overflow:
-                            ellipsis;
-
-                        white-space:
-                            nowrap;
-
-                    }
-
-
-                    .active {
-
-                        color:
-                            #dc2626;
-
-                    }
-
-
-                    .returned {
-
-                        color:
-                            #16a34a;
-
-                    }
-
-
-                    .overdue {
-
-                        color:
-                            #dc2626;
-
-                        font-weight:
-                            900;
-
-                    }
-
-
-                    /* =====================================
-                       SUMMARY
-                    ===================================== */
-
-                    .summary {
-
-                        display:
-                            grid;
-
-                        grid-template-columns:
-                            repeat(4,1fr);
-
-                        gap:
-                            4px;
-
-                        margin-top:
-                            5px;
-
-                    }
-
-
-                    .summary div {
-
-                        border:
-                            1px solid #cbd5e1;
-
-                        border-radius:
-                            4px;
-
-                        padding:
-                            3px;
-
-                        text-align:
-                            center;
-
-                    }
-
-
-                    .summary span {
-
-                        display:
-                            block;
-
-                        font-size:
-                            6px;
-
-                        color:
-                            #64748b;
-
-                    }
-
-
-                    .summary b {
-
-                        display:
-                            block;
-
-                        font-size:
-                            9px;
-
-                    }
-
-
-                    .danger {
-
-                        color:
-                            #dc2626;
-
-                    }
-
-
-                    /* =====================================
-                       FOOTER
-                    ===================================== */
-
-                    .card-footer {
-
-                        margin-top:
-                            auto;
-
-                        padding-top:
-                            3px;
-
-                        border-top:
-                            1px solid #cbd5e1;
-
-                        display:
-                            flex;
-
-                        justify-content:
-                            space-between;
-
-                        font-size:
-                            6px;
-
-                        color:
-                            #64748b;
-
-                    }
-
-
-                    /* =====================================
-                       SCREEN
-                    ===================================== */
-
-                    @media screen {
-
-                        body {
-
-                            background:
-                                #e5e7eb;
-
-                            padding:
-                                20px;
-
-                        }
-
-
-                        .a4-page {
-
-                            width:
-                                198mm;
-
-                            height:
-                                285mm;
-
-                            margin:
-                                0 auto 20px;
-
-                            background:
-                                white;
-
-                            box-shadow:
-                                0 0 12px
-                                rgba(
-                                    0,
-                                    0,
-                                    0,
-                                    .2
-                                );
-
-                        }
-
-                    }
-
-
-                    /* =====================================
-                       PRINT
-                    ===================================== */
-
-                    @media print {
-
-                        body {
-
-                            background:
-                                white;
-
-                            padding:
-                                0;
-
-                        }
-
-
-                        .a4-page {
-
-                            margin:
-                                0;
-
-                            box-shadow:
-                                none;
-
-                        }
-
-                    }
-
-                </style>
-
-            </head>
-
-
-            <body>
-
-                <div id="printContainer"></div>
-
-            </body>
-
-            </html>
-
-        `);
-
-
-        // =====================================================
-        // CREATE A4 PAGES
-        // 4 CARDS PER PAGE
-        // =====================================================
-
-        const printContainer =
-            printWindow.document
-                .getElementById(
-                    "printContainer"
-                );
-
-
-        const tempDiv =
-            printWindow.document
-                .createElement(
-                    "div"
-                );
-
-
-        tempDiv.innerHTML =
-            cardsHTML;
-
-
-        const cardElements =
-            [
-                ...tempDiv.children
-            ];
-
-
-        // =====================================================
-        // GROUP FOUR CARDS PER PAGE
-        // =====================================================
-
-        for (
-            let i = 0;
-            i < cardElements.length;
-            i += 4
-        ) {
-
-            const page =
-                printWindow.document
-                    .createElement(
-                        "div"
-                    );
-
-
-            page.className =
-                "a4-page";
-
-
-            for (
-                let j = i;
-                j < i + 4 &&
-                j < cardElements.length;
-                j++
-            ) {
-
-                page.appendChild(
-                    cardElements[j]
-                );
-
-            }
-
-
-            printContainer.appendChild(
-                page
-            );
-
-        }
-
-
-        // =====================================================
-        // CLOSE DOCUMENT
-        // =====================================================
-
-        printWindow.document.close();
-
-
-        // =====================================================
-        // PRINT
-        // =====================================================
-
-        printWindow.onload =
-            function () {
-
-                setTimeout(
-                    () => {
-
-                        printWindow.focus();
-
-                        printWindow.print();
-
-                    },
-                    500
-                );
-
-            };
-
-
-        // =====================================================
-        // SUCCESS
-        // =====================================================
-
-        Swal.fire({
-
-            icon:
-                "success",
-
-            title:
-                "📚 Library Cards Ready",
-
-            html: `
-
-                <b>
-                    ${learnerList.length}
-                </b>
-
-                learner cards generated for
-
-                <b>
-                    ${escapeHtmlSafe(
-                        selectedGrade
-                    )}
-                </b>
-
-                <br><br>
-
-                📄
-                <b>
-                    4 cards per A4 page
-                </b>
-
-            `,
-
-            timer:
-                3000,
-
-            showConfirmButton:
-                false
-
-        });
-
-
+  let loaderOpen = false;
+  try {
+    const schoolId = String(
+      window.schoolId || localStorage.getItem("schoolId") ||
+      sessionStorage.getItem("schoolId") || ""
+    ).trim();
+    if (!schoolId) {
+      return Swal.fire("Session Error", "School ID is missing. Please log in again.", "error");
     }
 
-    catch (error) {
+    const currentYear = new Date().getFullYear();
+    openSweetLoader("Loading library borrowing history...");
+    loaderOpen = true;
+    const borrowingSnap = await fastGet(ref(db, `libraryBorrowings/${schoolId}`));
+    closeSweetLoader();
+    loaderOpen = false;
 
-        closeSweetLoader();
-
-        console.error(
-            "❌ Library Card Error:",
-            error
-        );
-
-
-        Swal.fire(
-            "Error",
-            error.message ||
-            "Failed to generate library cards.",
-            "error"
-        );
-
+    if (!borrowingSnap || !borrowingSnap.exists()) {
+      return Swal.fire("No Records", "No library borrowing records were found.", "info");
     }
 
+    const parseDate = value => {
+      const raw = String(value ?? "").trim();
+      if (!raw) return null;
+      // ISO dates are parsed at local noon to avoid timezone day shifts.
+      const iso = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (iso) {
+        const d = new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]), 12);
+        return Number.isNaN(d.getTime()) ? null : d;
+      }
+      // Support the common d/m/yyyy and m/d/yyyy display formats.
+      const slash = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (slash) {
+        const first = Number(slash[1]), second = Number(slash[2]), year = Number(slash[3]);
+        const day = first > 12 ? first : second;
+        const month = first > 12 ? second : first;
+        const d = new Date(year, month - 1, day, 12);
+        return Number.isNaN(d.getTime()) ? null : d;
+      }
+      const parsed = new Date(raw);
+      return Number.isNaN(parsed.getTime()) ? null : parsed;
+    };
+    const yearOf = record => {
+      const explicit = String(record.year ?? "").trim();
+      if (/^\d{4}$/.test(explicit)) return explicit;
+      const date = parseDate(record.borrowDateISO || record.borrowDate || record.createdAt);
+      return date ? String(date.getFullYear()) : String(currentYear);
+    };
+    const borrowingRecords = [];
+    borrowingSnap.forEach(child => {
+      const r = child.val() || {};
+      const borrowerType = String(r.borrowerType || "Student").trim().toLowerCase();
+      if (borrowerType !== "student" && borrowerType !== "learner") return;
+      borrowingRecords.push({
+        id: child.key,
+        bookTitle: r.bookTitle || r.title || "Unknown Book",
+        bookNumber: r.bookNumber || r.copyNumber || r.copyId || "-",
+        borrowerName: r.borrowerName || r.borrower || r.studentName || "Unknown Learner",
+        borrowerAdm: r.borrowerAdm || r.admissionNo || r.adm || "-",
+        borrowerId: r.borrowerId || r.learnerId || r.studentId || "",
+        grade: String(r.grade || r.borrowGrade || r.gradeAtBorrowing || "").trim(),
+        year: yearOf(r),
+        borrowDate: r.borrowDate || r.borrowDateISO || "-",
+        dueDate: r.dueDate || r.expectedReturn || "-",
+        returned: r.returned === true || String(r.returned).toLowerCase() === "true" || !!(r.actualReturnDate || r.actualReturnDateISO || r.returnDateISO),
+        createdAt: Number(r.createdAt || 0)
+      });
+    });
+
+    if (!borrowingRecords.length) {
+      return Swal.fire("No Learner Records", "No learner borrowing records were found.", "info");
+    }
+
+    const grades = [...new Set(borrowingRecords.map(r => r.grade).filter(Boolean))]
+      .sort((a,b) => a.localeCompare(b, undefined, {numeric:true}));
+    const years = [...new Set(borrowingRecords.map(r => r.year).filter(Boolean))]
+      .sort((a,b) => Number(b) - Number(a));
+    if (!grades.length) {
+      return Swal.fire("No Grades", "The borrowing records do not contain learner grade information.", "info");
+    }
+
+    const gradeOptions = grades.map(g => `<option value="${escapeHtmlSafe(g)}">${escapeHtmlSafe(g)}</option>`).join("");
+    const yearOptions = years.map(y => `<option value="${escapeHtmlSafe(y)}" ${y === String(currentYear) ? "selected" : ""}>${escapeHtmlSafe(y)}</option>`).join("");
+    const choice = await Swal.fire({
+      title: "📚 Generate Borrowing Cards by Grade",
+      width: 500,
+      html: `<div style="text-align:left">
+        <label for="libraryCardGrade" style="display:block;font-weight:800;margin:0 0 6px">🎓 Select Grade</label>
+        <select id="libraryCardGrade" class="swal2-select" style="width:100%;margin:0 0 16px">${gradeOptions}</select>
+        <label for="libraryCardYear" style="display:block;font-weight:800;margin:0 0 6px">📅 Select Year</label>
+        <select id="libraryCardYear" class="swal2-select" style="width:100%;margin:0">${yearOptions}</select>
+        <div style="margin-top:16px;padding:12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;color:#1e40af;font-size:13px;line-height:1.5">
+          Each learner gets an individual borrowing record. Records print as one continuous, compact list and automatically flow from page to page without reserving half a page for each learner.
+        </div>
+      </div>`,
+      showCancelButton: true,
+      confirmButtonText: "📚 Generate Cards",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: "#2563eb",
+      preConfirm: () => {
+        const grade = document.getElementById("libraryCardGrade")?.value || "";
+        const year = document.getElementById("libraryCardYear")?.value || "";
+        if (!grade || !year) {
+          Swal.showValidationMessage("Select both a grade and year.");
+          return false;
+        }
+        return {grade, year};
+      }
+    });
+    if (!choice.isConfirmed || !choice.value) return;
+
+    const selectedGrade = choice.value.grade;
+    const selectedYear = choice.value.year;
+    const filtered = borrowingRecords.filter(r =>
+      r.grade.toLowerCase() === selectedGrade.toLowerCase() && r.year === String(selectedYear)
+    );
+    if (!filtered.length) {
+      return Swal.fire("No Borrowing Records", `No learner borrowing records were found for <b>${escapeHtmlSafe(selectedGrade)}</b> in <b>${escapeHtmlSafe(selectedYear)}</b>.`, "info");
+    }
+
+    // Group by admission number first; use learner ID or name only when ADM is absent.
+    const grouped = new Map();
+    filtered.forEach(record => {
+      const identity = record.borrowerAdm && record.borrowerAdm !== "-"
+        ? `adm:${record.borrowerAdm.trim().toLowerCase()}`
+        : (record.borrowerId ? `id:${String(record.borrowerId).trim().toLowerCase()}` : `name:${record.borrowerName.trim().toLowerCase()}`);
+      if (!grouped.has(identity)) grouped.set(identity, {
+        name: record.borrowerName,
+        adm: record.borrowerAdm,
+        grade: record.grade || selectedGrade,
+        books: []
+      });
+      grouped.get(identity).books.push(record);
+    });
+    const learners = [...grouped.values()].sort((a,b) => a.name.localeCompare(b.name, undefined, {sensitivity:"base"}));
+
+    const school = window.currentSchool || {};
+    const schoolName = school.name || school.schoolName || localStorage.getItem("schoolName") || "SCHOOL LIBRARY";
+    const motto = school.motto || localStorage.getItem("schoolMotto") || "";
+    const generatedDate = new Date().toLocaleDateString();
+    const today = new Date(); today.setHours(0,0,0,0);
+    const cards = learners.map((learner, index) => {
+      learner.books.sort((a,b) => (a.createdAt || 0) - (b.createdAt || 0));
+      let returned = 0, active = 0, overdue = 0;
+      const rows = learner.books.map(book => {
+        const due = parseDate(book.dueDate);
+        let status = "📕 Borrowed", statusClass = "active";
+        if (book.returned) {
+          returned++;
+          status = "✅ Returned";
+          statusClass = "returned";
+        } else {
+          active++;
+          if (due) {
+            due.setHours(0,0,0,0);
+            if (due < today) { overdue++; status = "⚠️ Overdue"; statusClass = "overdue"; }
+          }
+        }
+        return `<tr>
+          <td class="book-name">${escapeHtmlSafe(book.bookTitle)}</td>
+          <td>${escapeHtmlSafe(book.bookNumber)}</td>
+          <td>${escapeHtmlSafe(book.borrowDate)}</td>
+          <td>${escapeHtmlSafe(book.dueDate)}</td>
+          <td class="${statusClass}">${status}</td>
+        </tr>`;
+      }).join("");
+      return `<article class="library-card">
+        <header class="card-header">
+          <div class="school-name">${escapeHtmlSafe(schoolName)}</div>
+          ${motto ? `<div class="motto">${escapeHtmlSafe(motto)}</div>` : ""}
+          <div class="card-title">📚 LIBRARY BORROWING CARD</div>
+        </header>
+        <section class="learner-info">
+          <div><span>LEARNER</span><b>${escapeHtmlSafe(learner.name)}</b></div>
+          <div><span>ADM NO.</span><b>${escapeHtmlSafe(learner.adm)}</b></div>
+          <div><span>GRADE</span><b>${escapeHtmlSafe(learner.grade)}</b></div>
+          <div><span>YEAR</span><b>${escapeHtmlSafe(selectedYear)}</b></div>
+        </section>
+        <table class="book-table"><thead><tr><th>Book</th><th>No.</th><th>Borrowed</th><th>Due</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
+        <section class="summary">
+          <div><span>📚 Books</span><b>${learner.books.length}</b></div>
+          <div><span>✅ Returned</span><b>${returned}</b></div>
+          <div><span>📕 Borrowed</span><b>${active}</b></div>
+          <div><span>⚠️ Overdue</span><b class="${overdue ? "danger" : ""}">${overdue}</b></div>
+        </section>
+        <footer class="card-footer"><span>Library Card #${String(index + 1).padStart(3,"0")}</span><span>Generated: ${escapeHtmlSafe(generatedDate)}</span></footer>
+      </article>`;
+    });
+
+    // Continuous print flow: do not divide the sheet into fixed card slots.
+    // The browser naturally fills each A4 page and continues on the next page.
+    const printCards = cards.join("");
+    const printWindow = window.open("", "_blank", "width=1100,height=850");
+    if (!printWindow) {
+      return Swal.fire("Popup Blocked", "Please allow pop-ups for RASM 360 and try again.", "warning");
+    }
+    printWindow.document.open();
+    printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Library Borrowing Cards - ${escapeHtmlSafe(selectedGrade)} - ${escapeHtmlSafe(selectedYear)}</title>
+      <style>
+        @page{size:A4 portrait;margin:6mm 7mm}
+        *{box-sizing:border-box}
+        html,body{margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:#fff}
+        .print-list{width:100%;margin:0;padding:0}
+        .library-card{display:block;width:100%;margin:0;padding:3mm 1mm 3mm;border:0;border-bottom:1px dashed #64748b;break-inside:auto;page-break-inside:auto}
+        .card-header{margin:0;padding:0}
+        .school-name{text-align:center;font-size:13px;line-height:1.2;font-weight:800}
+        .motto{text-align:center;font-size:9px;line-height:1.15;color:#475569;margin-top:1px}
+        .card-title{text-align:center;font-size:12px;line-height:1.2;font-weight:900;margin:3px 0;text-decoration:underline}
+        .learner-info{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:4px;margin:2px 0 3px;padding:3px 4px;border:1px solid #cbd5e1;border-radius:2px;background:#f8fafc}
+        .learner-info div{min-width:0}.learner-info span{display:block;font-size:8px;line-height:1.15;color:#334155;font-weight:900}
+        .learner-info b{display:block;font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+        .book-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9px;margin:0}
+        .book-table th,.book-table td{border:1px solid #475569;padding:3px 4px;text-align:center;line-height:1.2;overflow-wrap:anywhere}
+        .book-table th{background:#e5e7eb;font-weight:800}.book-table thead{display:table-header-group}
+        .book-table th:first-child,.book-table td:first-child{text-align:left;width:29%}
+        .book-table th:nth-child(2){width:17%}.book-table th:nth-child(3),.book-table th:nth-child(4){width:17%}.book-table th:last-child{width:20%}
+        .book-table tr{break-inside:avoid;page-break-inside:avoid}.book-name{font-weight:700}
+        .returned{color:#166534;font-weight:800}.active{color:#b45309;font-weight:800}.overdue{color:#b91c1c;font-weight:900}
+        .summary{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+        .summary div{display:flex;align-items:center;gap:3px;border:1px solid #94a3b8;padding:2px 5px;min-width:0}
+        .summary span{font-size:8px;font-weight:800}.summary b{font-size:10px}.summary .danger{color:#b91c1c}
+        .card-footer{display:flex;justify-content:space-between;gap:8px;margin-top:3px;padding:0;font-size:8px;line-height:1.15;color:#475569}
+        @media screen{body{background:#e5e7eb;padding:12px}.print-list{width:196mm;min-height:283mm;margin:0 auto;background:#fff;padding:6mm 7mm;box-shadow:0 2px 10px #999}.library-card{break-inside:auto}}
+        @media print{html,body{width:auto!important;margin:0!important;padding:0!important}.print-list{width:100%!important;margin:0!important;padding:0!important}.library-card{break-inside:auto;page-break-inside:auto}.book-table tr{break-inside:avoid;page-break-inside:avoid}}
+      </style></head><body><main class="print-list">${printCards}</main><script>window.onload=function(){setTimeout(function(){window.print()},300)};<\/script></body></html>`);
+    printWindow.document.close();
+  } catch (error) {
+    if (loaderOpen) { try { closeSweetLoader(); } catch (_) {} }
+    console.error("RASM 360 Library Borrowing Cards error:", error);
+    Swal.fire("Library Cards Failed", error?.message || "Unable to generate learner borrowing cards.", "error");
+  }
 };
 
 
@@ -156700,8 +155066,75 @@ ${headerHtml}
     // Cached role/user values alone must never authorize a school-data load.
     return window.__RASM_LOGIN_COMPLETE === true;
   }
+
+  function isAuthenticatedParent() {
+    if (!loginReady()) return false;
+
+    const candidates = [
+      window.currentUserRole,
+      window.currentUser && window.currentUser.role,
+      window.currentUser && window.currentUser.userRole,
+      window.loggedInUser && window.loggedInUser.role,
+      document.body && document.body.classList.contains("rasm-is-parent") ? "parent" : ""
+    ];
+
+    try {
+      const stored = JSON.parse(
+        localStorage.getItem("currentUser") ||
+        sessionStorage.getItem("currentUser") || "null"
+      );
+      if (stored) candidates.push(stored.role, stored.userRole, stored.accountType);
+    } catch (_) {}
+
+    try {
+      candidates.push(
+        localStorage.getItem("userRole"),
+        sessionStorage.getItem("userRole"),
+        localStorage.getItem("role"),
+        sessionStorage.getItem("role")
+      );
+    } catch (_) {}
+
+    return candidates.some(value => {
+      const role = String(value || "").trim().toLowerCase().replace(/[ _-]+/g, "");
+      return role === "parent" || role === "guardian";
+    });
+  }
+
+  function removeDashboardBootLoader() {
+    const cover = document.getElementById("rasmDashboardBootLoader");
+    if (cover) cover.remove();
+  }
+
   function startDashboardLoad() {
     if (!loginReady()) return;
+
+    if (isAuthenticatedParent()) {
+      // Parents enter the app immediately. The existing school-scoped
+      // incremental learner listener runs independently in the background.
+      // Its success or failure must never control parent navigation.
+      removeDashboardBootLoader();
+
+      if (!window.__RASM_PARENT_STUDENT_LOAD_STARTED) {
+        window.__RASM_PARENT_STUDENT_LOAD_STARTED = true;
+        Promise.resolve().then(() => {
+          if (typeof window.loadStudents !== "function") {
+            throw new Error("The existing learner loader is not available.");
+          }
+          return window.loadStudents();
+        }).catch(error => {
+          console.warn("Parent background learner loading failed; dashboard access remains available:", error);
+          removeDashboardBootLoader();
+        }).finally(() => {
+          // Do not leave a blocking overlay behind, even if the roster listener
+          // reports a permission, network, or initialization error.
+          removeDashboardBootLoader();
+        });
+      }
+      return;
+    }
+
+    // Preserve the existing administrator/teacher startup behaviour.
     const cover = document.getElementById("rasmDashboardBootLoader");
     if (cover && !window.__RASM_STUDENTS_READY) cover.style.display = "flex";
     // loadAll/on-demand section loading starts the learner request. Avoid
