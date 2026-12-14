@@ -6,7 +6,7 @@
 
   <title>RASM 360 SaaS ERP</title>
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
   <!-- ================= PWA ================= -->
 
@@ -20703,13 +20703,15 @@ const schoolData = {
       deleted: false
     };
 
+       // =========================
+    // ATOMIC MULTI-LOCATION SAVE
     // =========================
-    // ATOMIC SAVE
-    // =========================
- await Promise.all([
-  set(ref(db, `schools/${schoolId}`), schoolData),
-  set(ref(db, `users/${uid}`), userData)
-]);
+    // A single root update commits both records together. Promise.all(set(), set())
+    // is NOT atomic and could leave a school without its user record (or vice versa).
+    await firebaseUpdate(ref(db), {
+      [`schools/${schoolId}`]: schoolData,
+      [`users/${uid}`]: userData
+    });
 
     // =========================
     // SAVE CONTEXT
@@ -20785,7 +20787,7 @@ const schoolData = {
       html: `
         <div style="text-align:center;">
           <div style="font-size:18px;font-weight:700;color:#16a34a;margin-bottom:10px;">
-            ${school}
+            ${rasmCourseEscape(school)}
           </div>
           <div style="color:#64748b;font-size:14px;">
             Your system is ready 🚀
@@ -104237,6 +104239,13 @@ async function(
 // OPEN COURSE (ROLE-BASED COPY CONTROL)
 // =========================================
 
+// Escape user-authored course metadata before placing it in SweetAlert HTML.
+function rasmCourseEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
+}
+
 window.openCourse = function (id) {
 
   const course =
@@ -104269,7 +104278,7 @@ window.openCourse = function (id) {
   // =====================================
   const watermark = document.createElement("div");
   watermark.className = "course-watermark";
-  watermark.innerHTML = `RASM 360 • ${userTag}`;
+  watermark.textContent = `RASM 360 • ${userTag}`;
 
   Object.assign(watermark.style, {
     position: "fixed",
@@ -104309,9 +104318,9 @@ window.openCourse = function (id) {
           ${allowCopy ? "" : "user-select:none;-webkit-user-select:none;"}
         ">
 
-        <b>Teacher:</b> ${course.teacher}<br>
-        <b>Grade:</b> ${course.grade}<br>
-        <b>Subject:</b> ${course.subject}
+        <b>Teacher:</b> ${rasmCourseEscape(course.teacher)}<br>
+        <b>Grade:</b> ${rasmCourseEscape(course.grade)}<br>
+        <b>Subject:</b> ${rasmCourseEscape(course.subject)}
 
         <hr>
 
@@ -104425,20 +104434,20 @@ window.editCourse = function(id){
     html: `
 
       <input id="editCourseTitle" class="swal2-input"
-        value="${course.title}" />
+        value="${rasmCourseEscape(course.title)}" />
 
       <input id="editCourseTeacher" class="swal2-input"
-        value="${course.teacher}" />
+        value="${rasmCourseEscape(course.teacher)}" />
 
       <input id="editCourseGrade" class="swal2-input"
-        value="${course.grade}" />
+        value="${rasmCourseEscape(course.grade)}" />
 
       <input id="editCourseSubject" class="swal2-input"
-        value="${course.subject}" />
+        value="${rasmCourseEscape(course.subject)}" />
 
       <textarea id="editCourseDescription"
         class="swal2-textarea"
-        style="height:200px;">${descriptionValue}</textarea>
+        style="height:200px;">${rasmCourseEscape(descriptionValue)}</textarea>
 
     `,
 
@@ -156065,7 +156074,8 @@ if(window.__RASM360_INVENTORY_REBUILT_V2)return;window.__RASM360_INVENTORY_REBUI
 const $=id=>document.getElementById(id), esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const txt=v=>String(v==null?'':v).trim(), num=v=>{const n=Number(v);return Number.isFinite(n)?n:0}, now=()=>Date.now(), today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}, money=v=>'KES '+num(v).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const sid=()=>txt(window.schoolId||sessionStorage.getItem('schoolId')||localStorage.getItem('schoolId')||sessionStorage.getItem('currentSchoolId')||localStorage.getItem('currentSchoolId')||'');
-const role=()=>txt(window.currentUserRole||window.userRole||window.currentUser?.role||localStorage.getItem('userRole')||sessionStorage.getItem('userRole')||localStorage.getItem('role')||sessionStorage.getItem('role')||'').toLowerCase();
+// Do not authorise inventory writes from editable browser storage. Firebase rules must validate the authenticated user's stored role and school membership.
+const role=()=>txt(window.currentUser?.role||window.currentUserRole||window.userRole||'').toLowerCase().replace(/[\s-]+/g,'_');
 const actor=()=>txt(window.currentUser?.displayName||window.currentUser?.fullName||window.currentUser?.name||localStorage.getItem('staffName')||localStorage.getItem('userName')||localStorage.getItem('username')||'Signed-in user');
 const actorId=()=>txt(window.userUid||window.currentUser?.uid||localStorage.getItem('userUid')||'');
 const isRestricted=()=>/parent|learner|student|pupil/.test(role());
@@ -156167,9 +156177,11 @@ inventory:[['itemName','Item name','text',true],['category','Category','select',
 };
 const state={tab:'dashboard',sid:'',cache:{},rows:{},filter:'',busy:false,edit:null,reportType:'equipment',page:1,pageSize:50};
 const sid=()=>String(window.schoolId||sessionStorage.getItem('schoolId')||localStorage.getItem('schoolId')||sessionStorage.getItem('currentSchoolId')||localStorage.getItem('currentSchoolId')||'').trim();
-const role=()=>String(window.currentUserRole||window.userRole||window.currentUser?.role||localStorage.getItem('userRole')||sessionStorage.getItem('userRole')||localStorage.getItem('role')||sessionStorage.getItem('role')||'').toLowerCase().replace(/[\s-]+/g,'_');
-const restricted=()=>/parent|learner|student|pupil/.test(role());
-const canWrite=()=>/admin|principal|head_teacher|school_admin|ict|technician|director|superadmin/.test(role())&&!restricted();
+// Use the authenticated in-memory user record; never grant write access from
+// editable localStorage/sessionStorage role strings. Database rules must still
+// independently validate auth.uid, school membership and the user's stored role.
+const role=()=>String(window.currentUser?.role||window.currentUserRole||'').trim().toLowerCase().replace(/[\s-]+/g,'_');
+const canWrite=()=>new Set(['admin','principal','head_teacher','school_admin','ict','ict_officer','technician','director','superadmin']).has(role());
 const path=k=>{const id=sid();if(!id)throw new Error('School session is missing. Please sign in again.');return `schools/${id}/ictManagement/${k}`;};
 const refFor=p=>{if(typeof window.rasmRef==='function')return window.rasmRef(p);if(typeof window.ref==='function')return window.ref(p);throw new Error('The existing Firebase database reference helper is unavailable.');};
 async function read(p){if(window.__RASM_LOGIN_COMPLETE!==true)throw new Error('Sign in and complete school verification before using ICT Management.');if(typeof window.rasmGet!=='function'&&typeof window.fastGet!=='function')throw new Error('The existing Firebase read helper is unavailable.');const getter=window.fastGet||window.rasmGet;const snap=await getter(refFor(p));return snap&&typeof snap.val==='function'?(snap.exists?.()?snap.val():{}):(snap||{});}
